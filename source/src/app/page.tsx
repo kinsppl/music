@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 const VENUE = "Mel Lastman Square";
 const VENUE_ADDRESS = "5100 Yonge St, North York, ON M2N 5V7";
 
-const SHARE_URL = "https://www.kinsppl.ca/music";
+const SHARE_URL = "https://kinsppl.github.io/music/";
 
 /** Jaywhy's LinkedIn: the LinkedIn button and Roxanne's recommendation card both open it. */
 const LINKEDIN_URL = "https://www.linkedin.com/in/jaywhykim/";
