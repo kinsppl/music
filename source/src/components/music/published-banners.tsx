@@ -1,0 +1,5 @@
+"use client";
+import {liveConfigured,useLiveQueue} from "./live-api";
+export function PublishedBanners(){return liveConfigured?<Banners/>:null;}
+function safe(value:string){try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password?u.href:null;}catch{return null;}}
+function Banners(){const {queue}=useLiveQueue();const ads=(queue?.ads||[]).filter(a=>safe(a.banner_url)&&safe(a.destination_url));if(!ads.length)return null;return <section aria-label="Sponsored businesses" className="flex flex-col gap-3"><h3 className="text-sm font-semibold text-muted">Sponsored businesses</h3>{ads.map(a=><a key={a.id} href={safe(a.destination_url)!} target="_blank" rel="noopener noreferrer sponsored" className="card overflow-hidden"><div className="px-3 py-2 text-xs text-muted">Sponsored · {a.business_name}</div>{/* External, reviewed banner images are served from storage. */}{/* eslint-disable-next-line @next/next/no-img-element */}<img src={safe(a.banner_url)!} alt={a.business_name} loading="lazy" className="h-auto w-full object-contain"/></a>)}</section>;}
