@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createWorker} from '../src/index.mjs';
+const id='00000000-0000-0000-0000-000000000001', controller='00000000-0000-0000-0000-000000000002';
+const env={SUPABASE_URL:'https://example.supabase.co',SUPABASE_ANON_KEY:'anon',SUPABASE_SERVICE_ROLE_KEY:'service'};
+const req=(body,token='Bearer token')=>new Request('https://api.example.com/api/host/sessions/'+id+'/playback',{method:'POST',headers:token?{authorization:token}:{},body:JSON.stringify(body)});
+const claim={action:'claim',controller_id:controller};
+test('rejects unsigned host',async()=>assert.equal((await createWorker().fetch(req(claim,''),env)).status,401));
+test('rejects invalid controller',async()=>assert.equal((await createWorker().fetch(req({...claim,controller_id:'bad'}),env)).status,400));
+test('verifies identity before privileged database action',async()=>{let count=0;const w=createWorker(async(url,opts)=>{count++;if(count===1){assert.equal(opts.headers.authorization,'Bearer token');return Response.json({id});}assert.equal(opts.headers.authorization,'Bearer service');assert.equal(JSON.parse(opts.body).p_user,id);return Response.json({revision:0});});assert.equal((await w.fetch(req(claim),env)).status,200);assert.equal(count,2);});
+test('denies non-host',async()=>{const w=createWorker(async(url)=>url.pathname.endsWith('/user')?Response.json({id}):Response.json({code:'42501'},{status:403}));assert.equal((await w.fetch(req(claim),env)).status,403);});
+test('reports conflicting controller without leaking details',async()=>{const w=createWorker(async(url)=>url.pathname.endsWith('/user')?Response.json({id}):Response.json({code:'P0001',message:'private details'},{status:400}));const r=await w.fetch(req(claim),env);assert.equal(r.status,409);assert.equal((await r.json()).error,'Playback conflict; refresh state');});
