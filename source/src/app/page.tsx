@@ -13,6 +13,7 @@ import { TabsProvider } from "@/components/music/tabs-context";
 import { NoiseTile } from "@/components/music/noise-tile";
 import { LivePill, PlayerControls, PlayerProvider, UpNext } from "@/components/music/player";
 import { VenueMap } from "@/components/music/venue-map";
+import { PublishedBanners } from "@/components/music/published-banners";
 import { SongSearchBar } from "@/components/music/song-search-bar";
 import { ShareButton } from "@/components/preview/share-button";
 import { cn } from "@/lib/format";
@@ -167,6 +168,7 @@ export default function MusicPage() {
               request: (
                 <>
                   <UpNext />
+                  <PublishedBanners />
                 </>
               ),
               resources: (
