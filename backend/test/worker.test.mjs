@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createWorker} from '../src/index.mjs';
+const env = {SUPABASE_URL:'https://example.supabase.co',SUPABASE_ANON_KEY:'test-only',ALLOWED_ORIGINS:'https://kinsppl.github.io'};
+const id='00000000-0000-0000-0000-000000000001';
+const req=(path,options)=>new Request('https://api.example.com'+path,options);
+const data=(x)=>Response.json(x);
+test('health works without credentials',async()=>assert.equal((await createWorker().fetch(req('/api/health'),{})).status,200));
+test('rejects disallowed origin',async()=>assert.equal((await createWorker().fetch(req('/api/health',{headers:{origin:'https://bad.example'}}),env)).status,403));
+test('rejects writes',async()=>assert.equal((await createWorker().fetch(req('/api/health',{method:'POST'}),env)).status,405));
+test('invalid slug is rejected',async()=>assert.equal((await createWorker().fetch(req('/api/sessions/INVALID/queue'),env)).status,400));
+test('missing credentials reported',async()=>assert.equal((await createWorker().fetch(req('/api/sessions/test/queue'),{})).status,503));
+test('unknown session returns 404',async()=>assert.equal((await createWorker(async()=>data([])).fetch(req('/api/sessions/test/queue'),env)).status,404));
+test('reads ordered queue with public credentials',async()=>{const calls=[];const worker=createWorker(async(url,opts)=>{calls.push(url);assert.equal(opts.headers.apikey,'test-only');if(url.pathname.endsWith('/sessions'))return data([{id,slug:'test'}]);if(url.pathname.endsWith('/song_requests'))return data([{id:'song',position:1}]);return data([]);});const response=await worker.fetch(req('/api/sessions/test/queue',{headers:{origin:'https://kinsppl.github.io'}}),env);assert.equal(response.status,200);assert.equal(response.headers.get('access-control-allow-origin'),'https://kinsppl.github.io');assert.equal((await response.json()).songs.length,1);assert.equal(calls.find(u=>u.pathname.endsWith('/song_requests')).searchParams.get('order'),'position.asc');});
+test('upstream failure does not leak details',async()=>{const r=await createWorker(async()=>{throw Error('secret')}).fetch(req('/api/sessions/test/queue'),env);assert.equal(r.status,502);assert.equal((await r.json()).error,'Queue temporarily unavailable');});
