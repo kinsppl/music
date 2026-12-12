@@ -50,7 +50,7 @@ jobs:
             ('00000000-0000-0000-0000-000000000011','00000000-0000-0000-0000-000000000001','abcdefghijk','First'),
             ('00000000-0000-0000-0000-000000000012','00000000-0000-0000-0000-000000000001','abcdefghijl','Second');
           insert into kinsmusic_private.playback_leases values ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000021',now()+interval '5 minutes');
-          do $ begin if (select count(*) from public.profiles) <> 1 then raise exception 'existing parent data changed'; end if; end $;
+          do $$ begin if (select count(*) from public.profiles) <> 1 then raise exception 'existing parent data changed'; end if; end $$;
           set role anon;
           do $$ begin
             if (select count(*) from kinsmusic.sessions) <> 1 then raise exception 'closed session leaked'; end if;
