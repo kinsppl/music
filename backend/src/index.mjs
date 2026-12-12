@@ -41,11 +41,12 @@ export function createWorker(fetcher = fetch) {
       const session = sessions[0];
       if (!uuidPattern.test(session.id)) throw new Error('Invalid database session identifier');
       const filter = {session_id:`eq.${session.id}`};
-      const [songs,states] = await Promise.all([
+      const [songs,states,ads] = await Promise.all([
         read('song_requests',{...filter,select:'id,video_id,title,channel_title,duration_seconds,thumbnail_url,position,status,started_at',status:'in.(queued,playing)',order:'position.asc',limit:'200'}),
-        read('playback_state',{...filter,select:'current_request_id,status,revision,updated_at',limit:'1'})
+        read('playback_state',{...filter,select:'current_request_id,status,revision,updated_at',limit:'1'}),
+        read('published_ads',{select:'id,business_name,banner_url,destination_url',or:`(session_id.is.null,session_id.eq.${session.id})`,limit:'20'})
       ]);
-      return respond({session, songs, playback:states[0] || null});
+      return respond({session, songs, ads, playback:states[0] || null});
     } catch { return respond({error:'Queue temporarily unavailable'},502); }
   }};
 }
