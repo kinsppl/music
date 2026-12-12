@@ -1,7 +1,11 @@
+begin;
 -- 0001_foundation
 -- Kinsmusic foundation. All mutations go through the trusted backend.
-begin;
-create schema if not exists private;
+
+create schema kinsmusic_private;
+create schema kinsmusic;
+revoke all on schema kinsmusic from public;
+grant usage on schema kinsmusic to anon,authenticated,service_role;
 revoke all on schema kinsmusic_private from public, anon, authenticated;
 create table kinsmusic.sessions (
   id uuid primary key default gen_random_uuid(),
@@ -158,11 +162,9 @@ end $$;
 revoke all on function kinsmusic.advance_queue(uuid,uuid,bigint,uuid,text) from public,anon,authenticated;
 grant execute on function kinsmusic.advance_queue(uuid,uuid,bigint,uuid,text) to service_role;
 alter publication supabase_realtime add table kinsmusic.sessions,kinsmusic.song_requests,kinsmusic.playback_state,kinsmusic.published_ads;
-commit;
-
 
 -- 0002_music_requests
-begin;
+
 create function kinsmusic.reserve_api_quota(p_operation text,p_limit integer)
 returns boolean language plpgsql security definer set search_path='' as $$
 declare n integer;
@@ -187,11 +189,9 @@ begin
 end $$;
 revoke all on function kinsmusic.reserve_api_quota(text,integer),kinsmusic.submit_song(text,text,text,text,integer,text,text) from public,anon,authenticated;
 grant execute on function kinsmusic.reserve_api_quota(text,integer),kinsmusic.submit_song(text,text,text,text,integer,text,text) to service_role;
-commit;
-
 
 -- 0003_host_playback
-begin;
+
 create function kinsmusic.host_playback(p_user uuid,p_session uuid,p_controller uuid,p_action text,p_revision bigint default null,p_finished uuid default null,p_outcome text default 'played')
 returns kinsmusic.playback_state language plpgsql security definer set search_path='' as $$
 declare st kinsmusic.playback_state; held kinsmusic_private.playback_leases;
@@ -227,11 +227,9 @@ begin
 end $$;
 revoke all on function kinsmusic.host_playback(uuid,uuid,uuid,text,bigint,uuid,text) from public,anon,authenticated;
 grant execute on function kinsmusic.host_playback(uuid,uuid,uuid,text,bigint,uuid,text) to service_role;
-commit;
-
 
 -- 0004_admin_donations
-begin;
+
 create function kinsmusic.telegram_admin(p_actor text,p_action text,p_slug text,p_value text default null)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare sid uuid; result jsonb;
@@ -264,11 +262,9 @@ begin
 end $$;
 revoke all on function kinsmusic.record_donation(text,text,integer,text,text) from public,anon,authenticated;
 grant execute on function kinsmusic.record_donation(text,text,integer,text,text) to service_role;
-commit;
-
 
 -- 0005_campaign_submission
-begin;
+
 create function kinsmusic.submit_campaign(p_name text,p_email text,p_destination text,p_banner text)
 returns uuid language plpgsql security definer set search_path='' as $$
 declare aid uuid; cid uuid;
@@ -280,11 +276,9 @@ begin
 end $$;
 revoke all on function kinsmusic.submit_campaign(text,text,text,text) from public,anon,authenticated;
 grant execute on function kinsmusic.submit_campaign(text,text,text,text) to service_role;
-commit;
-
 
 -- 0006_campaign_payments
-begin;
+
 create function kinsmusic.approve_campaign(p_id uuid,p_amount integer)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare c kinsmusic_private.campaigns; a kinsmusic_private.advertisers;
@@ -321,11 +315,9 @@ begin
 end $$;
 revoke all on function kinsmusic.approve_campaign(uuid,integer),kinsmusic.record_campaign_payment(uuid,text,text,integer,text,text),kinsmusic.publish_campaign(uuid,integer,text) from public,anon,authenticated;
 grant execute on function kinsmusic.approve_campaign(uuid,integer),kinsmusic.record_campaign_payment(uuid,text,text,integer,text,text),kinsmusic.publish_campaign(uuid,integer,text) to service_role;
-commit;
-
 
 -- 0007_quota_budget
-begin;
+
 create function kinsmusic.reserve_youtube_units(p_units integer,p_budget integer)
 returns boolean language plpgsql security definer set search_path='' as $$
 declare n integer; d date := (now() at time zone 'America/Los_Angeles')::date;
@@ -337,11 +329,9 @@ begin
 end $$;
 revoke all on function kinsmusic.reserve_youtube_units(integer,integer) from public,anon,authenticated;
 grant execute on function kinsmusic.reserve_youtube_units(integer,integer) to service_role;
-commit;
-
 
 -- 0008_campaign_retry
-begin;
+
 create or replace function kinsmusic.approve_campaign(p_id uuid,p_amount integer)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare c kinsmusic_private.campaigns; a kinsmusic_private.advertisers;
@@ -356,11 +346,9 @@ begin
  select * into a from kinsmusic_private.advertisers where id=c.advertiser_id;
  return jsonb_build_object('id',c.id,'amount_cents',c.amount_cents,'email',a.email);
 end $$;
-commit;
-
 
 -- 0009_queue_admin
-begin;
+
 alter table kinsmusic.song_requests add column priority_rank bigint not null default 0;
 create or replace function kinsmusic.advance_queue(p_session uuid,p_controller uuid,p_revision bigint,p_finished uuid,p_outcome text default 'played')
 returns kinsmusic.playback_state language plpgsql security definer set search_path='' as $$
@@ -411,11 +399,9 @@ begin
 end $$;
 revoke all on function kinsmusic.admin_queue(text,text,text,uuid) from public,anon,authenticated;
 grant execute on function kinsmusic.admin_queue(text,text,text,uuid) to service_role;
-commit;
-
 
 -- 0010_guest_accounts
-begin;
+
 create function kinsmusic.submit_account_song(p_slug text,p_video_id text,p_title text,p_channel text,p_duration integer,p_thumbnail text,p_guest_hash text,p_user uuid)
 returns uuid language plpgsql security definer set search_path='' as $$
 declare rid uuid;
@@ -427,21 +413,17 @@ begin
 end $$;
 revoke all on function kinsmusic.submit_account_song(text,text,text,text,integer,text,text,uuid) from public,anon,authenticated;
 grant execute on function kinsmusic.submit_account_song(text,text,text,text,integer,text,text,uuid) to service_role;
-commit;
-
 
 -- 0011_public_analytics
-begin;
+
 create function kinsmusic.music_analytics() returns jsonb language sql stable security definer set search_path='' as $$
 select jsonb_build_object('played',(select count(*) from kinsmusic.song_requests where status='played'),'partners',(select count(distinct c.advertiser_id) from kinsmusic_private.campaigns c join kinsmusic.published_ads a on a.id=c.id where a.enabled and now()>=a.starts_at and now()<a.ends_at));
 $$;
 revoke all on function kinsmusic.music_analytics() from public;
 grant execute on function kinsmusic.music_analytics() to anon,authenticated,service_role;
-commit;
-
 
 -- 0012_song_notes
-begin;
+
 alter table kinsmusic.song_requests add column public_note text check(char_length(public_note)<=100);
 create function kinsmusic.submit_noted_song(p_slug text,p_video_id text,p_title text,p_channel text,p_duration integer,p_thumbnail text,p_guest_hash text,p_user uuid,p_note text)
 returns uuid language plpgsql security definer set search_path='' as $$
@@ -461,21 +443,17 @@ begin
 end $$;
 revoke all on function kinsmusic.submit_noted_song(text,text,text,text,integer,text,text,uuid,text),kinsmusic.review_song_note(uuid,boolean) from public,anon,authenticated;
 grant execute on function kinsmusic.submit_noted_song(text,text,text,text,integer,text,text,uuid,text),kinsmusic.review_song_note(uuid,boolean) to service_role;
-commit;
-
 
 -- 0013_note_review
-begin;
+
 create function kinsmusic.pending_song_notes(p_slug text) returns jsonb language sql security definer set search_path='' as $$
 select coalesce(jsonb_agg(to_jsonb(x)),'[]'::jsonb) from (select r.id,r.title,o.note from kinsmusic.song_requests r join kinsmusic_private.request_owners o on o.request_id=r.id join kinsmusic.sessions s on s.id=r.session_id where s.slug=p_slug and r.status='queued' and o.note is not null and r.public_note is null limit 15) x;
 $$;
 revoke all on function kinsmusic.pending_song_notes(text) from public,anon,authenticated;
 grant execute on function kinsmusic.pending_song_notes(text) to service_role;
-commit;
-
 
 -- 0014_guest_priority
-begin;
+
 alter table kinsmusic_private.request_owners add column priority_used boolean not null default false;
 create function kinsmusic.guest_promote(p_slug text,p_request uuid,p_hash text) returns boolean language plpgsql security definer set search_path='' as $$
 declare sid uuid;
@@ -489,4 +467,5 @@ begin
 end $$;
 revoke all on function kinsmusic.guest_promote(text,uuid,text) from public,anon,authenticated;
 grant execute on function kinsmusic.guest_promote(text,uuid,text) to service_role;
+
 commit;
