@@ -16,7 +16,7 @@ export function Verification({onToken}:{onToken:(token:string)=>void}){
  if(!document.querySelector('script[src^="https://challenges.cloudflare.com/turnstile/"]')){const s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;document.head.appendChild(s);}mount();const timer=setInterval(mount,250);return()=>{disposed=true;clearInterval(timer);if(id!==undefined)get()?.remove(id);};},[]);
  return <div ref={ref}>{!SITE?"Verification not configured":null}</div>;
 }
-type Queue={session:{id:string;venue:string;submissions_open:boolean};songs:{id:string;title:string;channel_title:string;duration_seconds:number;status:string;started_at:string|null}[];ads?:{id:string;business_name:string;banner_url:string;destination_url:string}[];playback:{current_request_id:string|null;status:string}|null};
+type Queue={session:{id:string;venue:string;submissions_open:boolean};songs:{id:string;title:string;channel_title:string;duration_seconds:number;status:string;started_at:string|null;public_note?:string|null}[];history?:{id:string;title:string;channel_title:string;duration_seconds:number;finished_at:string;public_note?:string|null}[];ads?:{id:string;business_name:string;banner_url:string;destination_url:string}[];playback:{current_request_id:string|null;status:string}|null};
 type Snapshot={queue:Queue|null;error:string};
 let snapshot:Snapshot={queue:null,error:""},inFlight=false;
 const listeners=new Set<(s:Snapshot)=>void>();
