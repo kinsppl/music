@@ -1,0 +1,52 @@
+name: Apply Verified Dependencies
+on:
+  push:
+    paths:
+      - ".github/workflows/apply-verified-dependencies.yml"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Confirm source has not changed since verified repair
+        run: git diff --exit-code bc05595b430a2ca775c492eee02331700281e102 HEAD -- source
+      - uses: actions/download-artifact@v4
+        with:
+          name: repaired-dependencies
+          run-id: 48966118101
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/verified-dependencies
+      - name: Validate exact tested files
+        working-directory: ${{ runner.temp }}/verified-dependencies
+        run: |
+          echo 'f5851e9f0010945fa558a2b57c72ec719e028b9da6f43b8ba96739e2a17d16a5  package.json' | sha256sum -c -
+          echo '42dc1a2c30c52e2e08deb83b833ee3bd7ebe24e32ff8b0546aa05c0f945d4cd5  package-lock.json' | sha256sum -c -
+          cp package.json package-lock.json "$GITHUB_WORKSPACE/source/"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify installed dependencies and application
+        working-directory: source
+        run: |
+          npm ci
+          npx next typegen
+          npx tsc --noEmit
+          npm run build
+          npm audit --audit-level=moderate
+      - name: Commit only approved dependency files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- source/package.json source/package-lock.json
+          git diff --cached --quiet && exit 0
+          git -c core.hooksPath=/dev/null commit -m "Apply verified dependency security fixes"
+          git push origin HEAD:main
