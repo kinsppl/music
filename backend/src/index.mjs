@@ -1,3 +1,4 @@
+import {playbackRoute} from './host-playback.mjs';
 import {musicRoute} from './music.mjs';
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {status, headers: {'content-type':'application/json; charset=utf-8','cache-control':'no-store', ...headers}});
 const slugPattern = /^[a-z0-9-]{3,80}$/;
@@ -10,7 +11,9 @@ export function createWorker(fetcher = fetch) {
     const cors = origin && allowed.includes(origin) ? {'access-control-allow-origin':origin,'vary':'Origin'} : {};
     const respond = (body,status=200,extra={}) => json(body,status,{...cors,...extra});
     if (origin && !allowed.includes(origin) && origin !== url.origin) return respond({error:'Origin not allowed'},403);
-    if (request.method === 'OPTIONS') return new Response(null,{status:204,headers:{...cors,'access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':'Content-Type'}});
+    if (request.method === 'OPTIONS') return new Response(null,{status:204,headers:{...cors,'access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':'Content-Type, Authorization'}});
+    const playback = await playbackRoute(request, env, fetcher, respond);
+    if (playback) return playback;
     const music = await musicRoute(request, env, fetcher, respond);
     if (music) return music;
     if (request.method !== 'GET') return respond({error:'Method not allowed'},405,{allow:'GET, OPTIONS'});
