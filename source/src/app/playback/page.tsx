@@ -22,17 +22,18 @@ export default function Playback(){
  const s=state.current;const response=await request("/api/host/sessions/"+session.current+"/playback",{action,controller_id:controller.current,revision:s?.revision??0,finished_id:s?.current_request_id??null,...(outcome?{outcome}:{})},token);state.current=response.playback;return response.playback as State;
  }
  useEffect(()=>{
- if(!active)return;let disposed=false;running.current=true;let timer:ReturnType<typeof setInterval>|undefined,heartbeat:ReturnType<typeof setInterval>|undefined;
+ if(!active)return;let disposed=false;let completion:{id:string;outcome:string}|null=null;running.current=true;let timer:ReturnType<typeof setInterval>|undefined,heartbeat:ReturnType<typeof setInterval>|undefined;
  async function tick(){if(disposed||busy.current)return;busy.current=true;try{
  const q:Queue=await request("/api/sessions/"+encodeURIComponent(slug)+"/queue");
  if(disposed)return;session.current=q.session.id;state.current=q.playback;
+ if(completion){if(state.current?.current_request_id===completion.id){await command("advance",completion.outcome);completion=null;return;}completion=null;}
  if(!state.current?.current_request_id&&q.songs.some(s=>s.id!==loaded.current)){await command("advance");return;}
  const song=q.songs.find(s=>s.id===state.current?.current_request_id);
  if(song&&player.current&&loaded.current!==song.id){loaded.current=song.id;setTitle(song.title);player.current.loadVideoById(song.video_id);}
  if(!song&&loaded.current){loaded.current=null;player.current?.stopVideo();setTitle("");}
  setMessage(song?"Playback active":"Waiting for requests");
- }catch(e){setMessage(String(e));}finally{busy.current=false;}}
- async function finish(outcome:string){if(disposed||busy.current||!state.current?.current_request_id)return;busy.current=true;try{await command("advance",outcome);}catch(e){setMessage(String(e));}finally{busy.current=false;}void tick();}
+ }catch(e){setMessage(String(e));player.current?.pauseVideo();}finally{busy.current=false;}}
+ async function finish(outcome:string){if(disposed||!loaded.current)return;completion={id:loaded.current,outcome};void tick();}
  async function begin(){try{
  if(!API||!SUPABASE||!ANON)throw new Error("Services not configured");
  const q:Queue=await request("/api/sessions/"+encodeURIComponent(slug)+"/queue");if(disposed)return;session.current=q.session.id;state.current=q.playback;await command("claim");
