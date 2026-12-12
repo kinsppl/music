@@ -37,7 +37,7 @@ jobs:
           create publication supabase_realtime;
           SQL
       - name: Apply migration
-        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0001_foundation.sql
+        run: for migration in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -f "$migration" || exit 1; done
       - name: Verify access and playback
         run: |
           psql -v ON_ERROR_STOP=1 <<'SQL'
