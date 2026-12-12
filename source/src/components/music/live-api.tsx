@@ -6,7 +6,7 @@ const ANON=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"";
 const SITE=process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY||"";
 export const liveConfigured=Boolean(API);
 export function sessionSlug(){return new URLSearchParams(location.search).get("session")||process.env.NEXT_PUBLIC_MUSIC_SESSION||"mel-lastman-square";}
-export async function musicApi(path:string,body?:unknown){if(!API)throw new Error("Music service not configured");const r=await fetch(API+path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:undefined);const d=await r.json();if(!r.ok)throw new Error(d.error||"Service unavailable");return d;}
+export async function musicApi(path:string,body?:unknown,token?:string){if(!API)throw new Error("Music service not configured");const r=await fetch(API+path,body?{method:"POST",headers:{"content-type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:JSON.stringify(body)}:undefined);const d=await r.json();if(!r.ok)throw new Error(d.error||"Service unavailable");return d;}
 type Turnstile={render:(el:HTMLElement,options:Record<string,unknown>)=>string;remove:(id:string)=>void;reset:(id:string)=>void};
 export function Verification({onToken}:{onToken:(token:string)=>void}){
  const ref=useRef<HTMLDivElement>(null);const callback=useRef(onToken);
@@ -28,3 +28,11 @@ function connect(id:string){if(!SUPABASE||!ANON||!id||!listeners.size||subscribe
 async function refresh(){if(!API||inFlight||!listeners.size)return;inFlight=true;try{snapshot={queue:await musicApi("/api/sessions/"+encodeURIComponent(sessionSlug())+"/queue"),error:""};if(snapshot.queue?.session.id)connect(snapshot.queue.session.id);}catch(e){snapshot={queue:null,error:e instanceof Error?e.message:"Unavailable"};}finally{inFlight=false;for(const fn of listeners)fn(snapshot);}}
 export function useLiveQueue(){const [value,setValue]=useState<Snapshot>({queue:null,error:""});useEffect(()=>{if(!API)return;listeners.add(setValue);setValue(snapshot);if(listeners.size===1){void refresh();timer=setInterval(()=>{if(!document.hidden)void refresh();},5000);window.addEventListener("focus",refresh);}return()=>{listeners.delete(setValue);if(!listeners.size){clearInterval(timer);disconnect();window.removeEventListener("focus",refresh);}};},[]);return value;}
 export function guestId(){try{let id=localStorage.getItem("kinsmusic_guest");if(!id){id=crypto.randomUUID();localStorage.setItem("kinsmusic_guest",id);}return id;}catch{return crypto.randomUUID();}}
+
+export function useGuestAccount(){
+ const [token,setToken]=useState("");
+ useEffect(()=>{try{const hash=new URLSearchParams(location.hash.slice(1));const incoming=hash.get("access_token");if(incoming){sessionStorage.setItem("kinsmusic_guest_token",incoming);history.replaceState(null,"",location.pathname+location.search);}setToken(incoming||sessionStorage.getItem("kinsmusic_guest_token")||"");}catch{}},[]);
+ function signIn(){if(!SUPABASE)return;const url=new URL("/auth/v1/authorize",SUPABASE);url.searchParams.set("provider","google");url.searchParams.set("redirect_to",location.href.split("#")[0]);location.assign(url.toString());}
+ function signOut(){try{sessionStorage.removeItem("kinsmusic_guest_token");}catch{}setToken("");}
+ return {token,signIn,signOut,configured:Boolean(SUPABASE&&ANON)};
+}
