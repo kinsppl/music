@@ -3,7 +3,7 @@
 Do not commit credentials. All Worker secrets belong in Cloudflare secret settings. Frontend build variables are public.
 
 ## Dependency order
-1. Supabase: create a project, apply migrations 0001 through 0010 in numerical order (each contains its own transaction), configure Google Auth, enable Realtime, configure advertising storage. Confirm access policies. Do not expose the private schema through the Data API.
+1. Supabase: create a project, apply supabase/bootstrap.sql once on a fresh project (bundles migrations 0001 through 0014; do not also apply individual migrations), configure Google Auth, enable Realtime, configure advertising storage. Confirm access policies. Do not expose the private schema through the Data API.
 2. Google Cloud: create a dedicated project, enable YouTube Data API v3, restrict API key to that API, create OAuth web credentials and configure Supabase callback. Set approved redirect URLs for guest and playback pages. Test with authorized test users.
 3. Cloudflare: deploy backend/src/index.mjs using backend/wrangler.toml. Set allowed frontend origin and Worker variables. Set secrets securely.
 4. Turnstile: configure frontend hostname, place public site key in frontend build and secret in Worker.
@@ -26,7 +26,7 @@ NEXT_PUBLIC_MUSIC_API_URL, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_K
 ## Known limitations before launch
 - Live provider calls, OAuth expiration/refresh, mobile autoplay and background behavior require testing.
 - Advertising currently requires manual forwarding of the checkout link by the Telegram administrator.
-- Preview-only notes, request history, guest priority and analytics are not fully connected.
+- Notes, request history, guest priority and analytics are implemented but require live testing.
 - Verify that public performance rights, YouTube terms and venue permit conditions allow the intended use.
 - Free-tier capacity and payment processing fees must be assessed before production.
 - Do not represent passing unit tests as full end-to-end verification.
