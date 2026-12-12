@@ -1,6 +1,6 @@
 "use client";
 
-import {liveConfigured,musicApi,sessionSlug,Verification} from "./live-api";
+import {liveConfigured,musicApi,sessionSlug,Verification,guestId} from "./live-api";
 import { Lock, Music } from "lucide-react"; // no design-system icons for a music note or a lock yet
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
@@ -50,7 +50,7 @@ const REQUEST_GAP_MS = 5000;
 export function SongSearchBar(){return liveConfigured?<LiveSearch/>:<PreviewSearch/>;}
 function LiveSearch(){
  const [open,setOpen]=useState(false),[query,setQuery]=useState(""),[songs,setSongs]=useState<{video_id:string;title:string;channel_title:string}[]>([]),[token,setToken]=useState(""),[round,setRound]=useState(0),[busy,setBusy]=useState(false),[status,setStatus]=useState("");
- async function run(id?:string){if(!token||busy)return;setBusy(true);setStatus("");try{if(id){await musicApi("/api/sessions/"+encodeURIComponent(sessionSlug())+"/requests",{video_id:id,token});setSongs([]);setStatus("Song requested");}else{const d=await musicApi("/api/music/search",{query:query.trim(),token});setSongs(d.songs);if(!d.songs.length)setStatus("No playable songs found");}}catch(e){setStatus(e instanceof Error?e.message:"Request failed");}finally{setBusy(false);setToken("");setRound(v=>v+1);}}
+ async function run(id?:string){if(!token||busy)return;setBusy(true);setStatus("");try{if(id){await musicApi("/api/sessions/"+encodeURIComponent(sessionSlug())+"/requests",{video_id:id,token,guest_id:guestId()});setSongs([]);setStatus("Song requested");}else{const d=await musicApi("/api/music/search",{query:query.trim(),token});setSongs(d.songs);if(!d.songs.length)setStatus("No playable songs found");}}catch(e){setStatus(e instanceof Error?e.message:"Request failed");}finally{setBusy(false);setToken("");setRound(v=>v+1);}}
  return <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/70 bg-app/90 p-4"><div className="relative mx-auto max-w-[430px]">{open&&<div className="absolute bottom-full mb-3 w-full rounded-[28px] bg-white p-4 shadow-xl"><button onClick={()=>setOpen(false)} className="float-right">Close</button><p role="status">{status}</p><Verification key={round} onToken={setToken}/><button disabled={!token||busy||!query.trim()} onClick={()=>void run()} className="ios-btn ios-filled mt-2 w-full">Search YouTube</button>{songs.map(s=><button key={s.video_id} disabled={!token||busy} onClick={()=>void run(s.video_id)} className="block w-full border-b py-3 text-left"><strong>{s.title}</strong><span className="block text-sm">{s.channel_title}</span></button>)}</div>}<div className="flex gap-2"><form className="flex-1 rounded-full bg-slate-900 px-4 py-3 text-white" onSubmit={e=>{e.preventDefault();setOpen(true);void run();}}><input className="w-full bg-transparent outline-none" type="search" placeholder="Search or paste YouTube link" value={query} onFocus={()=>setOpen(true)} onChange={e=>{setQuery(e.target.value);setSongs([]);}}/></form><BottomSheetTile label="Donate" className="grid size-14 place-items-center rounded-full bg-slate-900 text-white" sheet={<DonateSheetContent/>}><HeartOutline className="size-8"/></BottomSheetTile></div></div></div>;
 }
 function PreviewSearch() {
