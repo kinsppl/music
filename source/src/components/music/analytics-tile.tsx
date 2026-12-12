@@ -13,7 +13,7 @@ const TOTALS: { label: string; value: string; light?: boolean; grey?: boolean }[
 /** A short analytics dashboard: songs played to date, partners on the platform, and how many people on the street a song request reaches. */
 export function AnalyticsTile() {
   const [stats,setStats]=useState<{played:number;partners:number}|null>(null);
-  useEffect(()=>{if(!liveConfigured)return;const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;if(!url||!key)return;let active=true;fetch(url+'/rest/v1/rpc/music_analytics',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:'{}'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{if(active)setStats(d);}).catch(()=>{});return()=>{active=false;};},[]);
+  useEffect(()=>{if(!liveConfigured)return;const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;if(!url||!key)return;let active=true;fetch(url+'/rest/v1/rpc/music_analytics',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json','Content-Profile':'kinsmusic'},body:'{}'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{if(active)setStats(d);}).catch(()=>{});return()=>{active=false;};},[]);
   const totals=liveConfigured?TOTALS.map((t,i)=>({...t,value:stats?Number(i?stats.partners:stats.played).toLocaleString():'—'})):TOTALS;
   return (
     <Card as="section" aria-labelledby="analytics">

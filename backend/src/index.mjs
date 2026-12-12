@@ -29,7 +29,7 @@ export function createWorker(fetcher = fetch) {
     async function read(table, params) {
       const target = new URL(`/rest/v1/${table}`,env.SUPABASE_URL);
       target.search = new URLSearchParams(params).toString();
-      const result = await fetcher(target,{headers:{apikey:env.SUPABASE_ANON_KEY,authorization:`Bearer ${env.SUPABASE_ANON_KEY}`},signal:AbortSignal.timeout(8000)});
+      const result = await fetcher(target,{headers:{apikey:env.SUPABASE_ANON_KEY,authorization:`Bearer ${env.SUPABASE_ANON_KEY}`,'Accept-Profile':'kinsmusic'},signal:AbortSignal.timeout(8000)});
       if (!result.ok) throw new Error('Database request failed');
       const rows = await result.json();
       if (!Array.isArray(rows)) throw new Error('Unexpected database response');

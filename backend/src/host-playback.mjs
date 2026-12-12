@@ -17,7 +17,7 @@ export async function playbackRoute(request,env,fetcher,respond){
   const user=await fetcher(new URL('/auth/v1/user',env.SUPABASE_URL),{headers:{apikey:env.SUPABASE_ANON_KEY,authorization:token},signal:AbortSignal.timeout(8000)});
   if(!user.ok)return respond({error:'Sign in required'},401);
   const {id}=await user.json();if(!UUID.test(id||''))return respond({error:'Sign in required'},401);
-  const r=await fetcher(new URL('/rest/v1/rpc/host_playback',env.SUPABASE_URL),{method:'POST',headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY,'content-type':'application/json'},body:JSON.stringify({p_user:id,p_session:match[1],p_controller:b.controller_id,p_action:b.action,p_revision:b.revision??null,p_finished:b.finished_id??null,p_outcome:b.outcome??'played'}),signal:AbortSignal.timeout(8000)});
+  const r=await fetcher(new URL('/rest/v1/rpc/host_playback',env.SUPABASE_URL),{method:'POST',headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY,'content-type':'application/json','Content-Profile':'kinsmusic'},body:JSON.stringify({p_user:id,p_session:match[1],p_controller:b.controller_id,p_action:b.action,p_revision:b.revision??null,p_finished:b.finished_id??null,p_outcome:b.outcome??'played'}),signal:AbortSignal.timeout(8000)});
   const d=await r.json();
   if(!r.ok)return respond({error:d.code==='42501'?'Host access required':d.code==='P0001'?'Playback conflict; refresh state':'Playback unavailable'},d.code==='42501'?403:d.code==='P0001'?409:502);
   return respond({playback:d});

@@ -35,34 +35,37 @@ jobs:
           create schema auth;
           create table auth.users(id uuid primary key);
           create publication supabase_realtime;
+          create table public.profiles(id uuid primary key);
+          insert into public.profiles values ('00000000-0000-0000-0000-000000000099');
           SQL
       - name: Apply migration
-        run: for migration in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -f "$migration" || exit 1; done
+        run: psql -v ON_ERROR_STOP=1 -f supabase/shared-bootstrap.sql
       - name: Verify access and playback
         run: |
           psql -v ON_ERROR_STOP=1 <<'SQL'
-          insert into public.sessions(id,slug,venue,status,submissions_open) values
+          insert into kinsmusic.sessions(id,slug,venue,status,submissions_open) values
             ('00000000-0000-0000-0000-000000000001','test-open','Test','open',true),
             ('00000000-0000-0000-0000-000000000002','test-closed','Test','closed',false);
-          insert into public.song_requests(id,session_id,video_id,title) values
+          insert into kinsmusic.song_requests(id,session_id,video_id,title) values
             ('00000000-0000-0000-0000-000000000011','00000000-0000-0000-0000-000000000001','abcdefghijk','First'),
             ('00000000-0000-0000-0000-000000000012','00000000-0000-0000-0000-000000000001','abcdefghijl','Second');
-          insert into private.playback_leases values ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000021',now()+interval '5 minutes');
+          insert into kinsmusic_private.playback_leases values ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000021',now()+interval '5 minutes');
+          do $ begin if (select count(*) from public.profiles) <> 1 then raise exception 'existing parent data changed'; end if; end $;
           set role anon;
           do $$ begin
-            if (select count(*) from public.sessions) <> 1 then raise exception 'closed session leaked'; end if;
-            if has_table_privilege(current_user,'public.song_requests','INSERT') then raise exception 'public write allowed'; end if;
-            if has_schema_privilege(current_user,'private','USAGE') then raise exception 'private schema exposed'; end if;
-            if has_function_privilege(current_user,'public.advance_queue(uuid,uuid,bigint,uuid,text)','EXECUTE') then raise exception 'public playback mutation allowed'; end if;
+            if (select count(*) from kinsmusic.sessions) <> 1 then raise exception 'closed session leaked'; end if;
+            if has_table_privilege(current_user,'kinsmusic.song_requests','INSERT') then raise exception 'public write allowed'; end if;
+            if has_schema_privilege(current_user,'kinsmusic_private','USAGE') then raise exception 'private schema exposed'; end if;
+            if has_function_privilege(current_user,'kinsmusic.advance_queue(uuid,uuid,bigint,uuid,text)','EXECUTE') then raise exception 'public playback mutation allowed'; end if;
           end $$;
           reset role;
           set role service_role;
-          do $$ declare st public.playback_state; begin
-            st := public.advance_queue('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000021',0,null);
+          do $$ declare st kinsmusic.playback_state; begin
+            st := kinsmusic.advance_queue('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000021',0,null);
             if st.current_request_id <> '00000000-0000-0000-0000-000000000011' then raise exception 'wrong first song'; end if;
-            st := public.advance_queue('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000021',1,'00000000-0000-0000-0000-000000000011');
+            st := kinsmusic.advance_queue('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000021',1,'00000000-0000-0000-0000-000000000011');
             if st.current_request_id <> '00000000-0000-0000-0000-000000000012' then raise exception 'wrong second song'; end if;
-            st := public.advance_queue('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000021',2,'00000000-0000-0000-0000-000000000012');
+            st := kinsmusic.advance_queue('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000021',2,'00000000-0000-0000-0000-000000000012');
             if st.current_request_id is not null or st.status <> 'idle' then raise exception 'queue did not return to idle'; end if;
           end $$;
           reset role;

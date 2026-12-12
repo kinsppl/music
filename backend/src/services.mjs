@@ -1,6 +1,6 @@
 const enc=new TextEncoder();
 async function equal(a,b){if(typeof a!=='string'||typeof b!=='string')return false;const x=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(a))),y=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(b)));let d=0;for(let i=0;i<x.length;i++)d|=x[i]^y[i];return d===0;}
-async function rpc(env,fetcher,name,args){const r=await fetcher(new URL('/rest/v1/rpc/'+name,env.SUPABASE_URL),{method:'POST',headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY,'content-type':'application/json'},body:JSON.stringify(args)});if(!r.ok)throw Error('Database operation failed');return r.json();}
+async function rpc(env,fetcher,name,args){const r=await fetcher(new URL('/rest/v1/rpc/'+name,env.SUPABASE_URL),{method:'POST',headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY,'content-type':'application/json','Content-Profile':'kinsmusic'},body:JSON.stringify(args)});if(!r.ok)throw Error('Database operation failed');return r.json();}
 export async function serviceRoute(request,env,fetcher,respond){
  const path=new URL(request.url).pathname;
  if(!['/api/telegram/webhook','/api/donations/checkout','/api/stripe/webhook','/api/advertising/submit'].includes(path))return null;
