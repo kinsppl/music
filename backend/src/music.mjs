@@ -28,8 +28,9 @@ export async function musicRoute(request,env,fetcher,respond){
  if(search){const q=typeof body.query==='string'?body.query.trim():'';if(!q||q.length>200)throw new ApiError(400,'Enter a song or YouTube link');const id=videoId(q);if(id)return respond({songs:await details([id])});if(/^https?:\/\//i.test(q))throw new ApiError(400,'Invalid YouTube link');const d=await youtube('search',{part:'snippet',type:'video',videoEmbeddable:'true',videoSyndicated:'true',maxResults:'10',q});const ids=(d.items||[]).map(x=>x.id?.videoId).filter(x=>ID.test(x||''));return respond({songs:await details(ids)});}
  if(!ID.test(body.video_id||''))throw new ApiError(400,'Invalid song');
  const ip=request.headers.get('CF-Connecting-IP');if(!ip)throw new ApiError(403,'Guest verification unavailable');
+ if(typeof body.guest_id!=='string'||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.guest_id))throw new ApiError(400,'Guest identity required');
  const [song]=await details([body.video_id]);if(!song)throw new ApiError(422,'Song unavailable for playback');
- const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(env.GUEST_HASH_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);const hash=Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(ip))),b=>b.toString(16).padStart(2,'0')).join('');
+ const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(env.GUEST_HASH_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);const hash=Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(ip+'|'+body.guest_id))),b=>b.toString(16).padStart(2,'0')).join('');
  const id=await rpc('submit_song',{p_slug:match[1],p_video_id:song.video_id,p_title:song.title,p_channel:song.channel_title,p_duration:song.duration_seconds,p_thumbnail:song.thumbnail_url,p_guest_hash:hash});return respond({id},201);
  }catch(e){return respond({error:e instanceof ApiError?e.message:'Music service temporarily unavailable'},e instanceof ApiError?e.status:502);}
 }
