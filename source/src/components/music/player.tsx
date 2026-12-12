@@ -200,8 +200,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 export function LivePill({ className, venue }: { className?: string; venue: string }) {
   return liveConfigured?<LiveVenue className={className} venue={venue}/>:<PreviewLivePill className={className} venue={venue}/>;
 }
-function LiveVenue({className,venue}:{className?:string;venue:string}){const {queue}=useLiveQueue();return <span className={cn("rounded-full bg-black/60 px-3 py-2 text-sm text-white",className)}>{queue?"Live @ "+queue.session.venue:"Offline @ "+venue}</span>}
-function PreviewLivePill({ className, venue }: { className?: string; venue: string }) {
+function LiveVenue({className,venue}:{className?:string;venue:string}){const {queue}=useLiveQueue();return <PreviewLivePill className={className} venue={queue?.session.venue||venue} live={Boolean(queue)}/>;}
+function PreviewLivePill({ className, venue, live=true }: { className?: string; venue: string; live?:boolean }) {
   return (
     <span
       className={cn(
@@ -210,7 +210,7 @@ function PreviewLivePill({ className, venue }: { className?: string; venue: stri
       )}
     >
       <span aria-hidden className="block size-3 shrink-0 rounded-full border-2 border-white bg-[#5b8cff] shadow-[0_0_8px_rgb(127_168_255/0.9)]" />
-      Live @ {venue}
+      {live?"Live":"Offline"} @ {venue}
     </span>
   );
 }
@@ -220,10 +220,9 @@ export function PlayerControls() {
   if(liveConfigured) return <LiveControls/>;
   return <PreviewControls/>;
 }
-function LiveControls(){const {queue,error}=useLiveQueue();const song=queue?.songs.find(s=>s.id===queue.playback?.current_request_id);return <div className="w-full text-left"><p className="text-sm text-white/75">{error?"Unavailable":song?queue?.playback?.status:"Waiting for requests"}</p><p className="text-lg font-semibold">{song?.title||"Kinsmusic"}</p><p className="text-sm">{song?.channel_title}</p></div>}
-function PreviewControls() {
-  const { index, level, elapsed } = usePlayer();
-  const song = QUEUE[index];
+function LiveControls(){const {queue,error}=useLiveQueue();const {now,level}=usePlayer();const song=queue?.songs.find(s=>s.id===queue.playback?.current_request_id);if(!song)return <div className="w-full text-left"><p className="text-sm text-white/75">{error?"Unavailable":"Waiting for requests"}</p><p className="text-lg font-semibold">Kinsmusic</p></div>;const seconds=Math.max(1,song.duration_seconds||1);const playing=queue?.playback?.status==="playing";const elapsed=playing&&now&&song.started_at?Math.min(seconds,Math.max(0,(now-Date.parse(song.started_at))/1000)):0;return <ControlsView song={{title:song.title,artist:song.channel_title,seconds,cover:"",tag:"Playing"}} elapsed={elapsed} level={playing?level:Array(28).fill(0.35)} label={playing?"Playing now":queue?.playback?.status}/>;}
+function PreviewControls(){const {index,elapsed,level}=usePlayer();return <ControlsView song={QUEUE[index]} elapsed={elapsed} level={level}/>;}
+function ControlsView({song,elapsed,level,label}:{song:Song;elapsed:number;level:number[];label?:string}) {
   // A sound shape of its own for each song.
   const shapes = waveShape(song.title, WAVE_BARS);
   // In the last 10 seconds the next song is almost up: the whole wave fills and pulses.
@@ -234,7 +233,7 @@ function PreviewControls() {
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-[11px] leading-4 font-semibold tracking-[0.08em] text-white/70 uppercase">
             <PlayFilled className="size-3 shrink-0" />
-            {almostUp ? "Next song almost up" : "Playing now"}
+            {label ?? (almostUp ? "Next song almost up" : "Playing now")}
           </p>
           <p className="truncate text-[18px] leading-6 font-semibold">{song.title}</p>
           <p className="truncate text-[14px] leading-5 text-white/75">{song.artist}</p>
