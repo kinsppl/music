@@ -1,0 +1,38 @@
+name: Repair Kinsmusic Dependencies
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/repair-dependencies.yml"
+permissions:
+  contents: read
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: source
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npm install --save-exact next@16.5.1
+      - run: npm install --save-dev --save-exact eslint-config-next@16.5.1
+      - run: npm audit fix
+        continue-on-error: true
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: npm audit --audit-level=moderate
+      - name: Upload proposed dependency changes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: repaired-dependencies
+          path: |
+            source/package.json
+            source/package-lock.json
