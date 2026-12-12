@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createWorker} from '../src/index.mjs';
+import {videoId,durationSeconds,normalizeVideo} from '../src/music.mjs';
+const id='abcdefghijk';
+test('YouTube links',()=>{assert.equal(videoId('https://youtu.be/'+id),id);assert.equal(videoId('https://www.youtube.com/watch?v='+id),id);assert.equal(videoId('https://youtube.com.evil.example/watch?v='+id),null);});
+test('duration parsing',()=>{assert.equal(durationSeconds('PT1H2M3S'),3723);assert.equal(durationSeconds('bad'),0);});
+test('unembeddable videos excluded',()=>assert.equal(normalizeVideo({id,status:{embeddable:false}}),null));
+const post=(path,body,headers={})=>new Request('https://api.example.com'+path,{method:'POST',body:JSON.stringify(body),headers});
+test('Telegram rejects invalid webhook secret',async()=>{const r=await createWorker().fetch(post('/api/telegram/webhook',{}),{TELEGRAM_WEBHOOK_SECRET:'secret',TELEGRAM_BOT_TOKEN:'test',TELEGRAM_ADMIN_ID:'1'});assert.equal(r.status,403);});
+test('Stripe rejects unsigned webhook',async()=>{const r=await createWorker().fetch(post('/api/stripe/webhook',{}),{STRIPE_WEBHOOK_SECRET:'secret'});assert.equal(r.status,400);});
+test('Donation rejects invalid amount',async()=>{const r=await createWorker().fetch(post('/api/donations/checkout',{amount_cents:0}),{STRIPE_SECRET_KEY:'test',PUBLIC_SITE_URL:'https://example.com',TURNSTILE_SECRET:'test'});assert.equal(r.status,400);});
+test('Music search rejects missing configuration',async()=>{const r=await createWorker().fetch(post('/api/music/search',{query:'song'}),{});assert.equal(r.status,503);});
+test('Advertising rejects missing configuration',async()=>{const r=await createWorker().fetch(post('/api/advertising/submit',{}),{});assert.equal(r.status,503);});
