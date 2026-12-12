@@ -184,6 +184,7 @@ export default function MusicPage() {
                 <h2 id="principles" className={H2}>
                   Why partner with me
                 </h2>
+                <a href="/music/advertise/" className={PILL_FILLED}>Submit a business banner</a>
                 <Card>
                   <div className="grid grid-cols-2 gap-5">
                     <div>
