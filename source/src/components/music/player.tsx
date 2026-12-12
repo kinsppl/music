@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import {liveConfigured,useLiveQueue} from "./live-api";
 import { History } from "lucide-react"; // no design-system icon for a clock with an arrow yet
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpFilled, PauseFilled, PlayFilled } from "@/components/icons";
@@ -197,6 +198,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
 /** The Live pill: the same dark liquid glass pill the Kinspeople cards use over photos. Put it in a corner of the card. */
 export function LivePill({ className, venue }: { className?: string; venue: string }) {
+  return liveConfigured?<LiveVenue className={className} venue={venue}/>:<PreviewLivePill className={className} venue={venue}/>;
+}
+function LiveVenue({className,venue}:{className?:string;venue:string}){const {queue}=useLiveQueue();return <span className={cn("rounded-full bg-black/60 px-3 py-2 text-sm text-white",className)}>{queue?"Live @ "+queue.session.venue:"Offline @ "+venue}</span>}
+function PreviewLivePill({ className, venue }: { className?: string; venue: string }) {
   return (
     <span
       className={cn(
@@ -212,6 +217,11 @@ export function LivePill({ className, venue }: { className?: string; venue: stri
 
 /** The song name and dancing sound bars. Sits on the picture card, over its dark fade. */
 export function PlayerControls() {
+  if(liveConfigured) return <LiveControls/>;
+  return <PreviewControls/>;
+}
+function LiveControls(){const {queue,error}=useLiveQueue();const song=queue?.songs.find(s=>s.id===queue.playback?.current_request_id);return <div className="w-full text-left"><p className="text-sm text-white/75">{error?"Unavailable":song?queue?.playback?.status:"Waiting for requests"}</p><p className="text-lg font-semibold">{song?.title||"Kinsmusic"}</p><p className="text-sm">{song?.channel_title}</p></div>}
+function PreviewControls() {
   const { index, level, elapsed } = usePlayer();
   const song = QUEUE[index];
   // A sound shape of its own for each song.
@@ -549,6 +559,11 @@ function RequestHistory() {
 
 /** The queue as tiles, grouped by day: what is on today, then Yesterday, then the other dates. */
 export function UpNext() {
+ if(liveConfigured)return <LiveUpNext/>;
+ return <PreviewUpNext/>;
+}
+function LiveUpNext(){const {queue,error}=useLiveQueue();const songs=queue?.songs||[];const ordered=[...songs].sort((a,b)=>Number(b.status==="playing")-Number(a.status==="playing"));return <section className="flex flex-col gap-3.5" aria-label="Song queue"><h3 className="text-[15px] font-semibold text-muted">Song Queue</h3>{error?<p role="status">{error}</p>:!queue?<p>Loading queue…</p>:!ordered.length?<p>No requests yet.</p>:<StepperList>{ordered.map((s,i)=><SongTile key={s.id} song={{uid:s.id,title:s.title,artist:s.channel_title,cover:"/music/preview/kinspeople-k.png",seconds:s.duration_seconds||0,tag:s.status==="playing"?"Playing":"Requested"}} order={i} current={s.status==="playing"}/>)}</StepperList>}</section>}
+function PreviewUpNext() {
   const { index, elapsed, now, requests, priority, requestEvent } = usePlayer();
   // When a request is sent: the new tile waits a moment (the snackbar shows first), then the page scrolls to it and it slides in.
   useEffect(() => {
