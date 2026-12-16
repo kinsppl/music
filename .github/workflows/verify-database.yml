@@ -50,6 +50,11 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/shared-radio.sql
           psql -v ON_ERROR_STOP=1 -f supabase/shared-radio.sql
+      - name: Apply default playlist migration and run its tests
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/default-playlist.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/default-playlist.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/test-default-playlist.sql
       - name: Verify access and playback
         run: |
           psql -v ON_ERROR_STOP=1 <<'SQL'
