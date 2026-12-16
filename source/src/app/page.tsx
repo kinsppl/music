@@ -105,7 +105,7 @@ export default function MusicPage() {
       <TopBar />
       {/* The noise banner: thin, edge to edge, square corners, right under the top bar. */}
       <div className="-mx-4 mt-3 mb-4 md:-mx-6 md:mt-5 md:mb-6">
-        <NoiseBanner text="Help us reduce noise harm" button="Learn more" opens="more" scrollTo="noise-limit" />
+        <NoiseBanner text="Help us reduce noise harm" link="Send a report" opens="more" scrollTo="noise-limit" />
       </div>
       <div className="mx-auto grid w-full max-w-[430px] items-start gap-6 md:max-w-[1080px] md:grid-cols-[320px_minmax(0,1fr)] md:gap-8 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-10">
         {/* The photo and name. Fixed on the left from tablets up while the rest scrolls. */}
@@ -314,6 +314,26 @@ export default function MusicPage() {
               ),
               more: (
                 <>
+              {/* The busker permit, first in the More tab and shown in full: both pages, the back turned the right way up. The copy has the home address blacked out and is flattened, so the hidden text is really gone. */}
+                <Card as="section" aria-labelledby="busking">
+                  <h3 id="busking" className="text-[17px] leading-6 font-semibold tracking-[-0.01em] text-ink">
+                    Busking permit
+                  </h3>
+                  <p className="mt-1 text-[14px] leading-5 text-muted">City of Toronto Busker permit for music, Toronto, Ontario</p>
+                  <div className="mt-4 flex flex-col gap-3">
+                    <div className="overflow-hidden rounded-[14px] border border-line bg-white">
+                      <Image src="/music/music/busker-permit-page-1.webp" alt="Page 1 of the City of Toronto busker permit: business type Busker, the permit number, the expiry date, and the conditions: performance, musician, non-amplified" width={1275} height={1650} sizes="(max-width: 430px) 100vw, 640px" className="h-auto w-full" />
+                    </div>
+                    <div className="overflow-hidden rounded-[14px] border border-line bg-white">
+                      <Image src="/music/music/busker-permit-page-2.webp" alt="Page 2 of the busker permit: the full conditions of the permit and a map of the former City of Toronto" width={1275} height={1650} sizes="(max-width: 430px) 100vw, 640px" className="h-auto w-full" />
+                    </div>
+                  </div>
+                  <a href="/music/music/busker-permit.pdf" download="busker-permit.pdf" className="b secondary mt-4 w-full cursor-pointer gap-2">
+                    <Download className="size-5" aria-hidden />
+                    Download (PDF)
+                  </a>
+                </Card>
+
               {/* About: a title above the Kinsmusic tile. */}
               <section className="flex flex-col gap-3.5" aria-label="About">
                 <Card as="section" aria-labelledby="why">
@@ -346,21 +366,6 @@ export default function MusicPage() {
               <section className="flex flex-col gap-3.5" aria-label="Our promise">
                 <NoiseTile />
               </section>
-
-              {/* The busker permit, a preview of the PDF and a way to download it. The copy has the home address blacked out and is flattened, so the hidden text is really gone. */}
-                <Card as="section" aria-labelledby="busking">
-                  <h3 id="busking" className="text-[17px] leading-6 font-semibold tracking-[-0.01em] text-ink">
-                    Busking permit
-                  </h3>
-                  <p className="mt-1 text-[14px] leading-5 text-muted">City of Toronto Busker permit for music, Toronto, Ontario</p>
-                  <div className="relative mt-4 overflow-hidden rounded-[14px] border border-line bg-white">
-                    <Image src="/music/music/busker-permit-preview.webp" alt="Preview of the City of Toronto busker permit. It says Busker, with a permit number and the conditions: performance, musician, non-amplified" width={1000} height={691} sizes="(max-width: 430px) 100vw, 520px" className="h-auto w-full" />
-                  </div>
-                  <a href="/music/music/busker-permit.pdf" download="busker-permit.pdf" className="b secondary mt-4 w-full cursor-pointer gap-2">
-                    <Download className="size-5" aria-hidden />
-                    Download (PDF)
-                  </a>
-                </Card>
 
               {/* The analytics dashboard: songs played to date and partners on the platform. */}
               <AnalyticsTile />
