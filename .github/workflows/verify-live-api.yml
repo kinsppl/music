@@ -26,7 +26,13 @@ jobs:
           KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
         run: |
           U=https://ihjjqusduetdpordcwpb.supabase.co/rest/v1
-          for f in radio_tick radio_slot next_default_song save_default_song; do echo "== $f"; curl -sS --max-time 20 -X POST "$U/rpc/$f" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -H 'Content-Profile: kinsmusic' -d '{}' | head -c 300; echo; done
+          call() { echo "== $1 $2"; curl -sS --max-time 20 -X POST "$U/rpc/$1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -H 'Content-Profile: kinsmusic' -d "$2" | head -c 300; echo; }
+          call radio_tick '{"p_slug":"mel-lastman-square"}'
+          call radio_slot '{"p_video":"abcdefghijk","p_duration":200,"p_note":null}'
+          call next_default_song '{"p_session":"00000000-0000-0000-0000-000000000000"}'
+          echo "== playback_state"; curl -sS --max-time 20 "$U/playback_state?select=*" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Accept-Profile: kinsmusic' | head -c 300; echo
+          echo "== sessions"; curl -sS --max-time 20 "$U/sessions?select=id,slug,status,submissions_open" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Accept-Profile: kinsmusic' | head -c 400; echo
+          echo "== requests"; curl -sS --max-time 20 "$U/song_requests?select=title,status,created_at,started_at,is_default&order=created_at.desc&limit=8" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Accept-Profile: kinsmusic' | head -c 1500; echo
           echo "== default_songs"; curl -sS --max-time 20 "$U/default_songs?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Accept-Profile: kinsmusic' | head -c 300; echo
           echo "== song_requests.is_default"; curl -sS --max-time 20 "$U/song_requests?select=id,is_default&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Accept-Profile: kinsmusic' | head -c 300; echo
       - name: Verify announcement route without spending AI quota
