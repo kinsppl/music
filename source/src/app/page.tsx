@@ -314,19 +314,16 @@ export default function MusicPage() {
               more: (
                 <>
               {/* The busker permit, first in the More tab: the top half of page 1, the part that is the permit itself. The copy has the home address blacked out and is flattened, so the hidden text is really gone. */}
-                <Card as="section" aria-labelledby="busking">
-                  <h3 id="busking" className="text-[17px] leading-6 font-semibold tracking-[-0.01em] text-ink">
-                    Busking permit
-                  </h3>
-                  <p className="mt-1 text-[14px] leading-5 text-muted">City of Toronto Busker permit for music, Toronto, Ontario</p>
-                  <div className="mt-4 overflow-hidden rounded-[14px] border border-line bg-white">
+                <section aria-label="Busking permit" className="flex flex-col gap-3">
+                  {/* The permit itself is the tile: no title or text around it. */}
+                  <div className="overflow-hidden rounded-[22px] border-[3px] border-white bg-white shadow-[0_2px_12px_rgb(0_0_0/0.1)]">
                     <Image src="/music/music/busker-permit-top.webp" alt="The City of Toronto busker permit: business type Busker, the permit number, the expiry date, the name it is issued to, and the conditions: performance, musician, non-amplified" width={1275} height={775} sizes="(max-width: 430px) 100vw, 640px" className="h-auto w-full" />
                   </div>
-                  <a href="/music/music/busker-permit.pdf" download="busker-permit.pdf" className="b secondary mt-4 w-full cursor-pointer gap-2">
+                  <a href="/music/music/busker-permit.pdf" download="busker-permit.pdf" className="b secondary w-full cursor-pointer gap-2">
                     <Download className="size-5" aria-hidden />
-                    Download (PDF)
+                    Download permit (PDF)
                   </a>
-                </Card>
+                </section>
 
               {/* About: a title above the Kinsmusic tile. */}
               <section className="flex flex-col gap-3.5" aria-label="About">

@@ -66,9 +66,9 @@ export function LiveSearchSheet() {
       if (sessionStorage.getItem(MEMORY) || sessionStorage.getItem(PENDING)) opener.current?.click();
     } catch {}
   }, []);
-  // No bar behind the buttons: the search button and the heart float on their own.
+  // A frosted bar behind the buttons: a full-width blurred rectangle, so the queue shows softly through it.
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pt-2.5 pb-[max(16px,env(safe-area-inset-bottom))]">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/60 bg-[rgb(242_242_247/0.72)] pt-3 pb-[max(14px,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgb(0_13_51/0.08)] backdrop-blur-xl backdrop-saturate-150">
       <div className="pointer-events-auto mx-auto flex w-full max-w-[430px] items-center gap-2.5 px-4">
         {/* The animated ring button (the same as "Get started") opens the search sheet. The keyboard waits until the search box is tapped. */}
         <RingButton
@@ -91,7 +91,8 @@ export function LiveSearchSheet() {
         </BottomSheetTile>
         <ExtrasNoticeSheet />
         <div className="shrink-0">
-          <BottomSheetTile label="Donate. Opens the donation sheet" className="glass-pill circle size-[53px]! cursor-pointer" sheet={<DonateSheetContent />}>
+          {/* Navy neumorphic circle: soft light edge on top, deeper shadow below, a white heart outline. */}
+          <BottomSheetTile label="Donate. Opens the donation sheet" className="grid size-[53px]! cursor-pointer place-items-center rounded-full bg-[linear-gradient(145deg,#0a1a4d,#000d33)] text-white shadow-[5px_5px_12px_rgb(0_13_51/0.35),-4px_-4px_10px_rgb(255_255_255/0.9),inset_1px_1px_1px_rgb(255_255_255/0.18)] active:shadow-[inset_3px_3px_7px_rgb(0_0_0/0.45),inset_-2px_-2px_5px_rgb(255_255_255/0.12)]" sheet={<DonateSheetContent />}>
             <HeartOutline className="size-7" />
           </BottomSheetTile>
         </div>
