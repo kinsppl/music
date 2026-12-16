@@ -15,6 +15,7 @@ import { speakAnnouncement } from "@/components/music/announcement-speech";
 import {
   liveConfigured,
   refreshQueue,
+  setAlwaysPoll,
   serverNow,
   useLiveQueue,
 } from "@/components/music/live-api";
@@ -115,6 +116,53 @@ function LiveRadio({ children }: { children: ReactNode }) {
 
   const current =
     queue?.songs.find((s) => s.status === "playing" && s.started_at) ?? null;
+
+  // When a song ends on this phone a moment before the server moves on, ask again every second
+  // (for up to 20 seconds) instead of waiting for the next 5-second check, so there is no long silence.
+  const nextTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const waitForNext = useCallback(() => {
+    refreshQueue();
+    if (nextTimer.current) clearInterval(nextTimer.current);
+    let tries = 0;
+    nextTimer.current = setInterval(() => {
+      tries += 1;
+      refreshQueue();
+      if (tries >= 20 && nextTimer.current) clearInterval(nextTimer.current);
+    }, 1000);
+  }, []);
+  // The next song arrived: stop asking.
+  useEffect(() => {
+    if (nextTimer.current) clearInterval(nextTimer.current);
+    nextTimer.current = null;
+  }, [current?.id]);
+
+  // While listening: keep the screen awake (a locked phone pauses the YouTube player), and keep
+  // checking the queue in the background.
+  useEffect(() => {
+    setAlwaysPoll(listening);
+    if (!listening) return;
+    let lock: { release: () => Promise<void> } | null = null;
+    const ask = async () => {
+      try {
+        const wl = (navigator as unknown as { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } }).wakeLock;
+        if (wl && document.visibilityState === "visible") lock = await wl.request("screen");
+      } catch {}
+    };
+    void ask();
+    // The lock is dropped when the page is hidden; ask again when it comes back.
+    const back = () => {
+      if (document.visibilityState === "visible") {
+        void ask();
+        refreshQueue();
+      }
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      document.removeEventListener("visibilitychange", back);
+      setAlwaysPoll(false);
+      void lock?.release().catch(() => {});
+    };
+  }, [listening]);
   const showVideo = listening && Boolean(current?.video_id);
 
   const stop = useCallback(() => {
@@ -159,7 +207,7 @@ function LiveRadio({ children }: { children: ReactNode }) {
           onReady: () => setReady(true),
           onStateChange: (e: { data: number }) => {
             if (e.data === 1) setHint("");
-            if (e.data === 0) refreshQueue(); // the song ended here: ask for the next one now
+            if (e.data === 0) waitForNext(); // the song ended here: ask for the next one now, and keep asking until it arrives
           },
           onAutoplayBlocked: () =>
             setHint("Tap the video once to turn the sound on."),
@@ -167,7 +215,7 @@ function LiveRadio({ children }: { children: ReactNode }) {
         },
       });
     });
-  }, []);
+  }, [waitForNext]);
 
   // Play whatever is on now, starting at the same second as everyone else.
   useEffect(() => {
