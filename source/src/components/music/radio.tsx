@@ -20,6 +20,7 @@ import {
   useLiveQueue,
 } from "@/components/music/live-api";
 import { cn } from "@/lib/format";
+import { hostAction, hostModeOn } from "@/components/music/host-mode";
 
 /*
  * Kinsmusic radio: anyone can tap Play and hear the music on their own phone.
@@ -292,24 +293,34 @@ function LiveRadio({ children }: { children: ReactNode }) {
     return () => timers.forEach(clearTimeout);
   }, [listening, ready, current]);
 
-  // Stay in step: every 10 seconds, if this phone has drifted more than 4 seconds, jump back in line.
+  // Stay in step. Guests: every 10 seconds, if this phone has drifted more than 4 seconds, jump back in line.
+  // Host mode: checked every 2 seconds, and when the host drags the video to another point, that
+  // point becomes the new spot for everyone (forward more than 4 seconds, or back more than 10).
   useEffect(() => {
     if (!listening || !current?.video_id || !current.started_at) return;
     const startedAt = Date.parse(current.started_at);
     const pad = current.public_note?.trim() ? NOTE_SECONDS : 0;
-    const t = setInterval(() => {
+    let tick = 0;
+    let lastSeek = 0;
+    const check = () => {
+      tick += 1;
+      // Guests only check every 10 seconds (every 5th tick).
+      if (!hostModeOn() && tick % 5 !== 0) return;
       const p = player.current;
       if (!p) return;
       try {
         const expected = (serverNow() - startedAt) / 1000 - pad;
-        if (
-          expected > 0 &&
-          p.getPlayerState() === 1 &&
-          Math.abs(p.getCurrentTime() - expected) > 4
-        )
-          p.seekTo(expected, true);
+        if (expected <= 0 || p.getPlayerState() !== 1) return;
+        const diff = p.getCurrentTime() - expected;
+        if (hostModeOn() && (diff > 4 || diff < -10)) {
+          if (Date.now() - lastSeek < 5000) return; // wait for the new spot to come back from the server
+          lastSeek = Date.now();
+          void hostAction("seek", { position: p.getCurrentTime() });
+        }
+        else if (Math.abs(diff) > 4) p.seekTo(expected, true);
       } catch {}
-    }, 10000);
+    };
+    const t = setInterval(check, 2000);
     return () => clearInterval(t);
   }, [listening, current]);
 

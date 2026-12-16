@@ -9,6 +9,7 @@ import { AnalyticsTile } from "@/components/music/analytics-tile";
 import { DonateSheetContent } from "@/components/music/donate-sheet";
 import { MusicTabBar, MusicTabs } from "@/components/music/music-tabs";
 import { TopBar } from "@/components/music/top-bar";
+import { HostModeBar } from "@/components/music/host-mode";
 import { HeroBanner } from "@/components/music/hero-banner";
 import { NoiseBanner } from "@/components/music/noise-banner";
 import { TabsProvider } from "@/components/music/tabs-context";
@@ -102,6 +103,8 @@ export default function MusicPage() {
       <TabsProvider initial="request">
       {/* The same top bar as kinsppl.com. The music tabs sit under the bunny card. */}
       <TopBar />
+      {/* Only for the host: Host mode or Guest mode, and a switch between them. */}
+      <HostModeBar />
       {/* The noise banner: thin, edge to edge, square corners, right under the top bar. */}
       <div className="-mx-4 mt-3 mb-3 md:-mx-6 md:mt-5 md:mb-5">
         <NoiseBanner text="Help us reduce noise harm" link="Send a report" opens="more" scrollTo="noise-limit" />
