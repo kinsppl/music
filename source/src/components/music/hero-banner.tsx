@@ -98,14 +98,15 @@ function Card({
   );
   const pill = <LiveStatus live={Boolean(queue)} />;
   const circle = (c = "") => <RadioButton className={cn("size-12", c)} />;
-  const bunny = <Bunny className={cn("w-[44%] max-w-[200px] shrink-0 self-end", BUNNY_FADE)} />;
+  // Smaller bunny so the card is shorter. The video below keeps its 200px minimum (YouTube's rule).
+  const bunny = <Bunny className={cn("w-[30%] max-w-[124px] shrink-0 self-end", BUNNY_FADE)} />;
   const hint = <p className="self-center text-[14px] leading-5 font-semibold text-white/55">Tap play to listen on this phone</p>;
 
   // Design 1: classic navy banner, as it was. Bunny top right, circle and text on the left, player below.
   return (
     <div className={cn(className, "flex flex-col", NAVY)}>
       <div className="flex items-stretch">
-        <div className="flex min-w-0 flex-1 items-center gap-3 py-4 pl-4 text-white">
+        <div className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 text-white">
           {circle()}
           <div className="flex min-w-0 flex-col items-start gap-2">
             {pill}
