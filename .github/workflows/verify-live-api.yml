@@ -20,7 +20,7 @@ jobs:
           grep -i '^access-control-allow-origin: https://kinsppl.github.io' headers.txt
       - name: Show the live queue
         run: |
-          for i in 1 2 3; do curl -sS --max-time 20 -H 'Origin: https://kinsppl.github.io' https://music.kinsppl.workers.dev/api/sessions/mel-lastman-square/queue | jq -c '{songs: [.songs[] | {title, status, duration_seconds, started_at}], playback, now}'; sleep 5; done
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do curl -sS --max-time 20 -H 'Origin: https://kinsppl.github.io' https://music.kinsppl.workers.dev/api/sessions/mel-lastman-square/queue | jq -c '{songs: [.songs[] | {title, status, started_at}], ndefaults: ((.defaults // []) | length), rev: .playback.revision, now}'; sleep 10; done
       - name: Probe database functions (anon key, read-only)
         env:
           KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
@@ -43,3 +43,4 @@ jobs:
           test "$code" = 400
           jq -e '.error == "Invalid message"' response.json
 # probe 1797453976
+# p2
