@@ -59,6 +59,12 @@ function isQuota(message: string) {
  */
 export function LiveSearchSheet() {
   const opener = useRef<HTMLButtonElement>(null);
+  // The "Search and request a song" tile in the queue opens this same sheet.
+  useEffect(() => {
+    const open = () => opener.current?.click();
+    window.addEventListener("kinsmusic:open-search", open);
+    return () => window.removeEventListener("kinsmusic:open-search", open);
+  }, []);
   const [round, setRound] = useState(0);
   // Coming back from YouTube with the search-full state saved: open the sheet again.
   useEffect(() => {
