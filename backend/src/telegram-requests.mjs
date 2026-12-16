@@ -30,3 +30,19 @@ export async function removeFromButton(env,fetcher,cb,rpc){
  }
  return text;
 }
+
+// The host's pinned keyboard in Telegram: pause or resume the music for the whole room.
+export const PAUSE_TEXT='⏸ Pause music', RESUME_TEXT='▶️ Resume music';
+export const HOST_KEYBOARD={keyboard:[[{text:PAUSE_TEXT},{text:RESUME_TEXT}]],resize_keyboard:true,is_persistent:true};
+export async function pauseFromText(env,fetcher,text,actor,rpc){
+ const t=String(text||'').trim(),button=t===PAUSE_TEXT||t===RESUME_TEXT;
+ const [cmd,word]=t.split(/\s+/),slug=button?null:word;
+ const pause=t===PAUSE_TEXT||cmd==='/pausemusic'?true:t===RESUME_TEXT||cmd==='/resumemusic'||cmd==='/play'?false:null;
+ if(pause===null)return null;
+ if(slug&&!/^[a-z0-9-]{3,80}$/.test(slug))return 'Room name not valid';
+ try{
+  const r=await rpc(env,fetcher,'room_pause',{p_actor:actor,p_slug:slug||null,p_pause:pause});
+  const at=r.title?' at '+clock(r.position||0)+' of '+r.title:'';
+  return pause?'⏸ Music paused for everyone'+at+'. The queue is frozen.':'▶️ Music playing again for everyone'+at+'.';
+ }catch{return 'Pause or resume failed. Check that a room is open. If more than one room is open, send /pausemusic room-name or /resumemusic room-name.';}
+}

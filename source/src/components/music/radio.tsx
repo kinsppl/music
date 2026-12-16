@@ -39,6 +39,7 @@ const NOTE_SECONDS = 8;
 
 type YTPlayer = {
   loadVideoById: (o: { videoId: string; startSeconds?: number }) => void;
+  pauseVideo: () => void;
   stopVideo: () => void;
   seekTo: (s: number, allowSeekAhead: boolean) => void;
   getCurrentTime: () => number;
@@ -116,6 +117,8 @@ function LiveRadio({ children }: { children: ReactNode }) {
 
   const current =
     queue?.songs.find((s) => s.status === "playing" && s.started_at) ?? null;
+  // The host paused the whole room (from Telegram): every phone stops at the same second.
+  const paused = Boolean(queue?.playback?.paused_at);
 
   // When a song ends on this phone a moment before the server moves on, ask again every second
   // (for up to 20 seconds) instead of waiting for the next 5-second check, so there is no long silence.
@@ -246,6 +249,16 @@ function LiveRadio({ children }: { children: ReactNode }) {
     if (!listening || !ready || !player.current) return;
     const p = player.current;
     const timers: ReturnType<typeof setTimeout>[] = [];
+    if (paused) {
+      try {
+        p.pauseVideo();
+      } catch {}
+      audio.current?.pause();
+      loaded.current = null; // on resume, start again from the shared second
+      early.current = null;
+      setHint("Paused by the host. The music carries on here when they press play.");
+      return;
+    }
     if (!current) {
       if (loaded.current) {
         loaded.current = null;
@@ -322,11 +335,11 @@ function LiveRadio({ children }: { children: ReactNode }) {
       ),
     );
     return () => timers.forEach(clearTimeout);
-  }, [listening, ready, current]);
+  }, [listening, ready, current, paused]);
 
   // Stay in step: every 10 seconds, if this phone has drifted more than 4 seconds, jump back in line.
   useEffect(() => {
-    if (!listening || !current?.video_id || !current.started_at) return;
+    if (paused || !listening || !current?.video_id || !current.started_at) return;
     const startedAt = Date.parse(current.started_at);
     const pad = current.public_note?.trim() ? NOTE_SECONDS : 0;
     const t = setInterval(() => {
@@ -345,11 +358,11 @@ function LiveRadio({ children }: { children: ReactNode }) {
       } catch {}
     }, 10000);
     return () => clearInterval(t);
-  }, [listening, current]);
+  }, [listening, current, paused]);
 
   // When the song's time is up, ask for the next one right away (the page also checks every 5 seconds).
   useEffect(() => {
-    if (!listening || !current?.started_at) return;
+    if (paused || !listening || !current?.started_at) return;
     const pad =
       current.video_id && current.public_note?.trim() ? NOTE_SECONDS : 0;
     const ends =
@@ -357,7 +370,7 @@ function LiveRadio({ children }: { children: ReactNode }) {
       ((current.duration_seconds || 240) + pad) * 1000;
     const t = setTimeout(refreshQueue, Math.max(0, ends - serverNow()) + 1000);
     return () => clearTimeout(t);
-  }, [listening, current]);
+  }, [listening, current, paused]);
 
   useEffect(
     () => () => {
@@ -383,11 +396,11 @@ function LiveRadio({ children }: { children: ReactNode }) {
 }
 
 /** The Live pill: status only, the same glass pill as before. */
-export function LiveStatus({ live = true }: { live?: boolean }) {
+export function LiveStatus({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {
   return (
     <span className="liquid-glass-clear flex w-fit items-center gap-1.5 rounded-full border-white/40! bg-[rgb(0_0_0/0.3)]! [background-image:linear-gradient(180deg,rgb(255_255_255/0.16),rgb(255_255_255/0.02)_50%,rgb(255_255_255/0.08))]! px-3 py-1 text-[13px] leading-[18px] font-semibold text-white shadow-[inset_0_0.5px_0.5px_rgb(255_255_255/0.55),0_2px_8px_rgb(0_0_0/0.18)]!">
-      <span aria-hidden className={cn("block size-2 rounded-full", live ? "bg-[#5b8cff] shadow-[0_0_8px_rgb(127_168_255/0.9)]" : "bg-white/40")} />
-      {live ? "Live" : "Offline"}
+      <span aria-hidden className={cn("block size-2 rounded-full", paused ? "bg-[#ffb020]" : live ? "bg-[#5b8cff] shadow-[0_0_8px_rgb(127_168_255/0.9)]" : "bg-white/40")} />
+      {paused ? "Paused" : live ? "Live" : "Offline"}
     </span>
   );
 }

@@ -96,7 +96,7 @@ function Card({
       {place}
     </a>
   );
-  const pill = <LiveStatus live={Boolean(queue)} />;
+  const pill = <LiveStatus live={Boolean(queue)} paused={Boolean(queue?.playback?.paused_at)} />;
   const circle = (c = "") => <RadioButton className={cn("size-12", c)} />;
   // Smaller bunny so the card is shorter. The video below keeps its 200px minimum (YouTube's rule).
   const bunny = <Bunny className={cn("w-[30%] max-w-[124px] shrink-0 self-end", BUNNY_FADE)} />;

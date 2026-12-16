@@ -13,3 +13,11 @@ test('Remove takes a waiting song off',async()=>{const calls=[];let removed;cons
 test('a playing song is not removed',async()=>{let called=false;const f=async u=>String(u).includes('/rest/v1/')?new Response(JSON.stringify([{status:'playing',sessions:{slug:'kins'}}])):new Response('{}');
  assert.match(await removeFromButton(env,f,cb,async()=>{called=true;}),/Already playing/);assert.equal(called,false);});
 test('other buttons are left alone',async()=>{assert.equal(await removeFromButton(env,async()=>new Response('{}'),{...cb,data:'va:y:'+id},async()=>{}),null);});
+import {pauseFromText,PAUSE_TEXT,RESUME_TEXT} from '../src/telegram-requests.mjs';
+test('Pause button pauses the one open room',async()=>{let got;const rpc=async(e,f,name,args)=>{got=[name,args];return {paused:true,room:'kins',title:'Oceans',position:133};};
+ assert.equal(await pauseFromText(env,null,PAUSE_TEXT,'42',rpc),'⏸ Music paused for everyone at 2:13 of Oceans. The queue is frozen.');assert.deepEqual(got,['room_pause',{p_actor:'42',p_slug:null,p_pause:true}]);});
+test('Resume button and /resumemusic room',async()=>{let got;const rpc=async(e,f,name,args)=>{got=args;return {paused:false,title:null};};
+ assert.match(await pauseFromText(env,null,RESUME_TEXT,'42',rpc),/playing again/);assert.equal(got.p_pause,false);
+ await pauseFromText(env,null,'/resumemusic mel-lastman-square','42',rpc);assert.equal(got.p_slug,'mel-lastman-square');});
+test('other messages are not pause commands',async()=>{assert.equal(await pauseFromText(env,null,'/queue kins','42',async()=>{throw Error('no');}),null);});
+test('a failed pause says so',async()=>{assert.match(await pauseFromText(env,null,PAUSE_TEXT,'42',async()=>{throw Error('x');}),/failed/);});

@@ -116,6 +116,9 @@ grant execute on function kinsmusic.upcoming_defaults(uuid, integer) to service_
 
 -- The radio clock, now with the default playlist. Same as shared-radio.sql, plus: when nothing is
 -- queued, start the next default song right when the last song ended.
+-- The host's pause: set while the whole room is paused (from Telegram).
+alter table kinsmusic.playback_state add column if not exists paused_at timestamptz;
+
 create or replace function kinsmusic.radio_tick(p_slug text)
 returns integer language plpgsql security definer set search_path='' as $$
 declare
@@ -130,6 +133,8 @@ begin
   select id into sid from kinsmusic.sessions where slug = p_slug and status = 'open' for update;
   if sid is null then return 0; end if;
   insert into kinsmusic.playback_state(session_id) values (sid) on conflict do nothing;
+  -- Paused by the host: the clock stands still, nothing moves on.
+  if exists (select 1 from kinsmusic.playback_state where session_id = sid and paused_at is not null) then return 0; end if;
   loop
     start_at := null;
     select id, started_at, video_id, duration_seconds, public_note into cur
