@@ -10,6 +10,11 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - name: Check the permit on the live site
+        run: |
+          echo "== image"; curl -sS -o /dev/null -w '%{http_code} %{size_download}\n' https://kinsppl.github.io/music/music/busker-permit-top.webp
+          echo "== pdf"; curl -sS -o /dev/null -w '%{http_code} %{size_download}\n' https://kinsppl.github.io/music/music/busker-permit.pdf
+          echo "== html"; curl -sS https://kinsppl.github.io/music/ | grep -o 'busker-permit[^"]*' | sort | uniq -c
       - name: Check the pause update in the database
         env:
           KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
