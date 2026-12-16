@@ -50,6 +50,10 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/shared-radio.sql
           psql -v ON_ERROR_STOP=1 -f supabase/shared-radio.sql
+      - name: Apply default playlist migration
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/default-playlist.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/default-playlist.sql
       - name: Verify access and playback
         run: |
           psql -v ON_ERROR_STOP=1 <<'SQL'
@@ -114,7 +118,10 @@ jobs:
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/shared-announcements.sql
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/shared-paid-extras.sql
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/shared-radio.sql
+          psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/default-playlist.sql
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/test-paid-extras.sql | tee /tmp/extras.txt
           grep -q "ALL TESTS RAN" /tmp/extras.txt
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/test-radio.sql | tee /tmp/radio.txt
           grep -q "RADIO TESTS RAN" /tmp/radio.txt
+          psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/test-default-playlist.sql | tee /tmp/defaults.txt
+          grep -q "DEFAULT PLAYLIST TESTS RAN" /tmp/defaults.txt

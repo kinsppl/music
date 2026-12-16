@@ -1,6 +1,7 @@
 import {announcementRoute} from './announcement-route.mjs';
 import {serviceRoute} from './services.mjs';
 import {noiseReportRoute} from './noise-report.mjs';
+import {resolveDefaultSongs} from './default-playlist.mjs';
 import {playbackRoute} from './host-playback.mjs';
 import {musicRoute} from './music.mjs';
 import {extrasRoute,settleExtras} from './extras.mjs';
@@ -64,6 +65,9 @@ export function createWorker(fetcher = fetch) {
     // Radio clock: before answering, end any song whose time is up and start the next one,
     // so every phone sees the same song. Then take or drop the $1 holds that just became due.
     if (env.SUPABASE_SERVICE_ROLE_KEY) {
+      // Find any default playlist songs on YouTube that haven't been checked yet (at most every 10 minutes).
+      const defaults = resolveDefaultSongs(env, fetcher).catch(() => 0);
+      if (ctx?.waitUntil) ctx.waitUntil(defaults); else await defaults;
       try {
         const tick = await fetcher(new URL('/rest/v1/rpc/radio_tick',env.SUPABASE_URL),{method:'POST',headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:`Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,'content-type':'application/json','Content-Profile':'kinsmusic'},body:JSON.stringify({p_slug:slug}),signal:AbortSignal.timeout(8000)});
         const changes = tick.ok ? await tick.json() : 0;
