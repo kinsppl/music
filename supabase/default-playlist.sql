@@ -28,7 +28,6 @@ select * from (values
   ('Easier (feat. glasscat)', 'ETANG Easier feat. glasscat', 'pQEWAgwuRR8'),
   ('Yahweh se manifestă', 'Yahweh se manifestă Oasis Ministry', null),
   ('You Are My Strength - Julie True', 'Julie True You Are My Strength', null),
-  ('Pray With Jesus - Soaking worship instrumental', 'PRAY WITH JESUS Soaking worship instrumental Prayer and Devotional', 'EY0S3USyqio'),
   ('In Jesus Name (God of Possible) (Von MarkS Remix) - Katy Nichole', 'In Jesus Name God of Possible Von MarkS Remix', null),
   ('I Speak Jesus - Charity Gayle', 'Charity Gayle I Speak Jesus', 'PcmqSfr1ENY'),
   ('ASAP Preach - Yeshua w Brett Raio', 'ASAP Preach Yeshua Brett Raio', '8Q-eK_madnc'),
@@ -47,13 +46,17 @@ select * from (values
 ) as v(label, query, video_id)
 where not exists (select 1 from kinsmusic.default_songs);
 
+-- The hour-long soaking instrumental is not part of the playlist.
+delete from kinsmusic.default_songs where label like 'Pray With Jesus%';
+
 -- The server saves what it found on YouTube (title, length) for one default song.
+-- Only normal-length songs play: anything longer than 7 minutes is marked missing and skipped.
 create or replace function kinsmusic.save_default_song(p_id integer, p_video text, p_title text, p_channel text, p_duration integer, p_thumbnail text)
 returns void language sql security definer set search_path='' as $$
   update kinsmusic.default_songs
      set video_id = coalesce(p_video, video_id), title = p_title, channel_title = coalesce(p_channel,''),
          duration_seconds = p_duration, thumbnail_url = p_thumbnail,
-         status = case when p_video is null and video_id is null then 'missing' when p_duration is null then 'missing' else 'ready' end,
+         status = case when p_video is null and video_id is null then 'missing' when p_duration is null or p_duration > 420 then 'missing' else 'ready' end,
          checked_at = now()
    where id = p_id
 $$;

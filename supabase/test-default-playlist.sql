@@ -13,6 +13,12 @@ end $$;
 reset role;
 
 set role service_role;
+do $$ begin
+  -- A song longer than 7 minutes is skipped.
+  perform kinsmusic.save_default_song(20, 'longlong001', 'Long', '', 3600, null);
+  if (select status from kinsmusic.default_songs where id = 20) <> 'missing' then raise exception 'a long song was kept'; end if;
+  if exists (select 1 from kinsmusic.default_songs where label like 'Pray With Jesus%') then raise exception 'the hour-long song is still listed'; end if;
+end $$;
 do $$ declare n integer; d1 uuid; d1v text; d2v text; r uuid := '00000000-0000-0000-0000-0000000000d1'; begin
   -- Empty queue: a default song starts right away.
   n := kinsmusic.radio_tick('default-test');
