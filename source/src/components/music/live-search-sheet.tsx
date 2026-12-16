@@ -6,6 +6,7 @@ import { ClipboardPaste, Copy, Link2, Mic, Music, Pencil, Play, Share, Square, U
 import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { HeartOutline, Search } from "@/components/icons";
+import { RingButton } from "@/components/music/ring-button";
 import { BottomSheetTile, useSheetBack } from "@/components/music/bottom-sheet";
 import { DonateSheetContent } from "@/components/music/donate-sheet";
 import { speakAnnouncement } from "@/components/music/announcement-speech";
@@ -68,16 +69,24 @@ export function LiveSearchSheet() {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/70 bg-app/55 pt-2.5 pb-[max(16px,env(safe-area-inset-bottom))] backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex w-full max-w-[430px] items-center gap-2.5 px-4">
-        <BottomSheetTile
-          triggerRef={opener}
+        {/* The animated ring button (the same as "Get started") opens the search sheet. The keyboard waits until the search box is tapped. */}
+        <RingButton
           label="Search and request a song"
-          className="glass-pill search w-auto min-w-0 flex-1 cursor-pointer justify-start! gap-3 pl-2.5! text-left"
-          sheet={<SheetBody key={round} onDone={() => setRound((v) => v + 1)} />}
+          onClick={() => opener.current?.click()}
+          className="h-[53px]! w-auto min-w-0 flex-1 cursor-pointer justify-start! gap-3 pr-4! pl-1.5! text-left"
         >
           <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-red-500 text-white">
             <Search className="size-5" />
           </span>
-          <span className="min-w-0 flex-1 truncate text-white/80">Search and request a song</span>
+          <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-ink">Search and request a song</span>
+        </RingButton>
+        <BottomSheetTile
+          triggerRef={opener}
+          label="Search and request a song"
+          className="hidden"
+          sheet={<SheetBody key={round} onDone={() => setRound((v) => v + 1)} />}
+        >
+          Search and request a song
         </BottomSheetTile>
         <ExtrasNoticeSheet />
         <div className="shrink-0">
@@ -387,7 +396,6 @@ function SheetBody({ onDone }: { onDone: () => void }) {
           >
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
             <input
-              autoFocus
               type="search"
               value={query}
               onChange={(e) => {
