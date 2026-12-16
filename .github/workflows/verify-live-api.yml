@@ -18,6 +18,9 @@ jobs:
           curl --fail-with-body --max-time 20 -H 'Origin: https://kinsppl.github.io' "$BASE/api/sessions/mel-lastman-square/queue" | jq -e '.session.slug == "mel-lastman-square" and (.songs | type == "array")'
           curl --fail-with-body -sS -D headers.txt -o /dev/null --max-time 20 -X OPTIONS -H 'Origin: https://kinsppl.github.io' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type' "$BASE/api/sessions/mel-lastman-square/announcements/preview"
           grep -i '^access-control-allow-origin: https://kinsppl.github.io' headers.txt
+      - name: Show the live queue
+        run: |
+          for i in 1 2 3; do curl -sS --max-time 20 -H 'Origin: https://kinsppl.github.io' https://music.kinsppl.workers.dev/api/sessions/mel-lastman-square/queue | jq -c '{songs: [.songs[] | {title, status, duration_seconds, started_at}], playback, now}'; sleep 5; done
       - name: Verify announcement route without spending AI quota
         run: |
           set -euo pipefail
