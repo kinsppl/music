@@ -13,7 +13,7 @@ import { speakAnnouncement } from "@/components/music/announcement-speech";
 import { cn } from "@/lib/format";
 import { ExtrasNoticeSheet } from "@/components/music/extras-notices";
 import { useTabs } from "@/components/music/tabs-context";
-import { guestId, musicApi, rememberRequest, rememberVoice, sessionSlug, useGuestAccount, useLiveQueue, Verification } from "./live-api";
+import { guestId, musicApi, refreshQueue, rememberRequest, rememberVoice, sessionSlug, useGuestAccount, useLiveQueue, Verification } from "./live-api";
 
 type Found = { video_id: string; title: string; channel_title: string };
 type Pick = { title: string; artist: string };
@@ -142,6 +142,8 @@ function SheetBody({ onDone }: { onDone: () => void }) {
   const [results, setResults] = useState<Found[]>([]);
   const [picked, setPicked] = useState<Found | null>(pending?.picked ?? null);
   const [step, setStep] = useState<Step>("song");
+  // The song that was just added: shows the confirmation screen.
+  const [done, setDone] = useState<Found | null>(null);
   const [voice, setVoice] = useState<Voice | null>(pending?.voice ?? null);
   const [freeLeft, setFreeLeft] = useState<number | null>(null);
   const [note, setNote] = useState(pending?.note ?? "");
@@ -228,7 +230,6 @@ function SheetBody({ onDone }: { onDone: () => void }) {
       setStatus("One moment, checking your connection…");
       return;
     }
-    const dialog = event.currentTarget.closest("dialog");
     setBusy(true);
     try {
       const result = await musicApi("/api/sessions/" + encodeURIComponent(sessionSlug()) + "/requests", { video_id: picked.video_id, token, guest_id: guestId(), note: voice?.text ?? "", voice_paid: voice?.paid ?? null, voice_session: voice?.session ?? null, ad_ticket: adTicket || undefined }, account.token);
@@ -238,10 +239,10 @@ function SheetBody({ onDone }: { onDone: () => void }) {
         sessionStorage.removeItem(PENDING);
       } catch {}
       remember(false);
-      dialog?.close();
-      // Show the Live Playlist tab, where the new song now sits.
+      // Show the confirmation, load the queue right away so the song is there, and switch to the Live Playlist tab behind the sheet.
+      setDone(picked);
+      refreshQueue();
       flushSync(() => setActive("request"));
-      onDone();
     } catch (e) {
       setStatus(e instanceof Error ? e.message : "Request failed");
     } finally {
@@ -276,6 +277,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
       } catch {}
       if (away) return;
       setPicked(null);
+      setDone(null);
       setStep("song");
       setVoice(null);
       setResults([]);
@@ -295,7 +297,30 @@ function SheetBody({ onDone }: { onDone: () => void }) {
     <div ref={root} className="flex flex-col gap-4">
       <Verification key={round} quiet onToken={setToken} />
 
-      {picked && step === "ad" ? (
+      {done ? (
+        <section className="flex flex-col items-center gap-3 py-6 text-center" role="status" aria-live="polite">
+          <span aria-hidden className="grid size-14 place-items-center rounded-full bg-[#000d33] text-white">
+            <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5 10 17.5 19 7" /></svg>
+          </span>
+          <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.01em] text-ink">You&apos;re in the queue!</h2>
+          <p className="max-w-[320px] text-[16px] leading-6 text-body">
+            <span className="font-semibold text-ink">{done.title}</span> will play after the songs ahead of it. Keep this page open to hear it on your phone.
+          </p>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.currentTarget.closest("dialog")?.close();
+              onDone();
+            }}
+            className="b primary big mt-3 w-full cursor-pointer"
+          >
+            See the queue
+          </button>
+          <button type="button" onClick={() => { setDone(null); setPicked(null); setStep("song"); setVoice(null); setNote(""); }} className="b secondary w-full cursor-pointer">
+            Request another song
+          </button>
+        </section>
+      ) : picked && step === "ad" ? (
         <AdStep song={picked} busy={busy} status={status} onAdd={(e, ticket) => void request(e, ticket)} onSignUp={signUpToSkip} />
       ) : picked && step === "voice" ? (
         <VoiceStep song={picked} note={note} setNote={setNote} signedIn={Boolean(account.token)} freeLeft={freeLeft} onAdd={addMessage} />
