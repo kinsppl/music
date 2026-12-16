@@ -21,6 +21,14 @@ jobs:
       - name: Show the live queue
         run: |
           for i in 1 2 3; do curl -sS --max-time 20 -H 'Origin: https://kinsppl.github.io' https://music.kinsppl.workers.dev/api/sessions/mel-lastman-square/queue | jq -c '{songs: [.songs[] | {title, status, duration_seconds, started_at}], playback, now}'; sleep 5; done
+      - name: Probe database functions (anon key, read-only)
+        env:
+          KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          U=https://ihjjqusduetdpordcwpb.supabase.co/rest/v1
+          for f in radio_tick radio_slot next_default_song save_default_song; do echo "== $f"; curl -sS --max-time 20 -X POST "$U/rpc/$f" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -H 'Content-Profile: kinsmusic' -d '{}' | head -c 300; echo; done
+          echo "== default_songs"; curl -sS --max-time 20 "$U/default_songs?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Accept-Profile: kinsmusic' | head -c 300; echo
+          echo "== song_requests.is_default"; curl -sS --max-time 20 "$U/song_requests?select=id,is_default&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Accept-Profile: kinsmusic' | head -c 300; echo
       - name: Verify announcement route without spending AI quota
         run: |
           set -euo pipefail
