@@ -19,6 +19,9 @@ do $$ declare n integer; d1 uuid; d1v text; d2v text; r uuid := '00000000-0000-0
   if n <> 1 then raise exception 'empty queue tick made % changes, expected 1', n; end if;
   select id, video_id into d1, d1v from kinsmusic.song_requests where session_id='00000000-0000-0000-0000-0000000000c1' and status='playing' and is_default;
   if d1 is null then raise exception 'no default song playing'; end if;
+  -- The queue on screen lists the other default songs coming up, without the one playing.
+  if jsonb_array_length(kinsmusic.upcoming_defaults('00000000-0000-0000-0000-0000000000c1')) <> 2 then raise exception 'upcoming defaults should list the other 2 songs'; end if;
+  if exists (select 1 from jsonb_array_elements(kinsmusic.upcoming_defaults('00000000-0000-0000-0000-0000000000c1')) e where e->>'video_id' = d1v) then raise exception 'the playing default is listed as upcoming'; end if;
 
   -- Someone requests a song while the default plays: it waits; the default is not cut off.
   insert into kinsmusic.song_requests(id,session_id,video_id,title,duration_seconds) values (r,'00000000-0000-0000-0000-0000000000c1','reqreqreq01','Request',200);

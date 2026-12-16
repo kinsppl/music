@@ -65,14 +65,23 @@ export function createWorker(fetcher = fetch) {
     // Radio clock: before answering, end any song whose time is up and start the next one,
     // so every phone sees the same song. Then take or drop the $1 holds that just became due.
     if (env.SUPABASE_SERVICE_ROLE_KEY) {
-      // Find any default playlist songs on YouTube that haven't been checked yet (at most every 10 minutes).
-      const defaults = resolveDefaultSongs(env, fetcher).catch(() => 0);
-      if (ctx?.waitUntil) ctx.waitUntil(defaults); else await defaults;
       try {
         const tick = await fetcher(new URL('/rest/v1/rpc/radio_tick',env.SUPABASE_URL),{method:'POST',headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:`Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,'content-type':'application/json','Content-Profile':'kinsmusic'},body:JSON.stringify({p_slug:slug}),signal:AbortSignal.timeout(8000)});
         const changes = tick.ok ? await tick.json() : 0;
         if (changes > 0) { const settle = settleExtras(env, fetcher).catch(() => 0); if (ctx?.waitUntil) ctx.waitUntil(settle); else await settle; }
       } catch { /* the queue still answers if the clock can't run */ }
+      // Find any default playlist songs on YouTube that haven't been checked yet (at most every 10 minutes).
+      const found = resolveDefaultSongs(env, fetcher).catch(() => 0);
+      if (ctx?.waitUntil) ctx.waitUntil(found); else await found;
+    }
+    // The default playlist songs coming up next, shown at the end of the queue. Empty if unavailable.
+    async function upcomingDefaults(sessionId) {
+      if (!env.SUPABASE_SERVICE_ROLE_KEY) return [];
+      try {
+        const r = await fetcher(new URL('/rest/v1/rpc/upcoming_defaults',env.SUPABASE_URL),{method:'POST',headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:`Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,'content-type':'application/json','Content-Profile':'kinsmusic'},body:JSON.stringify({p_session:sessionId,p_limit:20}),signal:AbortSignal.timeout(8000)});
+        const rows = r.ok ? await r.json() : [];
+        return Array.isArray(rows) ? rows : [];
+      } catch { return []; }
     }
     try {
       const sessions = await read('sessions',{select:'id,slug,venue,status,submissions_open',slug:`eq.${slug}`,status:'eq.open',limit:'1'});
@@ -80,14 +89,15 @@ export function createWorker(fetcher = fetch) {
       const session = sessions[0];
       if (!uuidPattern.test(session.id)) throw new Error('Invalid database session identifier');
       const filter = {session_id:`eq.${session.id}`};
-      const [songs,states,ads,history] = await Promise.all([
+      const [songs,states,ads,history,defaults] = await Promise.all([
         read('song_requests',{...filter,select:'id,video_id,title,channel_title,duration_seconds,thumbnail_url,position,status,started_at,public_note,announcement_text',status:'in.(queued,playing)',order:'priority_rank.desc,position.asc',limit:'200'}),
         read('playback_state',{...filter,select:'current_request_id,status,revision,updated_at',limit:'1'}),
         read('published_ads',{select:'id,business_name,banner_url,destination_url',or:`(session_id.is.null,session_id.eq.${session.id})`,limit:'20'}),
-        read('song_requests',{...filter,select:'id,title,channel_title,duration_seconds,finished_at,public_note',status:'eq.played',order:'finished_at.desc',limit:'50'})
+        read('song_requests',{...filter,select:'id,title,channel_title,duration_seconds,finished_at,public_note',status:'eq.played',order:'finished_at.desc',limit:'50'}),
+        upcomingDefaults(session.id)
       ]);
       // `now` lets every phone line up its clock with the server's, so they all play the same second.
-      return respond({session, songs, ads, history, playback:states[0] || null, now:new Date().toISOString()});
+      return respond({session, songs, defaults, ads, history, playback:states[0] || null, now:new Date().toISOString()});
     } catch { return respond({error:'Queue temporarily unavailable'},502); }
   }};
 }
