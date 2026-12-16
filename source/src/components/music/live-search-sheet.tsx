@@ -66,16 +66,17 @@ export function LiveSearchSheet() {
       if (sessionStorage.getItem(MEMORY) || sessionStorage.getItem(PENDING)) opener.current?.click();
     } catch {}
   }, []);
+  // No bar behind the buttons: the search button and the heart float on their own.
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/70 bg-app/55 pt-2.5 pb-[max(16px,env(safe-area-inset-bottom))] backdrop-blur-xl backdrop-saturate-150">
-      <div className="mx-auto flex w-full max-w-[430px] items-center gap-2.5 px-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pt-2.5 pb-[max(16px,env(safe-area-inset-bottom))]">
+      <div className="pointer-events-auto mx-auto flex w-full max-w-[430px] items-center gap-2.5 px-4">
         {/* The animated ring button (the same as "Get started") opens the search sheet. The keyboard waits until the search box is tapped. */}
         <RingButton
           label="Search and request a song"
           onClick={() => opener.current?.click()}
           className="h-[53px]! w-auto min-w-0 flex-1 cursor-pointer justify-start! gap-3 pr-4! pl-1.5! text-left"
         >
-          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-red-500 text-white">
+          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-[#000d33] text-white">
             <Search className="size-5" />
           </span>
           <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-ink">Search and request a song</span>
