@@ -119,9 +119,12 @@ jobs:
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/shared-paid-extras.sql
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/shared-radio.sql
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/default-playlist.sql
+          psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/host-controls.sql
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/test-paid-extras.sql | tee /tmp/extras.txt
           grep -q "ALL TESTS RAN" /tmp/extras.txt
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/test-radio.sql | tee /tmp/radio.txt
           grep -q "RADIO TESTS RAN" /tmp/radio.txt
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/test-default-playlist.sql | tee /tmp/defaults.txt
           grep -q "DEFAULT PLAYLIST TESTS RAN" /tmp/defaults.txt
+          psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/test-host-controls.sql | tee /tmp/host.txt
+          grep -q "HOST CONTROL TESTS RAN" /tmp/host.txt
