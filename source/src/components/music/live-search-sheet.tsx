@@ -353,7 +353,6 @@ function SheetBody({ onDone }: { onDone: () => void }) {
                 <Mic className="size-4" aria-hidden />
                 Add a voice message
               </button>
-              <p className="kp-help m-0! text-center">Optional. It plays out loud before your song.</p>
             </div>
           )}
           <button type="button" disabled={busy} onClick={requestTapped} className="b primary big w-full">
@@ -627,7 +626,7 @@ function SongHeader({ song }: { song: Found }) {
 }
 
 /** Writing the voice message: suggestions, a free preview of how it sounds, and the order it plays in. */
-function VoiceStep({ song, note, setNote, signedIn, freeLeft, onAdd }: { song: Found; note: string; setNote: (v: string) => void; signedIn: boolean; freeLeft: number | null; onAdd: () => void }) {
+function VoiceStep({ note, setNote, signedIn, freeLeft, onAdd }: { song?: Found; note: string; setNote: (v: string) => void; signedIn: boolean; freeLeft: number | null; onAdd: () => void }) {
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState("");
   const free = signedIn && (freeLeft ?? 0) > 0;
@@ -660,10 +659,24 @@ function VoiceStep({ song, note, setNote, signedIn, freeLeft, onAdd }: { song: F
         <label className="kp-label" htmlFor="voice-note">
           Your message
         </label>
-        <textarea id="voice-note" value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_LIMIT))} rows={3} placeholder="For my mom, she loves this one" className="kp-input h-auto! resize-none py-2.5! text-[16px]!" />
-        <span className="self-end text-[12px] leading-4 text-muted tabular-nums">
-          {note.length}/{NOTE_LIMIT}
-        </span>
+        {/* The text box holds the listen button: hear the message read out loud, right where it is typed. */}
+        <div className="kp-input flex h-auto! flex-col gap-1 py-2! focus-within:border-accent">
+          <textarea id="voice-note" value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_LIMIT))} rows={3} placeholder="For my mom, she loves this one" className="w-full resize-none border-0 bg-transparent p-0 text-[16px] leading-6 outline-none" />
+          <div className="flex items-center justify-between gap-2">
+            <button type="button" disabled={!text} onClick={() => void preview()} aria-label={playing ? "Stop" : "Listen to my message, free"} className="flex cursor-pointer items-center gap-1.5 rounded-full bg-accent-tint px-3 py-1.5 text-[13px] leading-4 font-semibold text-accent disabled:cursor-default disabled:opacity-40">
+              {playing ? <Square className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
+              {playing ? "Stop" : "Listen"}
+            </button>
+            <span className="text-[12px] leading-4 text-muted tabular-nums">
+              {note.length}/{NOTE_LIMIT}
+            </span>
+          </div>
+        </div>
+        {error ? (
+          <p role="alert" className="m-0 text-[13px] leading-[18px] text-bad">{error}</p>
+        ) : playing ? (
+          <p className="kp-help m-0!">Playing on your phone now. Can&rsquo;t hear it? Take your phone off silent.</p>
+        ) : null}
         {/* One row that slides sideways, running to the sheet's edges. */}
         <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-1.5 overflow-x-auto overscroll-x-contain px-4 pb-1" aria-label="Message ideas">
           {EXAMPLE_NOTES.map((example) => (
@@ -672,28 +685,6 @@ function VoiceStep({ song, note, setNote, signedIn, freeLeft, onAdd }: { song: F
             </button>
           ))}
         </div>
-      </div>
-      <div className="kp-card flex flex-col gap-3">
-        <p className="text-[14px] leading-5 font-semibold text-ink">What people will hear</p>
-        <ol className="flex flex-col gap-2">
-          <li className="flex items-center gap-3">
-            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-tint text-[13px] font-semibold text-accent">1</span>
-            <span className="min-w-0 flex-1 truncate text-[14px] leading-5">{text ? <>&ldquo;{text}&rdquo;</> : <span className="text-muted">Your message, read out loud</span>}</span>
-          </li>
-          <li className="flex items-center gap-3">
-            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-tint text-[13px] font-semibold text-accent">2</span>
-            <span className="min-w-0 flex-1 truncate text-[14px] leading-5">{song.title}</span>
-          </li>
-        </ol>
-        <button type="button" disabled={!text} onClick={() => void preview()} className="b secondary w-full cursor-pointer gap-2">
-          {playing ? <Square className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
-          {playing ? "Stop" : "Play my message (free)"}
-        </button>
-        {error ? (
-          <p role="alert" className="m-0 text-[13px] leading-[18px] text-bad">{error}</p>
-        ) : (
-          <p className="kp-help m-0!">{playing ? "Playing on your phone now." : "Can't hear it? Take your phone off silent."}</p>
-        )}
       </div>
       <button type="button" disabled={!text} onClick={onAdd} className="b primary big w-full">
         {free ? "Add message (free)" : `Add message · $${VOICE_PRICE}`}
