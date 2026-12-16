@@ -314,19 +314,14 @@ export default function MusicPage() {
               ),
               more: (
                 <>
-              {/* The busker permit, first in the More tab and shown in full: both pages, the back turned the right way up. The copy has the home address blacked out and is flattened, so the hidden text is really gone. */}
+              {/* The busker permit, first in the More tab: the top half of page 1, the part that is the permit itself. The copy has the home address blacked out and is flattened, so the hidden text is really gone. */}
                 <Card as="section" aria-labelledby="busking">
                   <h3 id="busking" className="text-[17px] leading-6 font-semibold tracking-[-0.01em] text-ink">
                     Busking permit
                   </h3>
                   <p className="mt-1 text-[14px] leading-5 text-muted">City of Toronto Busker permit for music, Toronto, Ontario</p>
-                  <div className="mt-4 flex flex-col gap-3">
-                    <div className="overflow-hidden rounded-[14px] border border-line bg-white">
-                      <Image src="/music/music/busker-permit-page-1.webp" alt="Page 1 of the City of Toronto busker permit: business type Busker, the permit number, the expiry date, and the conditions: performance, musician, non-amplified" width={1275} height={1650} sizes="(max-width: 430px) 100vw, 640px" className="h-auto w-full" />
-                    </div>
-                    <div className="overflow-hidden rounded-[14px] border border-line bg-white">
-                      <Image src="/music/music/busker-permit-page-2.webp" alt="Page 2 of the busker permit: the full conditions of the permit and a map of the former City of Toronto" width={1275} height={1650} sizes="(max-width: 430px) 100vw, 640px" className="h-auto w-full" />
-                    </div>
+                  <div className="mt-4 overflow-hidden rounded-[14px] border border-line bg-white">
+                    <Image src="/music/music/busker-permit-top.webp" alt="The City of Toronto busker permit: business type Busker, the permit number, the expiry date, the name it is issued to, and the conditions: performance, musician, non-amplified" width={1275} height={775} sizes="(max-width: 430px) 100vw, 640px" className="h-auto w-full" />
                   </div>
                   <a href="/music/music/busker-permit.pdf" download="busker-permit.pdf" className="b secondary mt-4 w-full cursor-pointer gap-2">
                     <Download className="size-5" aria-hidden />
