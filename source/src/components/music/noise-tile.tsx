@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Card } from "@/components/dashboard/ui";
 import { DecibelTracker } from "@/components/music/decibel-tracker";
+import { NoiseReportButton } from "@/components/music/noise-report";
 
 /**
  * One tile for the noise promise. It shows the City of Toronto limit in big
@@ -29,12 +30,14 @@ export function NoiseTile() {
         <p className="text-[20px] leading-6 font-semibold text-accent tabular-nums">50 dB</p>
       </div>
       <p className="mt-3 text-[12px] leading-4 text-muted">A 10 minute average in dB(A). Source: City of Toronto noise bylaw. Check toronto.ca for the latest limits.</p>
+      {/* Opens the report sheet: measure the sound, say what's wrong, and the host gets it on Telegram. */}
+      <NoiseReportButton className="b primary big mt-4 w-full cursor-pointer" />
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls="sound-tracker"
-        className="b secondary mt-4 w-full cursor-pointer gap-2"
+        className="b secondary mt-3 w-full cursor-pointer gap-2"
       >
         {open ? "Hide the sound tracker" : "Check our sound level"}
       </button>

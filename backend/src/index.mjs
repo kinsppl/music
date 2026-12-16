@@ -1,5 +1,6 @@
 import {announcementRoute} from './announcement-route.mjs';
 import {serviceRoute} from './services.mjs';
+import {noiseReportRoute} from './noise-report.mjs';
 import {playbackRoute} from './host-playback.mjs';
 import {musicRoute} from './music.mjs';
 import {extrasRoute,settleExtras} from './extras.mjs';
@@ -34,6 +35,8 @@ export function createWorker(fetcher = fetch) {
     }
     const announcement = await announcementRoute(request, env, fetcher, respond);
     if (announcement) return announcement;
+    const noise = await noiseReportRoute(request, env, fetcher, respond);
+    if (noise) return noise;
     const service = await serviceRoute(request, env, fetcher, respond);
     if (service) return service;
     const playback = await playbackRoute(request, env, fetcher, respond);

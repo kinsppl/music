@@ -19,7 +19,10 @@ function describe(db: number) {
  * number is a guide, not a measurement. Nothing is recorded or sent anywhere:
  * the level is worked out on the phone and thrown away.
  */
-export function DecibelTracker({ className }: { className?: string }) {
+/** What one listen measured: the loudest moment, the average and how long it listened. */
+export type Reading = { peak: number; average: number; seconds: number };
+
+export function DecibelTracker({ className, title = "Help us maintain policy noise levels and reduce harm to your neighbours", onReading }: { className?: string; title?: string | null; onReading?: (reading: Reading) => void }) {
   const [db, setDb] = useState<number | null>(null);
   const [state, setState] = useState<"idle" | "listening" | "blocked">("idle");
   const stop = useRef<(() => void) | null>(null);
@@ -37,6 +40,11 @@ export function DecibelTracker({ className }: { className?: string }) {
       const samples = new Float32Array(analyser.fftSize);
       let frame = 0;
       let smooth = 0;
+      let peak = 0;
+      let total = 0;
+      let count = 0;
+      let lastSent = 0;
+      const began = performance.now();
       const tick = () => {
         analyser.getFloatTimeDomainData(samples);
         let sum = 0;
@@ -46,6 +54,17 @@ export function DecibelTracker({ className }: { className?: string }) {
         const estimate = Math.min(MAX_DB, Math.max(0, 20 * Math.log10(Math.max(rms, 1e-5)) + 94));
         smooth = smooth * 0.85 + estimate * 0.15;
         setDb(Math.round(smooth));
+        // Skip the first half second, while the reading settles from zero.
+        if (onReading && performance.now() - began > 500) {
+          peak = Math.max(peak, smooth);
+          total += smooth;
+          count += 1;
+          const t = performance.now();
+          if (t - lastSent > 250) {
+            lastSent = t;
+            onReading({ peak: Math.round(peak), average: Math.round(total / count), seconds: Math.round((t - began) / 1000) });
+          }
+        }
         frame = requestAnimationFrame(tick);
       };
       tick();
@@ -70,8 +89,8 @@ export function DecibelTracker({ className }: { className?: string }) {
   const level = db ?? 0;
   return (
     <div className={cn("flex flex-col", className)}>
-      <h3 className="text-[17px] leading-6 font-semibold tracking-[-0.01em] text-ink">Help us maintain policy noise levels and reduce harm to your neighbours</h3>
-      <div className="mt-4 flex items-end justify-between gap-3">
+      {title && <h3 className="text-[17px] leading-6 font-semibold tracking-[-0.01em] text-ink">{title}</h3>}
+      <div className={cn("flex items-end justify-between gap-3", title && "mt-4")}>
         <p className="text-[44px] leading-none font-semibold tracking-[-0.03em] text-accent tabular-nums">
           {db === null ? "--" : db}
           <span className="ml-1 text-[18px] font-medium tracking-normal text-muted">dB</span>
