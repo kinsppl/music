@@ -130,6 +130,17 @@ function LiveRadio({ children }: { children: ReactNode }) {
       if (tries >= 20 && nextTimer.current) clearInterval(nextTimer.current);
     }, 1000);
   }, []);
+  // Gapless: the song this phone will play next, known before the current one ends. A waiting
+  // request comes first, then the auto playlist (which loops on the server, so it never runs out).
+  // Requests with a voice message or a voice announcement wait for the server, as before.
+  const upNext = useRef<string | null>(null);
+  const early = useRef<string | null>(null);
+  useEffect(() => {
+    const req = queue?.songs.find((s) => s.status === "queued");
+    const next = req ?? queue?.defaults?.[0];
+    upNext.current = next && next.video_id && !next.public_note?.trim() ? next.video_id : null;
+  }, [queue]);
+
   // The next song arrived: stop asking.
   useEffect(() => {
     if (nextTimer.current) clearInterval(nextTimer.current);
@@ -207,7 +218,20 @@ function LiveRadio({ children }: { children: ReactNode }) {
           onReady: () => setReady(true),
           onStateChange: (e: { data: number }) => {
             if (e.data === 1) setHint("");
-            if (e.data === 0) waitForNext(); // the song ended here: ask for the next one now, and keep asking until it arrives
+            if (e.data === 0) {
+              // The song ended here: start the next one right away (no pause), then ask the server
+              // to confirm it, and keep asking until it does.
+              const next = upNext.current;
+              if (next && player.current) {
+                early.current = next;
+                try {
+                  player.current.loadVideoById({ videoId: next });
+                } catch {
+                  early.current = null;
+                }
+              }
+              waitForNext();
+            }
           },
           onAutoplayBlocked: () =>
             setHint("Tap the video once to turn the sound on."),
@@ -235,6 +259,14 @@ function LiveRadio({ children }: { children: ReactNode }) {
     const key = current.id + current.started_at;
     if (loaded.current === key) return;
     loaded.current = key;
+    // Already started this song the moment the last one ended: keep it going, no restart.
+    // The stay-in-step check below fixes any small difference with everyone else.
+    if (early.current && early.current === current.video_id && !current.public_note?.trim()) {
+      early.current = null;
+      audio.current?.pause();
+      return;
+    }
+    early.current = null;
     const startedAt = Date.parse(current.started_at!);
     const offset = (serverNow() - startedAt) / 1000;
 
@@ -299,7 +331,9 @@ function LiveRadio({ children }: { children: ReactNode }) {
     const pad = current.public_note?.trim() ? NOTE_SECONDS : 0;
     const t = setInterval(() => {
       const p = player.current;
-      if (!p) return;
+      // The next song was started early and the server hasn't confirmed it yet: don't pull it
+      // back to the old song's time.
+      if (!p || early.current) return;
       try {
         const expected = (serverNow() - startedAt) / 1000 - pad;
         if (
