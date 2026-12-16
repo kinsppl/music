@@ -128,3 +128,5 @@ jobs:
           grep -q "DEFAULT PLAYLIST TESTS RAN" /tmp/defaults.txt
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/test-room-pause.sql | tee /tmp/pause.txt
           grep -q "ROOM PAUSE TESTS RAN" /tmp/pause.txt
+          psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/test-repeats.sql | tee /tmp/repeats.txt
+          grep -q "REPEAT TESTS RAN" /tmp/repeats.txt

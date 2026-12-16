@@ -3,6 +3,8 @@
 -- On resume, the playing song's start time moves forward by the paused time, so nothing is lost.
 -- The host's pause: set while the whole room is paused (from Telegram).
 alter table kinsmusic.playback_state add column if not exists paused_at timestamptz;
+-- The same song may be queued more than once (Auto and Requested are told apart on screen).
+drop index if exists kinsmusic.one_active_video;
 
 create or replace function kinsmusic.radio_tick(p_slug text)
 returns integer language plpgsql security definer set search_path='' as $$
