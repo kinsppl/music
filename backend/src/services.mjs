@@ -1,4 +1,5 @@
 import {rpc as extrasRpc,settleExtras} from './extras.mjs';
+import {removeFromButton} from './telegram-requests.mjs';
 const enc=new TextEncoder();
 async function equal(a,b){if(typeof a!=='string'||typeof b!=='string')return false;const x=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(a))),y=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(b)));let d=0;for(let i=0;i<x.length;i++)d|=x[i]^y[i];return d===0;}
 async function rpc(env,fetcher,name,args){const r=await fetcher(new URL('/rest/v1/rpc/'+name,env.SUPABASE_URL),{method:'POST',headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY,'content-type':'application/json','Content-Profile':'kinsmusic'},body:JSON.stringify(args)});if(!r.ok)throw Error('Database operation failed');return r.json();}
@@ -26,6 +27,8 @@ export async function serviceRoute(request,env,fetcher,respond){
  const cb=update.callback_query;
  if(cb){
  if(String(cb.from?.id)!==env.TELEGRAM_ADMIN_ID||cb.message?.chat?.type!=='private')return respond({ok:true});
+ if(cb.data==='done'){await fetcher('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/answerCallbackQuery',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({callback_query_id:cb.id})});return respond({ok:true});}
+ if(await removeFromButton(env,fetcher,cb,rpc)!==null)return respond({ok:true});
  const match=/^va:([yn]):([0-9a-f-]{36})$/i.exec(cb.data||'');
  if(!match)return respond({ok:true});
  let msg;
