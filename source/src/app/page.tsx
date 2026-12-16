@@ -107,7 +107,7 @@ export default function MusicPage() {
       <div className="-mx-4 mt-3 mb-4 md:-mx-6 md:mt-5 md:mb-6">
         <NoiseBanner text="Help us reduce noise harm" button="Learn more" opens="more" scrollTo="noise-limit" />
       </div>
-      <div className="mx-auto grid w-full max-w-[430px] items-start gap-6 md:max-w-[1080px] md:grid-cols-[320px_minmax(0,1fr)] md:gap-8 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-10">
+      <div className="mx-auto grid w-full max-w-[430px] items-start gap-2 md:max-w-[1080px] md:grid-cols-[320px_minmax(0,1fr)] md:gap-8 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-10">
         {/* The photo and name. Fixed on the left from tablets up while the rest scrolls. */}
         <header className="md:sticky md:top-[112px]">
           {/* The hero: a short navy banner with the DJ bunny, and the Play button that plays the music on this phone. */}
