@@ -1,3 +1,4 @@
+import {notifyRequest} from './telegram-requests.mjs';
 import {checkAdTicket,confirmHold,deviceHash,stripe as stripeApi} from './extras.mjs';
 const ID=/^[A-Za-z0-9_-]{11}$/;
 export function videoId(input) {
@@ -55,6 +56,7 @@ export async function musicRoute(request,env,fetcher,respond){
  catch(e){try{if(voiceHold?.payment_intent){await stripeApi(env,fetcher,'payment_intents/'+encodeURIComponent(voiceHold.payment_intent)+'/cancel');await rpc('extras_settled',{p_id:voiceHold.id,p_status:'canceled',p_reason:'not_used'});}if(freeVoice)await rpc('extras_settled',{p_id:freeVoice,p_status:'canceled',p_reason:'not_used'});}catch{}throw e;}
  if(voiceHold)await rpc('extras_attach',{p_checkout:voiceHold.checkout_id,p_request:id,p_device:device});
  if(freeVoice)await rpc('extras_link',{p_id:freeVoice,p_request:id});
+ await notifyRequest(env,fetcher,{id,slug:match[1],song,note:typeof body.note==='string'?body.note.trim():''});
  return respond({id},201);
  }catch(e){return respond({error:e instanceof ApiError?e.message:'Music service temporarily unavailable'},e instanceof ApiError?e.status:502);}
 }

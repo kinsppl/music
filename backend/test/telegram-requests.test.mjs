@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {notifyRequest,removeFromButton} from '../src/telegram-requests.mjs';
+const env={TELEGRAM_BOT_TOKEN:'t',TELEGRAM_ADMIN_ID:'42',SUPABASE_URL:'https://db.example',SUPABASE_SERVICE_ROLE_KEY:'k'};
+const id='11111111-2222-3333-4444-555555555555';
+test('new request goes to Telegram with a Remove button',async()=>{const calls=[];const f=async(u,o)=>{calls.push([String(u),JSON.parse(o.body)]);return new Response('{}');};
+ assert.equal(await notifyRequest(env,f,{id,slug:'kins',song:{title:'Oceans',channel_title:'Hillsong',duration_seconds:540},note:''}),true);
+ const [url,body]=calls[0];assert.match(url,/sendMessage$/);assert.equal(body.chat_id,'42');assert.match(body.text,/Oceans/);assert.match(body.text,/9:00/);assert.equal(body.reply_markup.inline_keyboard[0][0].callback_data,'sr:'+id);});
+test('Telegram failure never breaks the request',async()=>{assert.equal(await notifyRequest(env,async()=>{throw Error('down');},{id,slug:'kins',song:{title:'x'}}),false);});
+const cb={id:'c',data:'sr:'+id,from:{id:42},message:{chat:{id:42},message_id:7}};
+test('Remove takes a waiting song off',async()=>{const calls=[];let removed;const f=async(u,o)=>{calls.push(String(u));if(String(u).includes('/rest/v1/song_requests'))return new Response(JSON.stringify([{title:'Oceans',status:'queued',sessions:{slug:'kins'}}]));return new Response('{}');};
+ const rpc=async(e,fx,name,args)=>{removed=[name,args];return [];};
+ assert.equal(await removeFromButton(env,f,cb,rpc),'Removed');assert.deepEqual(removed,['admin_queue',{p_actor:'42',p_slug:'kins',p_action:'remove',p_request:id}]);assert.ok(calls.some(u=>u.endsWith('editMessageReplyMarkup')));});
+test('a playing song is not removed',async()=>{let called=false;const f=async u=>String(u).includes('/rest/v1/')?new Response(JSON.stringify([{status:'playing',sessions:{slug:'kins'}}])):new Response('{}');
+ assert.match(await removeFromButton(env,f,cb,async()=>{called=true;}),/Already playing/);assert.equal(called,false);});
+test('other buttons are left alone',async()=>{assert.equal(await removeFromButton(env,async()=>new Response('{}'),{...cb,data:'va:y:'+id},async()=>{}),null);});
