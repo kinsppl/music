@@ -15,7 +15,7 @@ import { ExtrasNoticeSheet } from "@/components/music/extras-notices";
 import { useTabs } from "@/components/music/tabs-context";
 import { guestId, musicApi, refreshQueue, rememberRequest, rememberVoice, sessionSlug, useGuestAccount, useLiveQueue, Verification } from "./live-api";
 
-type Found = { video_id: string; title: string; channel_title: string };
+type Found = { video_id: string; title: string; channel_title: string; thumbnail_url?: string | null; duration_seconds?: number };
 type Pick = { title: string; artist: string };
 
 /** Recommended worship songs shown first. Sample list: a real catalogue with saved YouTube links replaces it later. */
@@ -140,6 +140,9 @@ function SheetBody({ onDone }: { onDone: () => void }) {
   const [full, setFull] = useState(Boolean(saved));
   const [link, setLink] = useState("");
   const [results, setResults] = useState<Found[]>([]);
+  // Recommended songs: the auto playlist (real YouTube videos, already checked), so a tap goes straight to the request step.
+  const { queue: liveQueue } = useLiveQueue();
+  const recommended: Found[] = (liveQueue?.defaults || []).filter((d) => d.video_id).map((d) => ({ video_id: d.video_id as string, title: d.title, channel_title: d.channel_title, thumbnail_url: d.thumbnail_url, duration_seconds: d.duration_seconds }));
   const [picked, setPicked] = useState<Found | null>(pending?.picked ?? null);
   const [step, setStep] = useState<Step>("song");
   // The song that was just added: shows the confirmation screen.
@@ -224,7 +227,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
     }
   }
 
-  async function request(event: MouseEvent<HTMLButtonElement>, adTicket = "") {
+  async function request(_event?: MouseEvent<HTMLButtonElement>, adTicket = "") {
     if (!picked || busy) return;
     if (!token) {
       setStatus("One moment, checking your connection…");
@@ -321,7 +324,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
           </button>
         </section>
       ) : picked && step === "ad" ? (
-        <AdStep song={picked} busy={busy} status={status} onAdd={(e, ticket) => void request(e, ticket)} onSignUp={signUpToSkip} />
+        <AdStep song={picked} busy={busy} status={status} onAdd={(ticket) => void request(undefined, ticket)} onSignUp={signUpToSkip} />
       ) : picked && step === "voice" ? (
         <VoiceStep song={picked} note={note} setNote={setNote} signedIn={Boolean(account.token)} freeLeft={freeLeft} onAdd={addMessage} />
       ) : picked && step === "pay" ? (
@@ -442,7 +445,10 @@ function SheetBody({ onDone }: { onDone: () => void }) {
             </>
           ) : (
             <>
-              <p className="px-2 text-[13px] leading-[18px] font-semibold text-muted">Recommended worship songs</p>
+              <p className="px-2 text-[13px] leading-[18px] font-semibold text-muted">Recommended songs</p>
+              {recommended.length ? (
+                <SongList songs={recommended} onPick={setPicked} />
+              ) : (
               <div className="flex flex-col gap-1">
                 {SONGS.map((song) => (
                   <button
@@ -464,6 +470,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
                   </button>
                 ))}
               </div>
+              )}
             </>
           )}
         </div>
@@ -472,17 +479,26 @@ function SheetBody({ onDone }: { onDone: () => void }) {
   );
 }
 
+/** The song's YouTube picture, 16:9 with rounded corners, the same pictures the queue uses. */
+function Thumb({ id, url, seconds, className }: { id: string; url?: string | null; seconds?: number; className?: string }) {
+  return (
+    <span className={cn("relative block aspect-video w-[96px] shrink-0 overflow-hidden rounded-xl bg-accent-tint", className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own pictures */}
+      <img src={url || `https://i.ytimg.com/vi/${id}/mqdefault.jpg`} alt="" loading="lazy" className="size-full object-cover" />
+      {seconds ? <span className="absolute right-1 bottom-1 rounded-[4px] bg-black/75 px-1 text-[11px] leading-4 font-semibold text-white tabular-nums">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</span> : null}
+    </span>
+  );
+}
+
 function SongList({ songs, onPick }: { songs: Found[]; onPick: (song: Found) => void }) {
   return (
     <div className="flex flex-col gap-1">
       {songs.map((s) => (
         <button key={s.video_id} type="button" onClick={() => onPick(s)} className="flex w-full cursor-pointer items-center gap-3 rounded-2xl px-2 py-2 text-left active:bg-accent-tint">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-tint text-accent">
-            <Music className="size-5" aria-hidden />
-          </span>
+          <Thumb id={s.video_id} url={s.thumbnail_url} seconds={s.duration_seconds} />
           <span className="min-w-0">
-            <strong className="block truncate text-[16px] leading-6">{s.title}</strong>
-            <span className="block truncate text-[14px] leading-5 text-muted">{s.channel_title}</span>
+            <strong className="line-clamp-2 text-[15px] leading-5">{s.title}</strong>
+            <span className="block truncate text-[13px] leading-[18px] text-muted">{s.channel_title}</span>
           </span>
         </button>
       ))}
@@ -491,11 +507,10 @@ function SongList({ songs, onPick }: { songs: Found[]; onPick: (song: Found) => 
 }
 
 /**
- * The step before a song is queued: one partner ad, shown for a few seconds, then the button that adds the song.
- * Under it, a free account skips ads for good.
+ * The step before a song is queued: a thin "skip ads" banner, the square partner ad, and a floating
+ * button at the bottom that the guest holds down for 5 seconds to add the song.
  */
-function AdStep({ song, busy, status, onAdd, onSignUp }: { song: Found; busy: boolean; status: string; onAdd: (event: MouseEvent<HTMLButtonElement>, adTicket: string) => void; onSignUp: () => void }) {
-  const [left, setLeft] = useState(AD_SECONDS);
+function AdStep({ busy, status, onAdd, onSignUp }: { song: Found; busy: boolean; status: string; onAdd: (adTicket: string) => void; onSignUp: () => void }) {
   // The server gives a ticket when the ad starts, and only accepts it 5 seconds later.
   const [ticket, setTicket] = useState("");
   useEffect(() => {
@@ -503,60 +518,107 @@ function AdStep({ song, busy, status, onAdd, onSignUp }: { song: Found; busy: bo
       .then((d) => setTicket(typeof d.ticket === "string" ? d.ticket : ""))
       .catch(() => setTicket(""));
   }, []);
-  useEffect(() => {
-    const timer = setInterval(() => setLeft((v) => (v > 0 ? v - 1 : 0)), 1000);
-    return () => clearInterval(timer);
-  }, []);
   const { queue } = useLiveQueue();
   const ad = (queue?.ads || []).find((a) => /^https:\/\//.test(a.banner_url) && /^https:\/\//.test(a.destination_url));
-  const ready = left === 0;
   return (
-    <div className="flex flex-col gap-4">
-      <div>
-        <p className="text-[20px] leading-[26px] font-semibold text-ink">One quick ad, then your song is in</p>
-        <p className="mt-1 truncate text-[14px] leading-5 text-muted">
-          {song.title} · {song.channel_title}
-        </p>
-      </div>
+    <div className="flex flex-col gap-3">
+      <button type="button" onClick={onSignUp} className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-full bg-accent-tint px-4 py-2 text-left">
+        <span className="text-[14px] leading-5 font-semibold text-ink">Skip ads for free</span>
+        <span className="text-[14px] leading-5 font-semibold text-accent underline underline-offset-2">Sign up</span>
+      </button>
       {ad ? (
-        <a href={ad.destination_url} target="_blank" rel="noopener noreferrer sponsored" className="kp-card block overflow-hidden p-0!">
-          <span className="block px-4 pt-3 pb-2 text-[12px] leading-4 text-muted">Sponsored · {ad.business_name}</span>
+        <a href={ad.destination_url} target="_blank" rel="noopener noreferrer sponsored" aria-label={`Ad from ${ad.business_name}. Opens their website`} className="kp-card relative block overflow-hidden p-0!">
           {/* eslint-disable-next-line @next/next/no-img-element -- reviewed partner banners come from storage */}
           <img src={ad.banner_url} alt={ad.business_name} className="block aspect-square w-full object-cover" />
+          <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] leading-4 font-semibold text-white">Ad</span>
         </a>
       ) : (
-        <a href="https://www.kinsppl.ca" target="_blank" rel="noopener noreferrer" aria-label="Become a Kinsperson. Opens kinsppl.ca" className="@container relative mx-auto flex aspect-square w-full max-w-[320px] flex-col items-center justify-between overflow-hidden rounded-[20px] bg-gradient-to-b from-[#0c0c0c] via-[#222] to-[#111] p-5 text-white">
-          <span className="self-start rounded-full bg-white px-2.5 py-1 text-[12px] leading-4 font-semibold tracking-[0.04em] text-[#1c1c1c] uppercase">Kinspeople</span>
+        <a href="https://www.kinsppl.ca" target="_blank" rel="noopener noreferrer" aria-label="Become a Kinsperson. Opens kinsppl.ca" className="@container relative mx-auto flex aspect-square w-full flex-col items-center justify-between overflow-hidden rounded-[22px] bg-[#000d33] p-5 text-white">
+          <span className="self-start rounded-full bg-white px-2.5 py-1 text-[12px] leading-4 font-semibold tracking-[0.04em] text-[#1c1c1c] uppercase">Ad</span>
           <Image src="/music/preview/kinspeople-k.png" alt="" width={720} height={680} sizes="140px" className="h-auto w-[40%]" />
           <span className="text-center text-[max(22px,8cqw)] leading-[1.1] font-semibold tracking-[-0.02em]">Become a Kinsperson</span>
         </a>
       )}
-      <button type="button" disabled={!ready || busy} onClick={(e) => onAdd(e, ticket)} className="b primary big relative w-full overflow-hidden tabular-nums">
-        {!ready && <span aria-hidden className="absolute inset-y-0 left-0 bg-white/15 transition-[width] duration-1000 ease-linear" style={{ width: `${((AD_SECONDS - left) / AD_SECONDS) * 100}%` }} />}
-        {ready ? "Add my song" : `Add my song in ${left}`}
-      </button>
       <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>
-      <div className="kp-card flex flex-col gap-3">
-        <div>
-          <p className="text-[15px] leading-5 font-semibold text-ink">Skip ads for free</p>
-          <p className="mt-0.5 text-[14px] leading-5 text-muted">Sign up free: no ads, plus 1 free move up and 1 free voice message every day.</p>
-        </div>
-        <button type="button" onClick={onSignUp} className="b secondary w-full cursor-pointer">
-          Sign up with Google
-        </button>
+      {/* Floats at the bottom of the sheet while the ad shows. */}
+      <div className="sticky bottom-0 z-10 -mx-1 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]">
+        <HoldButton disabled={busy} onDone={() => onAdd(ticket)} />
       </div>
     </div>
+  );
+}
+
+const HOLD_MS = AD_SECONDS * 1000;
+/** Press and hold for 5 seconds: the button fills up while held, and starts over if let go early. */
+function HoldButton({ disabled, onDone }: { disabled: boolean; onDone: () => void }) {
+  const [progress, setProgress] = useState(0);
+  const start = useRef<number | null>(null);
+  const frame = useRef<number | null>(null);
+  const finished = useRef(false);
+  const stop = useCallback(() => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = null;
+    start.current = null;
+    if (!finished.current) setProgress(0);
+  }, []);
+  useEffect(() => stop, [stop]);
+  function begin() {
+    if (disabled || finished.current || start.current !== null) return;
+    start.current = performance.now();
+    const step = (t: number) => {
+      if (start.current === null) return;
+      const p = Math.min(1, (t - start.current) / HOLD_MS);
+      setProgress(p);
+      if (p >= 1) {
+        finished.current = true;
+        start.current = null;
+        frame.current = null;
+        if (navigator.vibrate) navigator.vibrate(30);
+        onDone();
+        return;
+      }
+      frame.current = requestAnimationFrame(step);
+    };
+    frame.current = requestAnimationFrame(step);
+  }
+  const left = Math.ceil(AD_SECONDS * (1 - progress));
+  const holding = progress > 0 && progress < 1;
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        begin();
+      }}
+      onPointerUp={stop}
+      onPointerCancel={stop}
+      onPointerLeave={stop}
+      onKeyDown={(e) => {
+        if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+          e.preventDefault();
+          begin();
+        }
+      }}
+      onKeyUp={(e) => {
+        if (e.key === " " || e.key === "Enter") stop();
+      }}
+      onContextMenu={(e) => e.preventDefault()}
+      aria-label="Press and hold for 5 seconds to add your song"
+      className="b primary big relative w-full touch-none overflow-hidden shadow-[0_8px_24px_rgb(0_13_51/0.35)] select-none [-webkit-touch-callout:none] tabular-nums"
+    >
+      <span aria-hidden className="absolute inset-y-0 left-0 bg-white/25" style={{ width: `${progress * 100}%` }} />
+      <span className="relative">{progress >= 1 ? "Adding your song…" : holding ? `Keep holding… ${left}` : "Hold for 5 seconds to add your song"}</span>
+    </button>
   );
 }
 
 function SongHeader({ song }: { song: Found }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent-tint text-accent">
-        <Music className="size-6" aria-hidden />
-      </span>
+      <Thumb id={song.video_id} url={song.thumbnail_url} seconds={song.duration_seconds} className="w-[112px]" />
       <div className="min-w-0">
-        <p className="truncate text-[17px] leading-6 font-semibold">{song.title}</p>
+        <p className="line-clamp-2 text-[16px] leading-[22px] font-semibold">{song.title}</p>
         <p className="truncate text-[14px] leading-5 text-muted">{song.channel_title}</p>
       </div>
     </div>
@@ -597,7 +659,7 @@ function VoiceStep({ song, note, setNote, signedIn, freeLeft, onAdd }: { song: F
         <label className="kp-label" htmlFor="voice-note">
           Your message
         </label>
-        <textarea id="voice-note" autoFocus value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_LIMIT))} rows={3} placeholder="For my mom, she loves this one" className="kp-input h-auto! resize-none py-2.5! text-[16px]!" />
+        <textarea id="voice-note" value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_LIMIT))} rows={3} placeholder="For my mom, she loves this one" className="kp-input h-auto! resize-none py-2.5! text-[16px]!" />
         <span className="self-end text-[12px] leading-4 text-muted tabular-nums">
           {note.length}/{NOTE_LIMIT}
         </span>
