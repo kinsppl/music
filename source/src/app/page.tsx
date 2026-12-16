@@ -100,17 +100,12 @@ export default function MusicPage() {
     <main className="min-h-dvh bg-app px-4 pb-28 md:px-6 md:pb-32" style={BLUE}>
       <PlayerProvider>
       <TabsProvider initial="request">
-      {/* The same top bar as kinsppl.com. The music tabs sit under the noise banner. */}
+      {/* The same top bar as kinsppl.com. The music tabs sit under the bunny card. */}
       <TopBar />
       {/* The noise banner: thin, edge to edge, square corners, right under the top bar. */}
       <div className="-mx-4 mt-3 mb-3 md:-mx-6 md:mt-5 md:mb-5">
         <NoiseBanner text="Help us reduce noise harm" link="Send a report" opens="more" scrollTo="noise-limit" />
       </div>
-      {/* The 3 tabs, under the noise banner and above the bunny card. Padding gives the tab bar's shadow room. */}
-      <nav aria-label="Sections" className="no-scrollbar mx-auto -my-3 mb-0 flex w-full max-w-[430px] overflow-x-auto px-3 py-3 max-md:-mx-3 max-md:w-[calc(100%+1.5rem)] md:max-w-[1080px]">
-        <MusicTabBar tabs={TABS} />
-      </nav>
-      <div className="h-3 md:h-5" aria-hidden />
       <div className="mx-auto grid w-full max-w-[430px] items-start gap-3 md:max-w-[1080px] md:grid-cols-[320px_minmax(0,1fr)] md:gap-8 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-10">
         {/* The photo and name. Fixed on the left from tablets up while the rest scrolls. */}
         <header className="md:sticky md:top-[112px]">
@@ -123,6 +118,10 @@ export default function MusicPage() {
         </header>
 
         <div className="flex min-w-0 flex-col gap-3">
+          {/* The 3 tabs, under the bunny card (it stays on every tab, so the music keeps playing). Padding gives the tab bar's shadow room. */}
+          <nav aria-label="Sections" className="no-scrollbar -mx-3 -my-3 flex overflow-x-auto px-3 py-3">
+            <MusicTabBar tabs={TABS} />
+          </nav>
           <MusicTabs
             tabs={TABS}
             hideFooterOn="request"
