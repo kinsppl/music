@@ -44,6 +44,18 @@ jobs:
           required=set("ALLOWED_ORIGINS GUEST_HASH_SECRET PUBLIC_SITE_URL STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY SUPABASE_URL TELEGRAM_ADMIN_ID TELEGRAM_BOT_TOKEN TELEGRAM_WEBHOOK_SECRET TURNSTILE_HOSTNAME TURNSTILE_SECRET YOUTUBE_API_KEY".split())
           assert required <= {b["name"] for b in old["bindings"]}
           bindings=[{"name":n,"type":"inherit","version_id":source} for n in sorted(required)]+[{"name":"AI","type":"ai"}]
+          # Secrets added later in the Cloudflare dashboard (ADMIN_PASSWORD): carry each one over from the
+          # newest version that has it, so a new upload never drops it.
+          optional=["ADMIN_PASSWORD"]
+          listing=call(base+"?per_page=30")
+          items=listing.get("items",listing) if isinstance(listing,dict) else listing
+          for name in optional:
+              for v in items:
+                  vid=v.get("id")
+                  if not vid: continue
+                  if name in {b["name"] for b in call(base+"/"+vid).get("bindings",[])}:
+                      bindings.append({"name":name,"type":"inherit","version_id":vid}); print("Kept",name,"from",vid); break
+              else: print("Not found yet:",name)
           modules=[{"name":p.name,"content_type":"application/javascript+module","content_base64":base64.b64encode(p.read_bytes()).decode()} for p in sorted(pathlib.Path("backend/src").glob("*.mjs"))]
           candidate=call(base,{"main_module":"index.mjs","compatibility_date":"2026-12-12","bindings":bindings,"modules":modules})
           ident=candidate["id"]
