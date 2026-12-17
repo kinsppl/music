@@ -26,7 +26,7 @@ function fake({rpc={},stripe={}}={}){
 }
 const post=(path,body,headers={})=>new Request('https://music.example.com'+path,{method:'POST',body:JSON.stringify(body),headers:{'CF-Connecting-IP':'203.0.113.7',...headers}});
 
-test('ad ticket only works after the ad has shown for 5 seconds, and only for the same phone',async()=>{
+test('ad ticket only works after the ad has shown for AD_SECONDS, and only for the same phone',async()=>{
   const now=Date.now();const t=await adTicket(env,GUEST,now);
   assert.equal(await checkAdTicket(env,GUEST,t,now+1000),false);
   assert.equal(await checkAdTicket(env,GUEST,t,now+AD_SECONDS*1000),true);

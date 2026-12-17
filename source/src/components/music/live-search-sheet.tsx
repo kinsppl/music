@@ -35,7 +35,7 @@ const MEMORY = "kinsmusic_link_backup";
 /** A song picked just before the guest left to sign up, so it is still ready when they come back. */
 const PENDING = "kinsmusic_pending_request";
 /** How long the partner ad shows before the song can be added. */
-const AD_SECONDS = 5;
+const AD_SECONDS = 4; // the server waits the same time (backend/src/extras.mjs)
 /** Price of one voice message, in dollars (CAD). */
 const VOICE_PRICE = 1;
 
@@ -249,10 +249,12 @@ function SheetBody({ onDone }: { onDone: () => void }) {
         sessionStorage.removeItem(PENDING);
       } catch {}
       remember(false);
-      // Show the confirmation, load the queue right away so the song is there, and switch to the Live Playlist tab behind the sheet.
-      setDone(picked);
+      // No success screen: close the sheet, switch to the Live Playlist tab, load the queue, then the
+      // page scrolls to the new song and a one-line snackbar says it was added (see LiveAddedSnack).
       refreshQueue();
       flushSync(() => setActive("request"));
+      root.current?.closest("dialog")?.close();
+      if (result?.id) window.dispatchEvent(new CustomEvent("kinsmusic:added", { detail: { id: String(result.id) } }));
     } catch (e) {
       setStatus(e instanceof Error ? e.message : "Request failed");
     } finally {
@@ -518,7 +520,7 @@ function SongList({ songs, onPick }: { songs: Found[]; onPick: (song: Found) => 
  */
 function AdStep({ busy, status, onAdd, onSignUp }: { song: Found; busy: boolean; status: string; onAdd: (adTicket: string) => void; onSignUp: () => void }) {
   // The server gives a ticket when the ad starts, and only accepts it 5 seconds later.
-  const [ticket, setTicket] = useState("");
+  const [ticket, setTicket] = useState<string | null>(null);
   useEffect(() => {
     musicApi("/api/ads/ticket", { guest_id: guestId() })
       .then((d) => setTicket(typeof d.ticket === "string" ? d.ticket : ""))
@@ -548,20 +550,43 @@ function AdStep({ busy, status, onAdd, onSignUp }: { song: Found; busy: boolean;
       <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>
       {/* Floats at the bottom of the sheet while the ad shows. */}
       <div className="sticky bottom-0 z-10 -mx-1 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]">
-        <HoldButton disabled={busy} onDone={() => onAdd(ticket)} />
+        <HoldHint />
+        <HoldButton disabled={busy || ticket === null} onDone={() => onAdd(ticket ?? "")} />
       </div>
     </div>
   );
 }
 
+/** A small looping picture of what to do: a finger comes down on the button, holds it, and it fills up. */
+function HoldHint() {
+  return (
+    <div aria-hidden className="kp-hold-hint relative mx-auto mb-1 h-[64px] w-[200px]">
+      <style>{`
+        .kp-hold-hint .pill{position:absolute;left:0;right:0;bottom:6px;height:30px;border-radius:999px;background:rgb(0 13 51/.12);overflow:hidden}
+        .kp-hold-hint .fill{position:absolute;inset:0 auto 0 0;width:0;background:rgb(0 13 51/.55);animation:kp-fill 3.2s infinite}
+        .kp-hold-hint .finger{position:absolute;left:50%;top:0;width:30px;margin-left:-6px;animation:kp-press 3.2s infinite}
+        @keyframes kp-press{0%{transform:translateY(-6px);opacity:0}12%{opacity:1;transform:translateY(-6px)}22%,80%{transform:translateY(8px) scale(.94)}92%{transform:translateY(-4px);opacity:1}100%{transform:translateY(-6px);opacity:0}}
+        @keyframes kp-fill{0%,22%{width:0}80%{width:100%}92%,100%{width:100%;opacity:0}}
+        @media (prefers-reduced-motion:reduce){.kp-hold-hint .finger{animation:none;transform:translateY(8px)}.kp-hold-hint .fill{animation:none;width:60%}}
+      `}</style>
+      <span className="pill"><span className="fill" /></span>
+      <svg className="finger" viewBox="0 0 24 30" fill="none">
+        <path d="M8 13V4.5a2 2 0 1 1 4 0V12l5.2 1.2A3 3 0 0 1 19.5 16l-.6 5.6A5 5 0 0 1 14 26h-2.6a5 5 0 0 1-3.9-1.9L3.6 19a1.8 1.8 0 0 1 2.7-2.4L8 18.3" fill="#fff" stroke="#000d33" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </div>
+  );
+}
+
 const HOLD_MS = AD_SECONDS * 1000;
-/** Press and hold for 5 seconds: the button fills up while held, and starts over if let go early. */
+/** Press and hold for 4 seconds: the button fills up while held, the phone buzzes each second (Android), and it starts over if let go early. */
 function HoldButton({ disabled, onDone }: { disabled: boolean; onDone: () => void }) {
   const [progress, setProgress] = useState(0);
   const start = useRef<number | null>(null);
   const frame = useRef<number | null>(null);
   const finished = useRef(false);
+  const buzzed = useRef(0);
   const stop = useCallback(() => {
+    buzzed.current = 0;
     if (frame.current !== null) cancelAnimationFrame(frame.current);
     frame.current = null;
     start.current = null;
@@ -571,15 +596,22 @@ function HoldButton({ disabled, onDone }: { disabled: boolean; onDone: () => voi
   function begin() {
     if (disabled || finished.current || start.current !== null) return;
     start.current = performance.now();
+    navigator.vibrate?.(25);
     const step = (t: number) => {
       if (start.current === null) return;
       const p = Math.min(1, (t - start.current) / HOLD_MS);
+      // A short buzz on each new second while held.
+      const second = Math.floor(p * AD_SECONDS);
+      if (second > buzzed.current && p < 1) {
+        buzzed.current = second;
+        navigator.vibrate?.(25);
+      }
       setProgress(p);
       if (p >= 1) {
         finished.current = true;
         start.current = null;
         frame.current = null;
-        if (navigator.vibrate) navigator.vibrate(30);
+        navigator.vibrate?.([60, 40, 120]);
         onDone();
         return;
       }
@@ -610,11 +642,11 @@ function HoldButton({ disabled, onDone }: { disabled: boolean; onDone: () => voi
         if (e.key === " " || e.key === "Enter") stop();
       }}
       onContextMenu={(e) => e.preventDefault()}
-      aria-label="Press and hold for 5 seconds to add your song"
+      aria-label="Press and hold for 4 seconds to add your song"
       className="b primary big relative w-full touch-none overflow-hidden shadow-[0_8px_24px_rgb(0_13_51/0.35)] select-none [-webkit-touch-callout:none] tabular-nums"
     >
       <span aria-hidden className="absolute inset-y-0 left-0 bg-white/25" style={{ width: `${progress * 100}%` }} />
-      <span className="relative">{progress >= 1 ? "Adding your song…" : holding ? `Keep holding… ${left}` : "Hold for 5 seconds to add your song"}</span>
+      <span className="relative">{progress >= 1 ? "Adding your song…" : holding ? `Keep holding… ${left}` : "Hold for 4 seconds to add your song"}</span>
     </button>
   );
 }

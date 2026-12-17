@@ -5,7 +5,7 @@ const enc = new TextEncoder();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const EXTRA_PRICE_CENTS = 100;
 /** Seconds the partner ad shows before a guest who is not signed in can add their song. */
-export const AD_SECONDS = 5;
+export const AD_SECONDS = 4;
 
 export class ExtraError extends Error { constructor(status, message) { super(message); this.status = status; } }
 
