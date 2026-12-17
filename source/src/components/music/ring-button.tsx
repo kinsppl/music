@@ -75,7 +75,7 @@ function gradient({ data, w, h }: Ring, seconds: number) {
   return s + ")";
 }
 
-export function RingButton({ children, onClick, href, className, label }: { children: ReactNode; onClick?: () => void; href?: string; className?: string; label?: string }) {
+export function RingButton({ children, onClick, href, className, label, box = false }: { children: ReactNode; onClick?: () => void; href?: string; className?: string; label?: string; box?: boolean }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -112,6 +112,7 @@ export function RingButton({ children, onClick, href, className, label }: { chil
     };
   }, []);
   const cls = cn("ws-cta cta-md", className);
+  if (box) return <div ref={ref as React.RefObject<HTMLDivElement>} className={cls}>{children}</div>;
   return href ? (
     <a ref={ref as React.RefObject<HTMLAnchorElement>} href={href} aria-label={label} className={cls}>
       {children}

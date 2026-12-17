@@ -314,16 +314,15 @@ export function RoomMenu() {
     <button
       type="button"
       role="menuitem"
-      disabled={now}
       onClick={() => {
         setOpen(false);
         setAsking(action);
       }}
-      className="flex w-full cursor-pointer items-center gap-2.5 px-4 py-3 text-left text-[15px] leading-5 font-medium whitespace-nowrap text-ink disabled:cursor-default disabled:text-muted"
+      className="flex w-full cursor-pointer items-center gap-2.5 px-4 py-3 text-left text-[15px] leading-5 font-medium whitespace-nowrap text-ink active:bg-black/5"
     >
       {action === "resume" ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
       {WORDS[action].title}
-      {now && <span className="ml-auto text-[12px] font-semibold text-muted">Now</span>}
+      {now && <span className="ml-auto text-[12px] font-semibold text-accent">Now</span>}
     </button>
   );
   return (
