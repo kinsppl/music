@@ -1,0 +1,274 @@
+"use client";
+
+// Owner controls on the website: a 3-dot menu on each waiting song, the History sheet (guest
+// requests by day, and archived auto songs). Every change asks for the admin password, which only
+// the server knows (Worker secret ADMIN_PASSWORD); the page never stores it.
+
+import { Archive, EllipsisVertical, RotateCcw, Trash2, X } from "lucide-react"; // no design-system icons for these yet
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { cn } from "@/lib/format";
+import { musicApi, refreshQueue, sessionSlug } from "./live-api";
+
+type Action = "remove" | "archive" | "restore";
+const WORDS: Record<Action, { title: string; button: string; done: string }> = {
+  remove: { title: "Remove from queue", button: "Remove", done: "Song removed" },
+  archive: { title: "Archive song", button: "Archive", done: "Song archived" },
+  restore: { title: "Bring song back", button: "Bring back", done: "Song is back in the auto playlist" },
+};
+
+async function adminAction(password: string, action: Action, id: string) {
+  return musicApi("/api/admin/action", { password, action, id, slug: sessionSlug() });
+}
+
+/** A bottom sheet that asks for the admin password, then does the action. */
+function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action; title: string; id: string; onClose: () => void; onDone: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const d = dialog.current;
+    d?.showModal();
+    return () => d?.close();
+  }, []);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!password || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await adminAction(password, action, id);
+      refreshQueue();
+      onDone();
+      dialog.current?.close();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "That didn't work, try again");
+      setPassword("");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const w = WORDS[action];
+  return (
+    <dialog
+      ref={dialog}
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === dialog.current) dialog.current?.close();
+      }}
+      aria-label={w.title}
+      className="fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none rounded-t-[28px] bg-app p-0 text-ink shadow-[0_-8px_40px_rgb(0_0_0/0.25)] backdrop:bg-black/45 md:inset-0 md:m-auto md:h-fit md:max-w-[480px] md:rounded-[28px]"
+    >
+      <form onSubmit={submit} className="flex flex-col gap-4 px-4 pt-3 pb-[max(24px,env(safe-area-inset-bottom))]">
+        <div className="relative flex justify-center pb-1">
+          <span aria-hidden className="h-1.5 w-10 rounded-full bg-black/20" />
+          <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" className="absolute -top-1 right-0 grid size-9 cursor-pointer place-items-center text-ink active:opacity-60">
+            <X className="size-5" aria-hidden />
+          </button>
+        </div>
+        <div>
+          <p className="text-[20px] leading-[26px] font-semibold">{w.title}</p>
+          <p className="mt-1 line-clamp-2 text-[14px] leading-5 text-muted">{title}</p>
+        </div>
+        <label className="flex flex-col gap-2">
+          <span className="kp-label">Admin password</span>
+          {/* The keyboard opens only when the box is tapped. */}
+          <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="kp-input text-[16px]!" />
+        </label>
+        {error && (
+          <p role="alert" className="m-0 text-[13px] leading-[18px] text-bad">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={!password || busy} className={cn("b big w-full", action === "remove" ? "neg" : "primary")}>
+          {busy ? "One moment…" : w.button}
+        </button>
+      </form>
+    </dialog>
+  );
+}
+
+/** The 3-dot button on a waiting song, with its one-item menu. */
+export function SongMenu({ kind, id, title, onDark = false }: { kind: "request" | "auto"; id: string; title: string; onDark?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [done, setDone] = useState("");
+  const root = useRef<HTMLDivElement>(null);
+  const action: Action = kind === "auto" ? "archive" : "remove";
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  useEffect(() => {
+    if (!done) return;
+    const t = window.setTimeout(() => setDone(""), 2600);
+    return () => window.clearTimeout(t);
+  }, [done]);
+  return (
+    <div ref={root} className="absolute top-1.5 right-1.5 z-20">
+      <button type="button" aria-label={`More options for ${title}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={cn("grid size-8 cursor-pointer place-items-center rounded-full active:opacity-60", onDark ? "text-white/80" : "text-muted")}>
+        <EllipsisVertical className="size-5" aria-hidden />
+      </button>
+      {open && (
+        <div role="menu" className="absolute top-9 right-0 min-w-[190px] overflow-hidden rounded-2xl bg-white py-1 shadow-[0_10px_30px_rgb(0_13_51/0.18)] ring-1 ring-black/5">
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              setAsking(true);
+            }}
+            className={cn("flex w-full cursor-pointer items-center gap-2.5 px-4 py-3 text-left text-[15px] leading-5 font-medium whitespace-nowrap", action === "remove" ? "text-bad" : "text-ink")}
+          >
+            {action === "remove" ? <Trash2 className="size-4" aria-hidden /> : <Archive className="size-4" aria-hidden />}
+            {WORDS[action].title}
+          </button>
+        </div>
+      )}
+      {asking && <PasswordSheet action={action} id={id} title={title} onClose={() => setAsking(false)} onDone={() => setDone(WORDS[action].done)} />}
+      {done && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(96px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
+          <p role="status" className="rounded-full bg-ink px-5 py-3 text-[15px] leading-5 font-medium text-white shadow-[0_8px_24px_rgb(0_0_0/0.28)]">
+            {done}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type Row = { id: string; video_id: string | null; title: string; channel_title: string; thumbnail_url: string | null; duration_seconds: number | null; status?: string; created_at?: string; archived_at?: string };
+const STATUS: Record<string, string> = { queued: "Waiting", playing: "Playing", played: "Played", removed: "Removed", skipped: "Skipped", failed: "Didn't play" };
+const dayLabel = (iso: string) => {
+  const zone = "America/Toronto";
+  const key = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: zone });
+  const d = new Date(iso);
+  const today = new Date();
+  const yesterday = new Date(Date.now() - 864e5);
+  if (key(d) === key(today)) return "Today";
+  if (key(d) === key(yesterday)) return "Yesterday";
+  return d.toLocaleDateString("en-CA", { timeZone: zone, weekday: "long", month: "long", day: "numeric" });
+};
+const timeLabel = (iso: string) => new Date(iso).toLocaleTimeString("en-CA", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit" });
+
+function Thumb({ row }: { row: Row }) {
+  return (
+    <span className="relative block aspect-video w-[88px] shrink-0 overflow-hidden rounded-xl bg-accent-tint">
+      {row.video_id || row.thumbnail_url ? (
+        // eslint-disable-next-line @next/next/no-img-element -- YouTube's own pictures
+        <img src={row.thumbnail_url || `https://i.ytimg.com/vi/${row.video_id}/mqdefault.jpg`} alt="" loading="lazy" className="size-full object-cover" />
+      ) : null}
+    </span>
+  );
+}
+
+/** History: guest requests by day (no auto songs), and the archived auto songs with Bring back. */
+export function HistoryContent() {
+  const [tab, setTab] = useState<"requests" | "archived">("requests");
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [error, setError] = useState("");
+  const [asking, setAsking] = useState<Row | null>(null);
+  const [round, setRound] = useState(0);
+  const reload = () => {
+    setRows(null);
+    setError("");
+    setRound((v) => v + 1);
+  };
+  useEffect(() => {
+    let alive = true;
+    const path = tab === "requests" ? "/api/sessions/" + encodeURIComponent(sessionSlug()) + "/history" : "/api/defaults/archived";
+    musicApi(path)
+      .then((d) => alive && setRows(Array.isArray(d?.songs) ? d.songs : []))
+      .catch((e) => {
+        if (!alive) return;
+        setError(e instanceof Error ? e.message : "Couldn't load this list");
+        setRows([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [tab, round]);
+  const groups: { day: string; items: Row[] }[] = [];
+  if (tab === "requests")
+    for (const r of rows || []) {
+      const day = r.created_at ? dayLabel(r.created_at) : "Earlier";
+      const g = groups.find((x) => x.day === day);
+      if (g) g.items.push(r);
+      else groups.push({ day, items: [r] });
+    }
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-[20px] leading-[26px] font-semibold">History</p>
+      <div role="tablist" aria-label="History" className="grid grid-cols-2 gap-1 rounded-full bg-black/5 p-1">
+        {(["requests", "archived"] as const).map((t) => (
+          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => {
+              if (t !== tab) {
+                setRows(null);
+                setError("");
+                setTab(t);
+              }
+            }} className={cn("cursor-pointer rounded-full py-2 text-[14px] leading-5 font-semibold", tab === t ? "bg-white text-ink shadow-sm" : "text-muted")}>
+            {t === "requests" ? "Requests" : "Archived"}
+          </button>
+        ))}
+      </div>
+      {error && <p role="alert" className="m-0 text-[14px] text-bad">{error}</p>}
+      {rows === null ? (
+        <p className="text-[14px] text-muted">Loading…</p>
+      ) : tab === "requests" ? (
+        rows.length === 0 ? (
+          <p className="text-[14px] text-muted">No requests in the last 2 weeks.</p>
+        ) : (
+          groups.map((g) => (
+            <section key={g.day} className="flex flex-col gap-2">
+              <h3 className="text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-muted uppercase">
+                {g.day} · {g.items.length} {g.items.length === 1 ? "request" : "requests"}
+              </h3>
+              <ul className="flex flex-col gap-2">
+                {g.items.map((r) => (
+                  <li key={r.id} className="card flex items-center gap-3 p-2.5">
+                    <Thumb row={r} />
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="line-clamp-2 text-[14px] leading-[18px] font-semibold">{r.title}</span>
+                      <span className="truncate text-[12px] leading-4 text-muted">
+                        {r.created_at ? timeLabel(r.created_at) : ""} · {STATUS[r.status || ""] || r.status}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        )
+      ) : rows.length === 0 ? (
+        <p className="text-[14px] text-muted">No archived songs. Archive an auto song from its ⋮ menu in the queue.</p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {rows.map((r) => (
+            <li key={r.id} className="card flex items-center gap-3 p-2.5">
+              <Thumb row={r} />
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="line-clamp-2 text-[14px] leading-[18px] font-semibold">{r.title}</span>
+                <span className="truncate text-[12px] leading-4 text-muted">{r.channel_title}</span>
+              </span>
+              <button type="button" onClick={() => setAsking(r)} className="b secondary compact shrink-0 cursor-pointer gap-1.5">
+                <RotateCcw className="size-4" aria-hidden />
+                Bring back
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {asking && <PasswordSheet action="restore" id={asking.id} title={asking.title} onClose={() => setAsking(null)} onDone={reload} />}
+    </div>
+  );
+}

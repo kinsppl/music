@@ -5,6 +5,7 @@ import {resolveDefaultSongs} from './default-playlist.mjs';
 import {playbackRoute} from './host-playback.mjs';
 import {musicRoute} from './music.mjs';
 import {extrasRoute,settleExtras} from './extras.mjs';
+import {adminWebRoute} from './admin-web.mjs';
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {status, headers: {'content-type':'application/json; charset=utf-8','cache-control':'no-store', ...headers}});
 const slugPattern = /^[a-z0-9-]{3,80}$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -38,6 +39,8 @@ export function createWorker(fetcher = fetch) {
     if (announcement) return announcement;
     const noise = await noiseReportRoute(request, env, fetcher, respond);
     if (noise) return noise;
+    const admin = await adminWebRoute(request, env, fetcher, respond);
+    if (admin) return admin;
     const service = await serviceRoute(request, env, fetcher, respond);
     if (service) return service;
     const playback = await playbackRoute(request, env, fetcher, respond);
