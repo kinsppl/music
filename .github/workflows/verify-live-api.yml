@@ -24,6 +24,7 @@ jobs:
         run: |
           U=https://ihjjqusduetdpordcwpb.supabase.co/rest/v1
           echo "== paused_at column"; curl -sS --max-time 20 "$U/playback_state?select=paused_at&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Accept-Profile: kinsmusic'; echo
+          echo "== song_strike function"; curl -sS --max-time 20 -X POST "$U/rpc/song_strike" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -H 'Content-Profile: kinsmusic' -d '{"p_key":"probe","p_add":false}'; echo
           echo "== room_pause function"; curl -sS --max-time 20 -X POST "$U/rpc/room_pause" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -H 'Content-Profile: kinsmusic' -d '{"p_actor":"probe","p_slug":"none","p_pause":true}'; echo
           echo "== queue"; curl -sS --max-time 20 -H 'Origin: https://kinsppl.github.io' https://music.kinsppl.workers.dev/api/sessions/mel-lastman-square/queue | head -c 300; echo
       - name: Verify production API
