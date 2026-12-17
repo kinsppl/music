@@ -133,3 +133,6 @@ jobs:
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/admin-controls.sql
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/test-admin-controls.sql | tee /tmp/admin.txt
           grep -q "ADMIN CONTROL TESTS RAN" /tmp/admin.txt
+          psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/song-checks.sql
+          psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/test-song-checks.sql | tee /tmp/songs.txt
+          grep -q "SONG CHECK TESTS RAN" /tmp/songs.txt
