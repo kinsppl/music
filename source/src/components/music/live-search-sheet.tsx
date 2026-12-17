@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 
-import { ClipboardPaste, Copy, Link2, Music, Pencil, Play, Share, Square, Undo2 } from "lucide-react"; // no design-system icons for these yet
+import { ClipboardPaste, Copy, CreditCard, Link2, Music, Pencil, Play, Share, Square, Undo2, X } from "lucide-react"; // no design-system icons for these yet
 import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { HeartOutline, Search } from "@/components/icons";
@@ -117,20 +117,26 @@ function SheetBody({ onDone }: { onDone: () => void }) {
       return null;
     }
   })();
-  const pending = (() => {
-    try {
-      return JSON.parse(sessionStorage.getItem(PENDING) || "null") as { picked: Found; note: string; voice?: Voice | null } | null;
-    } catch {
-      return null;
-    }
-  })();
   const [query, setQuery] = useState(saved?.query ?? "");
   // Back from Stripe: the $1 hold is in place, so the message is attached.
   useEffect(() => {
     try {
+      // A request that was waiting (sign-up, or a trip to Stripe): put it back, after the page has loaded.
+      const waiting = JSON.parse(sessionStorage.getItem(PENDING) || "null") as { picked?: Found; note?: string; voice?: Voice | null } | null;
+      if (waiting?.picked) {
+        setPicked(waiting.picked);
+        setNote(waiting.note ?? "");
+        setVoice(waiting.voice ?? null);
+        setRestored(true);
+      }
       const url = new URL(location.href);
       const paid = url.searchParams.get("voice_session");
-      if (!paid) return;
+      // Back from Stripe without paying (they pressed back or cancel): ask about the message, same song on screen.
+      if (!paid) {
+        const left = JSON.parse(sessionStorage.getItem(PENDING) || "null") as { paying?: boolean } | null;
+        if (left?.paying) setStep("skipvoice");
+        return;
+      }
       const saved = JSON.parse(sessionStorage.getItem(PENDING) || "null") as { picked: Found; note: string } | null;
       if (saved?.note) setVoice({ text: saved.note, paid: "paid", session: paid });
       url.searchParams.delete("voice_session");
@@ -150,13 +156,15 @@ function SheetBody({ onDone }: { onDone: () => void }) {
   // Recommended songs: the auto playlist (real YouTube videos, already checked), so a tap goes straight to the request step.
   const { queue: liveQueue } = useLiveQueue();
   const recommended: Found[] = (liveQueue?.defaults || []).filter((d) => d.video_id).map((d) => ({ video_id: d.video_id as string, title: d.title, channel_title: d.channel_title, thumbnail_url: d.thumbnail_url, duration_seconds: d.duration_seconds }));
-  const [picked, setPicked] = useState<Found | null>(pending?.picked ?? null);
+  const [picked, setPicked] = useState<Found | null>(null);
+  // Back from Stripe without paying (they pressed back or cancel): ask about the message, same song on screen.
   const [step, setStep] = useState<Step>("song");
   // The song that was just added: shows the confirmation screen.
   const [done, setDone] = useState<Found | null>(null);
-  const [voice, setVoice] = useState<Voice | null>(pending?.voice ?? null);
+  const [voice, setVoice] = useState<Voice | null>(null);
   const [freeLeft, setFreeLeft] = useState<number | null>(null);
-  const [note, setNote] = useState(pending?.note ?? "");
+  const [note, setNote] = useState("");
+  const [restored, setRestored] = useState(false);
   const [token, setToken] = useState("");
   const [round, setRound] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -179,8 +187,10 @@ function SheetBody({ onDone }: { onDone: () => void }) {
     setBusy(true);
     setStatus("");
     try {
-      const d = await musicApi("/api/music/search", { query: q, token });
+      const d = await musicApi("/api/music/search", { query: q, token, guest_id: guestId() });
       setResults(d.songs);
+      // Show the top result: the list scrolls back to the top of the sheet.
+      root.current?.closest("dialog")?.scrollTo({ top: 0, behavior: "smooth" });
       // A pasted link or a recommended song: go straight to the request step.
       if (d.songs.length && (autoPick || isLink(q))) setPicked(d.songs[0]);
       if (!d.songs.length) setStatus(full ? "That link didn't work. Copy the link again from YouTube." : "No playable songs found. Try other words.");
@@ -207,7 +217,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
         const v: Voice = { text, paid: "free" };
         setVoice(v);
         void request(undefined, "", v);
-      } else setStep("pay");
+      } else void payForMessage();
       return;
     }
     goOn(voice);
@@ -221,6 +231,9 @@ function SheetBody({ onDone }: { onDone: () => void }) {
 
   // Leaving the $1 step asks first: add the song without the message, or go back and pay.
   function withoutMessage() {
+    try {
+      sessionStorage.removeItem(PENDING);
+    } catch {}
     setNote("");
     setVoice(null);
     setStep("song");
@@ -239,7 +252,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
     setBusy(true);
     setStatus("");
     try {
-      sessionStorage.setItem(PENDING, JSON.stringify({ picked, note: note.trim(), voice: null }));
+      sessionStorage.setItem(PENDING, JSON.stringify({ picked, note: note.trim(), voice: null, paying: true }));
       const d = await musicApi("/api/voice/checkout", { guest_id: guestId(), note: note.trim(), return_url: location.href.split("#")[0] }, account.token || undefined);
       location.assign(d.url);
     } catch (e) {
@@ -357,6 +370,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
         <AdStep song={picked} busy={busy} status={status} onAdd={(ticket) => void request(undefined, ticket)} onSignUp={signUpToSkip} />
       ) : picked && step === "skipvoice" ? (
         <div className="flex flex-col gap-4">
+          <SongHeader song={picked} />
           <div>
             <p className="text-[20px] leading-[26px] font-semibold text-ink">Skip the voice message?</p>
             <p className="mt-1 text-[14px] leading-5 text-muted">Your song still goes in the queue. Only the message is left out, and you aren&rsquo;t charged.</p>
@@ -364,8 +378,9 @@ function SheetBody({ onDone }: { onDone: () => void }) {
           <button type="button" disabled={busy} onClick={withoutMessage} className="b primary big w-full">
             Add my song without it
           </button>
-          <button type="button" onClick={toPay} className="b secondary w-full cursor-pointer">
-            Go back and pay ${VOICE_PRICE}
+          {note.trim() && <p className="kp-card m-0 text-[14px] leading-5 text-body italic">&ldquo;{note.trim()}&rdquo;</p>}
+          <button type="button" disabled={busy} onClick={() => void payForMessage()} className="b secondary w-full cursor-pointer">
+            Keep my message · pay ${VOICE_PRICE}
           </button>
         </div>
       ) : picked && step === "pay" ? (
@@ -391,9 +406,9 @@ function SheetBody({ onDone }: { onDone: () => void }) {
             <VoiceBox note={note} setNote={setNote} signedIn={Boolean(account.token)} freeLeft={freeLeft} />
           )}
           <button type="button" disabled={busy} onClick={requestTapped} className="b primary big w-full">
-            {!voice && note.trim() ? (account.token && (freeLeft ?? 0) > 0 ? "Request song with free message" : `Request song · $${VOICE_PRICE} message`) : "Request song"}
+            {!voice && note.trim() && !(account.token && (freeLeft ?? 0) > 0) ? `Request song · $${VOICE_PRICE}` : "Request song · Free"}
           </button>
-          {account.token && pending && <p className="kp-help m-0! text-center">You&rsquo;re signed in: no ads, plus 1 free move up and 1 free voice message a day.</p>}
+          {account.token && restored && <p className="kp-help m-0! text-center">You&rsquo;re signed in: no ads, plus 1 free move up and 1 free voice message a day.</p>}
           <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>
         </div>
       ) : full ? (
@@ -492,6 +507,8 @@ function SheetBody({ onDone }: { onDone: () => void }) {
               role="search"
               onSubmit={(e: FormEvent) => {
                 e.preventDefault();
+                // Close the keyboard so the results above can be seen and scrolled.
+                (document.activeElement as HTMLElement | null)?.blur();
                 void search(query);
               }}
               className="relative"
@@ -507,8 +524,13 @@ function SheetBody({ onDone }: { onDone: () => void }) {
                 enterKeyHint="search"
                 placeholder="Search a song or paste a link"
                 aria-label="Search a song or paste a YouTube link"
-                className="kp-input pl-12! text-[16px]!"
+                className={cn("kp-input pl-12! text-[16px]! [&::-webkit-search-cancel-button]:hidden", query.trim() && "pr-[96px]!")}
               />
+              {query.trim() && (
+                <button type="submit" disabled={busy} className="absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer rounded-full bg-ink px-4 py-2 text-[14px] leading-5 font-semibold text-white disabled:opacity-60">
+                  {busy ? "Searching…" : "Search"}
+                </button>
+              )}
             </form>
           </div>
         </div>
@@ -757,13 +779,22 @@ function VoiceBox({ note, setNote, signedIn, freeLeft }: { note: string; setNote
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <label className="flex items-baseline justify-between gap-2" htmlFor="voice-note">
+        <label className="flex items-center gap-2" htmlFor="voice-note">
           <span className="kp-label">Add a voice message</span>
-          <span className="text-[13px] leading-[18px] text-muted">{free ? "1 free today" : `$${VOICE_PRICE}`}</span>
+          {/* Payment is plain to see: a coloured badge with a card icon (green when today's free one is left). */}
+          <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] leading-4 font-bold", free ? "bg-[#e3f5e8] text-[#1d6b34]" : "bg-[#fff1cc] text-[#7a4b00]")}>
+            <CreditCard className="size-3.5" aria-hidden />
+            {free ? "Free today" : `$${VOICE_PRICE}`}
+          </span>
         </label>
         {/* The text box holds the listen button: hear the message read out loud, right where it is typed. */}
-        <div className="kp-input flex h-auto! flex-col gap-1 py-2! focus-within:border-accent">
-          <textarea id="voice-note" value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_LIMIT))} rows={3} placeholder="For my mom, she loves this one" className="w-full resize-none border-0 bg-transparent p-0 text-[16px] leading-6 outline-none" />
+        <div className="kp-input relative flex h-auto! flex-col gap-1 py-2! focus-within:border-accent">
+          <textarea id="voice-note" value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_LIMIT))} rows={3} placeholder={free ? "Type a message, read out loud before your song (free today)" : `Type a message, read out loud before your song ($${VOICE_PRICE})`} className="w-full resize-none border-0 bg-transparent p-0 pr-8 text-[16px] leading-6 outline-none placeholder:text-muted" />
+          {note && (
+            <button type="button" onClick={() => { setNote(""); window.speechSynthesis?.cancel(); }} aria-label="Clear message" className="absolute top-2.5 right-2.5 grid size-6 cursor-pointer place-items-center rounded-full bg-black/45 text-white active:opacity-70">
+              <X className="size-3.5" strokeWidth={3} aria-hidden />
+            </button>
+          )}
           <div className="flex items-center justify-between gap-2">
             <button type="button" disabled={!text} onClick={() => void preview()} aria-label={playing ? "Stop" : "Listen to my message, free"} className="flex cursor-pointer items-center gap-1.5 rounded-full bg-accent-tint px-3 py-1.5 text-[13px] leading-4 font-semibold text-accent disabled:cursor-default disabled:opacity-40">
               {playing ? <Square className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
