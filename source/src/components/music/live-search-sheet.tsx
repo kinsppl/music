@@ -513,24 +513,29 @@ function SheetBody({ onDone }: { onDone: () => void }) {
               }}
               className="relative"
             >
-              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setResults([]);
-                }}
-                enterKeyHint="search"
-                placeholder="Search a song or paste a link"
-                aria-label="Search a song or paste a YouTube link"
-                className={cn("kp-input pl-12! text-[16px]! [&::-webkit-search-cancel-button]:hidden", query.trim() && "pr-[96px]!")}
-              />
-              {query.trim() && (
-                <button type="submit" disabled={busy} className="absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer rounded-full bg-ink px-4 py-2 text-[14px] leading-5 font-semibold text-white disabled:opacity-60">
-                  {busy ? "Searching…" : "Search"}
-                </button>
-              )}
+              {/* The same animated ring and size as the search button at the bottom of the page. */}
+              <RingButton box className="h-[53px]! w-full cursor-text justify-start! gap-3 pr-1.5! pl-1.5! text-left">
+                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-[#000d33] text-white">
+                  <Search className="size-5" />
+                </span>
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setResults([]);
+                  }}
+                  enterKeyHint="search"
+                  placeholder="Search a song or paste a link"
+                  aria-label="Search a song or paste a YouTube link"
+                  className="min-w-0 flex-1 bg-transparent text-[16px] font-medium text-ink outline-none placeholder:text-ink [&::-webkit-search-cancel-button]:hidden"
+                />
+                {query.trim() && (
+                  <button type="submit" disabled={busy} className="shrink-0 cursor-pointer rounded-full bg-ink px-4 py-2 text-[14px] leading-5 font-semibold text-white disabled:opacity-60">
+                    {busy ? "Searching…" : "Search"}
+                  </button>
+                )}
+              </RingButton>
             </form>
           </div>
         </div>

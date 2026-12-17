@@ -593,13 +593,17 @@ function AddSongTile() {
       <span aria-hidden data-step className="relative z-10 mt-7 grid size-6 shrink-0 place-items-center rounded-full border-2 border-accent bg-white text-accent">
         <Plus className="size-3.5" strokeWidth={3} />
       </span>
-      <button type="button" onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className="card flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-2 border-accent/35 p-3 text-left">
+      <button type="button" onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className="card flex min-w-0 flex-1 cursor-pointer items-start gap-3 border-2 border-accent/35 p-3 text-left">
+        {/* Same size as a song tile: the 16:9 picture spot, two title lines, then the pill row. */}
         <span className="grid aspect-video w-[112px] shrink-0 place-items-center rounded-xl bg-accent-tint text-accent">
           <Plus className="size-8" aria-hidden />
         </span>
-        <span className="flex min-w-0 flex-col gap-1">
-          <span className="text-[15px] leading-5 font-semibold text-ink">Search and request a song</span>
-          <span className="text-[13px] leading-4 text-muted">Add yours to the queue</span>
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="line-clamp-2 text-[15px] leading-5 font-semibold text-ink">Search and request a song</span>
+          <span className="block truncate text-[13px] leading-4 text-muted">Add yours to the queue</span>
+          <span className="mt-0.5 flex items-center">
+            <span className="rounded-full bg-[#e3f5e8] px-2 py-0.5 text-[11px] leading-4 font-semibold tracking-[0.04em] text-[#1d6b34] uppercase">Free</span>
+          </span>
         </span>
       </button>
     </li>
