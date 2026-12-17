@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 
-import { ClipboardPaste, Copy, Link2, Mic, Music, Pencil, Play, Share, Square, Undo2 } from "lucide-react"; // no design-system icons for these yet
+import { ClipboardPaste, Copy, Link2, Music, Pencil, Play, Share, Square, Undo2 } from "lucide-react"; // no design-system icons for these yet
 import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { HeartOutline, Search } from "@/components/icons";
 import { RingButton } from "@/components/music/ring-button";
-import { BottomSheetTile, useSheetBack } from "@/components/music/bottom-sheet";
+import { BottomSheetTile, useSheetBack, useSheetGuard } from "@/components/music/bottom-sheet";
 import { DonateSheetContent } from "@/components/music/donate-sheet";
 import { speakAnnouncement } from "@/components/music/announcement-speech";
 import { cn } from "@/lib/format";
@@ -39,7 +39,7 @@ const AD_SECONDS = 4; // the server waits the same time (backend/src/extras.mjs)
 /** Price of one voice message, in dollars (CAD). */
 const VOICE_PRICE = 1;
 
-type Step = "song" | "voice" | "pay" | "ad";
+type Step = "song" | "pay" | "skipvoice" | "ad";
 /** A voice message added to the request: free (signed-in daily one) or paid (a Stripe hold of $1). */
 type Voice = { text: string; paid: "free" | "paid"; session?: string };
 
@@ -199,9 +199,32 @@ function SheetBody({ onDone }: { onDone: () => void }) {
   }
 
   // Signed-in guests skip the ad. Everyone else sees one partner ad first.
-  function requestTapped(event: MouseEvent<HTMLButtonElement>) {
-    if (account.token) void request(event);
+  function requestTapped() {
+    const text = note.trim();
+    // A message typed but not paid for yet: free if a signed-in guest still has today's, otherwise the $1 step.
+    if (text && !voice) {
+      if (account.token && (freeLeft ?? 0) > 0) {
+        const v: Voice = { text, paid: "free" };
+        setVoice(v);
+        void request(undefined, "", v);
+      } else setStep("pay");
+      return;
+    }
+    goOn(voice);
+  }
+
+  // Signed-in guests skip the ad. Everyone else sees one partner ad first.
+  function goOn(v: Voice | null) {
+    if (account.token) void request(undefined, "", v);
     else setStep("ad");
+  }
+
+  // Leaving the $1 step asks first: add the song without the message, or go back and pay.
+  function withoutMessage() {
+    setNote("");
+    setVoice(null);
+    setStep("song");
+    goOn(null);
   }
 
   function signUpToSkip() {
@@ -209,15 +232,6 @@ function SheetBody({ onDone }: { onDone: () => void }) {
       sessionStorage.setItem(PENDING, JSON.stringify({ picked, note, voice }));
     } catch {}
     account.signIn();
-  }
-
-  // "Add message": free if a signed-in guest still has today's free one, otherwise the $1 step.
-  function addMessage() {
-    if (!note.trim()) return;
-    if (account.token && (freeLeft ?? 0) > 0) {
-      setVoice({ text: note.trim(), paid: "free" });
-      setStep("song");
-    } else setStep("pay");
   }
 
   async function payForMessage() {
@@ -234,7 +248,8 @@ function SheetBody({ onDone }: { onDone: () => void }) {
     }
   }
 
-  async function request(_event?: MouseEvent<HTMLButtonElement>, adTicket = "") {
+  async function request(_event?: MouseEvent<HTMLButtonElement>, adTicket = "", voiceNow: Voice | null | undefined = undefined) {
+    const v = voiceNow === undefined ? voice : voiceNow;
     if (!picked || busy) return;
     if (!token) {
       setStatus("One moment, checking your connection…");
@@ -242,9 +257,9 @@ function SheetBody({ onDone }: { onDone: () => void }) {
     }
     setBusy(true);
     try {
-      const result = await musicApi("/api/sessions/" + encodeURIComponent(sessionSlug()) + "/requests", { video_id: picked.video_id, token, guest_id: guestId(), note: voice?.text ?? "", voice_paid: voice?.paid ?? null, voice_session: voice?.session ?? null, ad_ticket: adTicket || undefined }, account.token);
+      const result = await musicApi("/api/sessions/" + encodeURIComponent(sessionSlug()) + "/requests", { video_id: picked.video_id, token, guest_id: guestId(), note: v?.text ?? "", voice_paid: v?.paid ?? null, voice_session: v?.session ?? null, ad_ticket: adTicket || undefined }, account.token);
       if (result?.id) rememberRequest(result.id);
-      if (result?.id && voice?.text) rememberVoice(result.id, voice.text);
+      if (result?.id && v?.text) rememberVoice(result.id, v.text);
       try {
         sessionStorage.removeItem(PENDING);
       } catch {}
@@ -276,7 +291,12 @@ function SheetBody({ onDone }: { onDone: () => void }) {
 
   const unpick = useCallback(() => setPicked(null), []);
   const toSong = useCallback(() => setStep("song"), []);
-  const toVoice = useCallback(() => setStep("voice"), []);
+  const toPay = useCallback(() => setStep("pay"), []);
+  const askSkip = useCallback(() => setStep("skipvoice"), []);
+  const guardPay = useCallback(() => {
+    setStep("skipvoice");
+    return true;
+  }, []);
   // Closing the sheet starts it fresh next time (unless the guest is away getting a link from YouTube).
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -301,7 +321,8 @@ function SheetBody({ onDone }: { onDone: () => void }) {
     dialog.addEventListener("close", reset);
     return () => dialog.removeEventListener("close", reset);
   }, []);
-  useSheetBack(step === "pay" ? toVoice : step !== "song" ? toSong : picked ? unpick : null);
+  useSheetBack(step === "pay" ? askSkip : step === "skipvoice" ? toPay : step !== "song" ? toSong : picked ? unpick : null);
+  useSheetGuard(step === "pay" ? guardPay : null);
 
   const youtube = "https://www.youtube.com/results?search_query=" + encodeURIComponent(query.trim() || "worship songs");
 
@@ -334,8 +355,19 @@ function SheetBody({ onDone }: { onDone: () => void }) {
         </section>
       ) : picked && step === "ad" ? (
         <AdStep song={picked} busy={busy} status={status} onAdd={(ticket) => void request(undefined, ticket)} onSignUp={signUpToSkip} />
-      ) : picked && step === "voice" ? (
-        <VoiceStep song={picked} note={note} setNote={setNote} signedIn={Boolean(account.token)} freeLeft={freeLeft} onAdd={addMessage} />
+      ) : picked && step === "skipvoice" ? (
+        <div className="flex flex-col gap-4">
+          <div>
+            <p className="text-[20px] leading-[26px] font-semibold text-ink">Skip the voice message?</p>
+            <p className="mt-1 text-[14px] leading-5 text-muted">Your song still goes in the queue. Only the message is left out, and you aren&rsquo;t charged.</p>
+          </div>
+          <button type="button" disabled={busy} onClick={withoutMessage} className="b primary big w-full">
+            Add my song without it
+          </button>
+          <button type="button" onClick={toPay} className="b secondary w-full cursor-pointer">
+            Go back and pay ${VOICE_PRICE}
+          </button>
+        </div>
       ) : picked && step === "pay" ? (
         <PayStep song={picked} note={note} busy={busy} status={status} onPay={() => void payForMessage()} />
       ) : picked ? (
@@ -349,22 +381,17 @@ function SheetBody({ onDone }: { onDone: () => void }) {
               </div>
               <p className="text-[14px] leading-5 text-body italic">&ldquo;{voice.text}&rdquo;</p>
               {voice.paid === "free" && (
-                <button type="button" onClick={() => setStep("voice")} className="b text compact self-start">
+                <button type="button" onClick={() => setVoice(null)} className="b text compact self-start">
                   <Pencil className="size-4" aria-hidden />
                   Change message
                 </button>
               )}
             </div>
           ) : (
-            <div className="flex flex-col gap-1.5">
-              <button type="button" onClick={() => setStep("voice")} className="b secondary w-full cursor-pointer gap-2">
-                <Mic className="size-4" aria-hidden />
-                Add a voice message
-              </button>
-            </div>
+            <VoiceBox note={note} setNote={setNote} signedIn={Boolean(account.token)} freeLeft={freeLeft} />
           )}
           <button type="button" disabled={busy} onClick={requestTapped} className="b primary big w-full">
-            Request song
+            {!voice && note.trim() ? (account.token && (freeLeft ?? 0) > 0 ? "Request song with free message" : `Request song · $${VOICE_PRICE} message`) : "Request song"}
           </button>
           {account.token && pending && <p className="kp-help m-0! text-center">You&rsquo;re signed in: no ads, plus 1 free move up and 1 free voice message a day.</p>}
           <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>
@@ -422,29 +449,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
           <SongList songs={results} onPick={setPicked} />
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
-          <form
-            role="search"
-            onSubmit={(e: FormEvent) => {
-              e.preventDefault();
-              void search(query);
-            }}
-            className="relative"
-          >
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setResults([]);
-              }}
-              enterKeyHint="search"
-              placeholder="Search a song or paste a link"
-              aria-label="Search a song or paste a YouTube link"
-              className="kp-input pl-12! text-[16px]!"
-            />
-          </form>
+        <div className="flex min-h-[60dvh] flex-col gap-3">
           <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>
           {results.length ? (
             <>
@@ -481,6 +486,31 @@ function SheetBody({ onDone }: { onDone: () => void }) {
               )}
             </>
           )}
+          {/* The search box sits at the bottom of the sheet, on top of the keyboard; songs scroll above it. */}
+          <div className="sticky bottom-0 z-10 -mx-4 mt-auto bg-app/95 px-4 pt-2 pb-[max(10px,env(safe-area-inset-bottom))] backdrop-blur-md">
+            <form
+              role="search"
+              onSubmit={(e: FormEvent) => {
+                e.preventDefault();
+                void search(query);
+              }}
+              className="relative"
+            >
+              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setResults([]);
+                }}
+                enterKeyHint="search"
+                placeholder="Search a song or paste a link"
+                aria-label="Search a song or paste a YouTube link"
+                className="kp-input pl-12! text-[16px]!"
+              />
+            </form>
+          </div>
         </div>
       )}
     </div>
@@ -702,8 +732,8 @@ function SongHeader({ song }: { song: Found }) {
   );
 }
 
-/** Writing the voice message: suggestions, a free preview of how it sounds, and the order it plays in. */
-function VoiceStep({ note, setNote, signedIn, freeLeft, onAdd }: { song?: Found; note: string; setNote: (v: string) => void; signedIn: boolean; freeLeft: number | null; onAdd: () => void }) {
+/** The voice message box, right on the song step: type, hear it read out loud inside the box, pick an idea. Optional. */
+function VoiceBox({ note, setNote, signedIn, freeLeft }: { note: string; setNote: (v: string) => void; signedIn: boolean; freeLeft: number | null }) {
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState("");
   const free = signedIn && (freeLeft ?? 0) > 0;
@@ -726,15 +756,10 @@ function VoiceStep({ note, setNote, signedIn, freeLeft, onAdd }: { song?: Found;
   }
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <p className="text-[20px] leading-[26px] font-semibold text-ink">Add a voice message</p>
-        <p className="mt-1 text-[14px] leading-5 text-muted">
-          {signedIn ? (free ? "1 free message left today." : `Today's free message is used. This one is $${VOICE_PRICE}.`) : `$${VOICE_PRICE} per message. Sign up for 1 free message a day.`}
-        </p>
-      </div>
       <div className="flex flex-col gap-2">
-        <label className="kp-label" htmlFor="voice-note">
-          Your message
+        <label className="flex items-baseline justify-between gap-2" htmlFor="voice-note">
+          <span className="kp-label">Add a voice message</span>
+          <span className="text-[13px] leading-[18px] text-muted">{free ? "1 free today" : `$${VOICE_PRICE}`}</span>
         </label>
         {/* The text box holds the listen button: hear the message read out loud, right where it is typed. */}
         <div className="kp-input flex h-auto! flex-col gap-1 py-2! focus-within:border-accent">
@@ -763,9 +788,6 @@ function VoiceStep({ note, setNote, signedIn, freeLeft, onAdd }: { song?: Found;
           ))}
         </div>
       </div>
-      <button type="button" disabled={!text} onClick={onAdd} className="b primary big w-full">
-        {free ? "Add message (free)" : `Add message · $${VOICE_PRICE}`}
-      </button>
     </div>
   );
 }

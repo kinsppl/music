@@ -5,6 +5,7 @@
 //     remove  — a guest's waiting request (id = request uuid)
 //     archive — take an auto song out of the auto playlist (id = 'default-N')
 //     restore — put an archived auto song back (id = 'default-N')
+//     skip    — end the song that is playing now, for everyone (no id)
 //   GET /api/sessions/:slug/history — guest requests of the last 14 days (no auto songs)
 //   GET /api/defaults/archived      — archived auto songs
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,13 +55,18 @@ export async function adminWebRoute(request, env, fetcher, respond) {
   let b; try { b = await request.json(); } catch { return respond({error: 'Invalid request'}, 400); }
   const password = typeof b?.password === 'string' ? b.password : '';
   const action = b?.action, id = String(b?.id || ''), slug = String(b?.slug || '');
-  if (!['remove', 'archive', 'restore'].includes(action)) return respond({error: 'Invalid action'}, 400);
+  if (!['remove', 'archive', 'restore', 'skip'].includes(action)) return respond({error: 'Invalid action'}, 400);
   const key = hex(await sha('admin:' + (request.headers.get('cf-connecting-ip') || 'unknown'))).slice(0, 32);
   try {
     if (!(await d.rpc('admin_password_check', {p_key: key, p_failed: false}))) return respond({error: 'Too many wrong tries. Wait 15 minutes, then try again.'}, 429);
     if (!password || !(await same(password, env.ADMIN_PASSWORD))) {
       const allowed = await d.rpc('admin_password_check', {p_key: key, p_failed: true});
       return respond({error: allowed ? 'Wrong password' : 'Too many wrong tries. Wait 15 minutes, then try again.'}, allowed ? 401 : 429);
+    }
+    if (action === 'skip') {
+      if (!slugPattern.test(slug)) return respond({error: 'Invalid room'}, 400);
+      await d.rpc('admin_queue', {p_actor: 'website', p_slug: slug, p_action: 'skip', p_request: null});
+      return respond({ok: true, skipped: true});
     }
     if (action === 'remove') {
       if (!uuid.test(id) || !slugPattern.test(slug)) return respond({error: 'Invalid song'}, 400);
@@ -74,6 +80,7 @@ export async function adminWebRoute(request, env, fetcher, respond) {
   } catch (e) {
     const m = String(e?.message || '');
     if (/queued request required/.test(m)) return respond({error: 'That song is already playing or gone'}, 409);
+    if (/no current song/.test(m)) return respond({error: 'Nothing is playing right now'}, 409);
     if (/song not found/.test(m)) return respond({error: 'That song was already changed'}, 409);
     return respond({error: 'That didn\u2019t work, try again'}, 502);
   }

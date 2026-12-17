@@ -477,9 +477,14 @@ export function RadioButton({ className }: { className?: string }) {
  * Nothing ever sits on top of the video (YouTube's rule), so the bunny and the video take turns.
  */
 export function RadioScreen({ placeholder, className, frameClassName, hintClassName }: { placeholder: ReactNode; className?: string; frameClassName?: string; hintClassName?: string }) {
-  const { available, showVideo, hint, mount } = useRadio();
+  const { available, showVideo, hint, mount, listening } = useRadio();
   if (!available) return null;
+  // Closed until Play is tapped: a first visit sees only the bunny card. Tapping Play opens the
+  // card smoothly to show the video, which starts right away. The player stays on the page while
+  // closed (only clipped), so it is ready the moment Play is tapped.
   return (
+    <div aria-hidden={!listening} className={cn("grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]", listening ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
+    <div className="min-h-0 overflow-hidden">
     <div className={cn("flex flex-col gap-2 px-3 pb-3", className)}>
       <div className={cn("relative aspect-video min-h-[200px] w-full overflow-hidden rounded-[18px] ring-1 ring-white/10", frameClassName)}>
         <div
@@ -504,6 +509,8 @@ export function RadioScreen({ placeholder, className, frameClassName, hintClassN
           {hint}
         </p>
       )}
+    </div>
+    </div>
     </div>
   );
 }

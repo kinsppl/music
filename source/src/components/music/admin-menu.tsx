@@ -4,16 +4,17 @@
 // requests by day, and archived auto songs). Every change asks for the admin password, which only
 // the server knows (Worker secret ADMIN_PASSWORD); the page never stores it.
 
-import { Archive, EllipsisVertical, RotateCcw, Trash2, X } from "lucide-react"; // no design-system icons for these yet
+import { Archive, EllipsisVertical, RotateCcw, SkipForward, Trash2, X } from "lucide-react"; // no design-system icons for these yet
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { cn } from "@/lib/format";
 import { musicApi, refreshQueue, sessionSlug } from "./live-api";
 
-type Action = "remove" | "archive" | "restore";
+type Action = "remove" | "archive" | "restore" | "skip";
 const WORDS: Record<Action, { title: string; button: string; done: string }> = {
   remove: { title: "Remove from queue", button: "Remove", done: "Song removed" },
   archive: { title: "Archive song", button: "Archive", done: "Song archived" },
   restore: { title: "Bring song back", button: "Bring back", done: "Song is back in the auto playlist" },
+  skip: { title: "Skip song", button: "Skip", done: "Song skipped" },
 };
 
 async function adminAction(password: string, action: Action, id: string) {
@@ -89,12 +90,13 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
 }
 
 /** The 3-dot button on a waiting song, with its one-item menu. */
-export function SongMenu({ kind, id, title, onDark = false }: { kind: "request" | "auto"; id: string; title: string; onDark?: boolean }) {
+export function SongMenu({ kind, id, title, onDark = false }: { kind: "request" | "auto" | "playing"; id: string; title: string; onDark?: boolean }) {
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
   const [done, setDone] = useState("");
   const root = useRef<HTMLDivElement>(null);
-  const action: Action = kind === "auto" ? "archive" : "remove";
+  // Playing song: skip it for everyone. Waiting guest request: remove it. Auto song: archive it (kept, can come back).
+  const action: Action = kind === "playing" ? "skip" : kind === "auto" ? "archive" : "remove";
   useEffect(() => {
     if (!open) return;
     const away = (e: PointerEvent) => {
@@ -129,7 +131,7 @@ export function SongMenu({ kind, id, title, onDark = false }: { kind: "request" 
             }}
             className={cn("flex w-full cursor-pointer items-center gap-2.5 px-4 py-3 text-left text-[15px] leading-5 font-medium whitespace-nowrap", action === "remove" ? "text-bad" : "text-ink")}
           >
-            {action === "remove" ? <Trash2 className="size-4" aria-hidden /> : <Archive className="size-4" aria-hidden />}
+            {action === "remove" ? <Trash2 className="size-4" aria-hidden /> : action === "skip" ? <SkipForward className="size-4" aria-hidden /> : <Archive className="size-4" aria-hidden />}
             {WORDS[action].title}
           </button>
         </div>

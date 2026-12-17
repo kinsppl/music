@@ -7,6 +7,16 @@ import { ChevronLeft, X } from "@/components/icons";
 const SheetBack = createContext<(back: (() => void) | null) => void>(() => {});
 
 /** Shows a back button in the top row of the sheet while `back` is set; hides it when `back` is null. */
+// A step inside the sheet can stop it from closing (return true) to ask something first.
+const SheetGuard = createContext<(guard: (() => boolean) | null) => void>(() => {});
+export function useSheetGuard(guard: (() => boolean) | null) {
+  const set = useContext(SheetGuard);
+  useEffect(() => {
+    set(guard);
+    return () => set(null);
+  }, [guard, set]);
+}
+
 export function useSheetBack(back: (() => void) | null) {
   const set = useContext(SheetBack);
   useEffect(() => {
@@ -39,11 +49,44 @@ export function BottomSheetTile({
   const dialog = useRef<HTMLDialogElement>(null);
   const [back, setBack] = useState<(() => void) | null>(null);
   const register = useCallback((fn: (() => void) | null) => setBack(() => fn), []);
+  const guard = useRef<(() => boolean) | null>(null);
+  const registerGuard = useCallback((fn: (() => boolean) | null) => {
+    guard.current = fn;
+  }, []);
+
+  // When the phone keyboard opens, keep the sheet sitting right on top of it (the visible part of
+  // the screen shrinks; the sheet follows it), so a search box at the bottom of the sheet stays in view.
+  const followKeyboard = useRef<(() => void) | null>(null);
+  function trackKeyboard(on: boolean) {
+    const vv = window.visualViewport;
+    const el = dialog.current;
+    if (!vv || !el) return;
+    if (followKeyboard.current) {
+      vv.removeEventListener("resize", followKeyboard.current);
+      vv.removeEventListener("scroll", followKeyboard.current);
+      followKeyboard.current = null;
+    }
+    if (!on || window.matchMedia("(min-width: 768px)").matches) {
+      el.style.bottom = "";
+      el.style.maxHeight = "";
+      return;
+    }
+    const follow = () => {
+      const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      el.style.bottom = covered ? `${covered}px` : "";
+      el.style.maxHeight = covered ? `${Math.round(vv.height * 0.94)}px` : "";
+    };
+    followKeyboard.current = follow;
+    vv.addEventListener("resize", follow);
+    vv.addEventListener("scroll", follow);
+    follow();
+  }
 
   function open() {
     const el = dialog.current;
     if (!el || el.open) return;
     el.showModal();
+    trackKeyboard(true);
     document.body.style.overflow = "hidden";
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       el.animate([{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
@@ -51,6 +94,7 @@ export function BottomSheetTile({
   }
 
   function close() {
+    if (guard.current?.()) return;
     dialog.current?.close();
   }
 
@@ -64,6 +108,11 @@ export function BottomSheetTile({
         aria-label={label}
         onClose={() => {
           document.body.style.overflow = "";
+          trackKeyboard(false);
+        }}
+        onCancel={(e) => {
+          // Escape: ask the step first, like the close button.
+          if (guard.current?.()) e.preventDefault();
         }}
         // A tap on the dimmed area outside the sheet closes it.
         onClick={(event) => {
@@ -92,9 +141,11 @@ export function BottomSheetTile({
             <X className="size-5" aria-hidden />
           </button>
         </div>
+        <SheetGuard.Provider value={registerGuard}>
         <SheetBack.Provider value={register}>
           <div className="flex flex-col gap-8 px-4 pt-2 pb-[max(24px,env(safe-area-inset-bottom))]">{sheet}</div>
         </SheetBack.Provider>
+        </SheetGuard.Provider>
       </dialog>
     </>
   );
