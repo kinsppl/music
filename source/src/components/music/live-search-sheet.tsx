@@ -519,7 +519,7 @@ function SongList({ songs, onPick }: { songs: Found[]; onPick: (song: Found) => 
  * button at the bottom that the guest holds down for 5 seconds to add the song.
  */
 function AdStep({ busy, status, onAdd, onSignUp }: { song: Found; busy: boolean; status: string; onAdd: (adTicket: string) => void; onSignUp: () => void }) {
-  // The server gives a ticket when the ad starts, and only accepts it 5 seconds later.
+  // The server gives a ticket when this step opens, and only accepts it 4 seconds later.
   const [ticket, setTicket] = useState<string | null>(null);
   useEffect(() => {
     musicApi("/api/ads/ticket", { guest_id: guestId() })
@@ -528,58 +528,84 @@ function AdStep({ busy, status, onAdd, onSignUp }: { song: Found; busy: boolean;
   }, []);
   const { queue } = useLiveQueue();
   const ad = (queue?.ads || []).find((a) => /^https:\/\//.test(a.banner_url) && /^https:\/\//.test(a.destination_url));
+  // The demo shows until the guest presses the real button; the ad shows only while they hold it.
+  const [holding, setHolding] = useState(false);
+  const showAd = holding || busy;
   return (
     <div className="flex flex-col gap-3">
       <button type="button" onClick={onSignUp} className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-full bg-accent-tint px-4 py-2 text-left">
         <span className="text-[14px] leading-5 font-semibold text-ink">Skip ads for free</span>
         <span className="text-[14px] leading-5 font-semibold text-accent underline underline-offset-2">Sign up</span>
       </button>
-      {ad ? (
-        <a href={ad.destination_url} target="_blank" rel="noopener noreferrer sponsored" aria-label={`Ad from ${ad.business_name}. Opens their website`} className="kp-card relative block overflow-hidden p-0!">
-          {/* eslint-disable-next-line @next/next/no-img-element -- reviewed partner banners come from storage */}
-          <img src={ad.banner_url} alt={ad.business_name} className="block aspect-square w-full object-cover" />
-          <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] leading-4 font-semibold text-white">Ad</span>
-        </a>
-      ) : (
-        <a href="https://www.kinsppl.ca" target="_blank" rel="noopener noreferrer" aria-label="Become a Kinsperson. Opens kinsppl.ca" className="@container relative mx-auto flex aspect-square w-full flex-col items-center justify-between overflow-hidden rounded-[22px] bg-[#000d33] p-5 text-white">
-          <span className="self-start rounded-full bg-white px-2.5 py-1 text-[12px] leading-4 font-semibold tracking-[0.04em] text-[#1c1c1c] uppercase">Ad</span>
-          <Image src="/music/preview/kinspeople-k.png" alt="" width={720} height={680} sizes="140px" className="h-auto w-[40%]" />
-          <span className="text-center text-[max(22px,8cqw)] leading-[1.1] font-semibold tracking-[-0.02em]">Become a Kinsperson</span>
-        </a>
-      )}
+      {/* One square spot: the hold demo, or the ad while the button is held. Both stay mounted so the ad picture is ready. */}
+      <div className="relative aspect-square w-full">
+        <div className={cn("absolute inset-0 transition-opacity duration-200", showAd ? "pointer-events-none opacity-0" : "opacity-100")} aria-hidden={showAd}>
+          <HoldDemo />
+        </div>
+        <div className={cn("absolute inset-0 transition-opacity duration-200", showAd ? "opacity-100" : "pointer-events-none opacity-0")} aria-hidden={!showAd}>
+          {ad ? (
+            <a href={ad.destination_url} target="_blank" rel="noopener noreferrer sponsored" tabIndex={showAd ? 0 : -1} aria-label={`Ad from ${ad.business_name}. Opens their website`} className="kp-card relative block size-full overflow-hidden p-0!">
+              {/* eslint-disable-next-line @next/next/no-img-element -- reviewed partner banners come from storage */}
+              <img src={ad.banner_url} alt={ad.business_name} className="block size-full object-cover" />
+              <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] leading-4 font-semibold text-white">Ad</span>
+            </a>
+          ) : (
+            <a href="https://www.kinsppl.ca" target="_blank" rel="noopener noreferrer" tabIndex={showAd ? 0 : -1} aria-label="Become a Kinsperson. Opens kinsppl.ca" className="@container relative flex size-full flex-col items-center justify-between overflow-hidden rounded-[22px] bg-[#000d33] p-5 text-white">
+              <span className="self-start rounded-full bg-white px-2.5 py-1 text-[12px] leading-4 font-semibold tracking-[0.04em] text-[#1c1c1c] uppercase">Ad</span>
+              <Image src="/music/preview/kinspeople-k.png" alt="" width={720} height={680} sizes="140px" className="h-auto w-[40%]" />
+              <span className="text-center text-[max(22px,8cqw)] leading-[1.1] font-semibold tracking-[-0.02em]">Become a Kinsperson</span>
+            </a>
+          )}
+        </div>
+      </div>
       <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>
-      {/* Floats at the bottom of the sheet while the ad shows. */}
       <div className="sticky bottom-0 z-10 -mx-1 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]">
-        <HoldHint />
-        <HoldButton disabled={busy || ticket === null} onDone={() => onAdd(ticket ?? "")} />
+        <HoldButton disabled={busy || ticket === null} onHoldChange={setHolding} onDone={() => onAdd(ticket ?? "")} />
       </div>
     </div>
   );
 }
 
-/** A small looping picture of what to do: a finger comes down on the button, holds it, and it fills up. */
-function HoldHint() {
+/**
+ * A simple, looping picture of what to do (3.2s): a hand comes down on a plain button, presses it in,
+ * a soft ring spreads from the fingertip and a navy fill grows across while it is held, then the hand
+ * lifts and it starts again. The fill sits beside the fingertip so a finger would not hide it.
+ */
+function HoldDemo() {
   return (
-    <div aria-hidden className="kp-hold-hint relative mx-auto mb-1 h-[64px] w-[200px]">
+    <div className="kp-hold-demo flex size-full flex-col items-center justify-center gap-4 rounded-[22px] bg-white">
       <style>{`
-        .kp-hold-hint .pill{position:absolute;left:0;right:0;bottom:6px;height:30px;border-radius:999px;background:rgb(0 13 51/.12);overflow:hidden}
-        .kp-hold-hint .fill{position:absolute;inset:0 auto 0 0;width:0;background:rgb(0 13 51/.55);animation:kp-fill 3.2s infinite}
-        .kp-hold-hint .finger{position:absolute;left:50%;top:0;width:30px;margin-left:-6px;animation:kp-press 3.2s infinite}
-        @keyframes kp-press{0%{transform:translateY(-6px);opacity:0}12%{opacity:1;transform:translateY(-6px)}22%,80%{transform:translateY(8px) scale(.94)}92%{transform:translateY(-4px);opacity:1}100%{transform:translateY(-6px);opacity:0}}
-        @keyframes kp-fill{0%,22%{width:0}80%{width:100%}92%,100%{width:100%;opacity:0}}
-        @media (prefers-reduced-motion:reduce){.kp-hold-hint .finger{animation:none;transform:translateY(8px)}.kp-hold-hint .fill{animation:none;width:60%}}
+        .kp-hold-demo{--t:3.2s}
+        .kp-hold-demo .stage{position:relative;width:208px;height:128px}
+        .kp-hold-demo .btn{position:absolute;left:0;right:0;top:16px;height:52px;border-radius:999px;background:#e6e8ef;overflow:hidden;animation:kp-btn var(--t) cubic-bezier(.4,0,.2,1) infinite}
+        .kp-hold-demo .fill{position:absolute;inset:0;background:#000d33;transform:scaleX(0);transform-origin:0 50%;animation:kp-fill var(--t) linear infinite}
+        .kp-hold-demo .ring{position:absolute;left:50%;top:42px;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:rgb(0 13 51/.08);opacity:0;animation:kp-ring var(--t) ease-out infinite}
+        .kp-hold-demo .hand{position:absolute;left:calc(50% - 20px);top:37px;width:60px;height:60px;transform-origin:20px 5px;animation:kp-hand var(--t) cubic-bezier(.4,0,.2,1) infinite;filter:drop-shadow(0 8px 12px rgb(0 13 51/.16))}
+        @keyframes kp-hand{0%{transform:translate(10px,16px) scale(1.18);opacity:0}10%{transform:translate(10px,16px) scale(1.18);opacity:1}22%,78%{transform:translate(0,0) scale(.92);opacity:1}88%{transform:translate(8px,12px) scale(1.14);opacity:1}100%{transform:translate(10px,16px) scale(1.18);opacity:0}}
+        @keyframes kp-btn{0%,20%{transform:scale(1)}24%,78%{transform:scale(.96)}84%,100%{transform:scale(1)}}
+        @keyframes kp-fill{0%,23%{transform:scaleX(0);opacity:1}78%{transform:scaleX(1);opacity:1}90%{transform:scaleX(1);opacity:0}100%{transform:scaleX(0);opacity:0}}
+        @keyframes kp-ring{0%,22%{transform:scale(1);opacity:0}24%{opacity:1}50%{transform:scale(6);opacity:0}100%{transform:scale(6);opacity:0}}
+        @media (prefers-reduced-motion:reduce){.kp-hold-demo *{animation:none!important}.kp-hold-demo .fill{transform:scaleX(.6)}.kp-hold-demo .hand{transform:scale(.92);opacity:1}}
       `}</style>
-      <span className="pill"><span className="fill" /></span>
-      <svg className="finger" viewBox="0 0 24 30" fill="none">
-        <path d="M8 13V4.5a2 2 0 1 1 4 0V12l5.2 1.2A3 3 0 0 1 19.5 16l-.6 5.6A5 5 0 0 1 14 26h-2.6a5 5 0 0 1-3.9-1.9L3.6 19a1.8 1.8 0 0 1 2.7-2.4L8 18.3" fill="#fff" stroke="#000d33" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <div className="stage">
+        <span className="btn"><span className="fill" /></span>
+        <span className="ring" />
+        <svg className="hand" viewBox="0 0 24 24" fill="#fff" stroke="#000d33" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          {/* A pointing hand (shape from the Lucide "pointer" icon, ISC licence); the fingertip is at the top left. */}
+          <path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15V4a2 2 0 0 1 4 0v5.5" />
+          <path d="M14 10V9a2 2 0 0 0-4 0" fill="none" />
+          <path d="M18 11v-1a2 2 0 0 0-4 0v1" fill="none" />
+          <path d="M22 14a8 8 0 0 1-8 8" fill="none" />
+        </svg>
+      </div>
+      <p className="text-center text-[15px] leading-5 font-semibold text-ink">Press and hold the button below</p>
     </div>
   );
 }
 
 const HOLD_MS = AD_SECONDS * 1000;
 /** Press and hold for 4 seconds: the button fills up while held, the phone buzzes each second (Android), and it starts over if let go early. */
-function HoldButton({ disabled, onDone }: { disabled: boolean; onDone: () => void }) {
+function HoldButton({ disabled, onDone, onHoldChange }: { disabled: boolean; onDone: () => void; onHoldChange?: (holding: boolean) => void }) {
   const [progress, setProgress] = useState(0);
   const start = useRef<number | null>(null);
   const frame = useRef<number | null>(null);
@@ -590,12 +616,16 @@ function HoldButton({ disabled, onDone }: { disabled: boolean; onDone: () => voi
     if (frame.current !== null) cancelAnimationFrame(frame.current);
     frame.current = null;
     start.current = null;
-    if (!finished.current) setProgress(0);
-  }, []);
+    if (!finished.current) {
+      setProgress(0);
+      onHoldChange?.(false);
+    }
+  }, [onHoldChange]);
   useEffect(() => stop, [stop]);
   function begin() {
     if (disabled || finished.current || start.current !== null) return;
     start.current = performance.now();
+    onHoldChange?.(true);
     navigator.vibrate?.(25);
     const step = (t: number) => {
       if (start.current === null) return;
