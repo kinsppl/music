@@ -52,3 +52,11 @@ test('right password skips the playing song for everyone', async () => {
   assert.equal(r.status, 200);
   assert.deepEqual(calls.find(([n]) => n === 'admin_queue')[1], {p_actor: 'website', p_slug: 'mel-lastman-square', p_action: 'skip', p_request: null});
 });
+test('right password pauses and starts the queue for everyone', async () => {
+  for (const [action, flag] of [['pause', true], ['resume', false]]) {
+    const {f, calls} = fake();
+    const r = await adminWebRoute(req({password: 'secret-pass', action, slug: 'mel-lastman-square'}), env, f, respond);
+    assert.equal(r.status, 200);
+    assert.deepEqual(calls.find(([n]) => n === 'room_pause')[1], {p_actor: 'website', p_slug: 'mel-lastman-square', p_pause: flag});
+  }
+});

@@ -6,6 +6,7 @@
 //     archive — take an auto song out of the auto playlist (id = 'default-N')
 //     restore — put an archived auto song back (id = 'default-N')
 //     skip    — end the song that is playing now, for everyone (no id)
+//     pause / resume — freeze or carry on the queue for everyone (same as Telegram Pause/Resume)
 //   GET /api/sessions/:slug/history — guest requests of the last 14 days (no auto songs)
 //   GET /api/defaults/archived      — archived auto songs
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -55,13 +56,18 @@ export async function adminWebRoute(request, env, fetcher, respond) {
   let b; try { b = await request.json(); } catch { return respond({error: 'Invalid request'}, 400); }
   const password = typeof b?.password === 'string' ? b.password : '';
   const action = b?.action, id = String(b?.id || ''), slug = String(b?.slug || '');
-  if (!['remove', 'archive', 'restore', 'skip'].includes(action)) return respond({error: 'Invalid action'}, 400);
+  if (!['remove', 'archive', 'restore', 'skip', 'pause', 'resume'].includes(action)) return respond({error: 'Invalid action'}, 400);
   const key = hex(await sha('admin:' + (request.headers.get('cf-connecting-ip') || 'unknown'))).slice(0, 32);
   try {
     if (!(await d.rpc('admin_password_check', {p_key: key, p_failed: false}))) return respond({error: 'Too many wrong tries. Wait 15 minutes, then try again.'}, 429);
     if (!password || !(await same(password, env.ADMIN_PASSWORD))) {
       const allowed = await d.rpc('admin_password_check', {p_key: key, p_failed: true});
       return respond({error: allowed ? 'Wrong password' : 'Too many wrong tries. Wait 15 minutes, then try again.'}, allowed ? 401 : 429);
+    }
+    if (action === 'pause' || action === 'resume') {
+      if (!slugPattern.test(slug)) return respond({error: 'Invalid room'}, 400);
+      const r = await d.rpc('room_pause', {p_actor: 'website', p_slug: slug, p_pause: action === 'pause'});
+      return respond({ok: true, ...(r && typeof r === 'object' ? r : {})});
     }
     if (action === 'skip') {
       if (!slugPattern.test(slug)) return respond({error: 'Invalid room'}, 400);

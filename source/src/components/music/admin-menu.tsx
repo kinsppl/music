@@ -4,17 +4,20 @@
 // requests by day, and archived auto songs). Every change asks for the admin password, which only
 // the server knows (Worker secret ADMIN_PASSWORD); the page never stores it.
 
-import { Archive, EllipsisVertical, RotateCcw, SkipForward, Trash2, X } from "lucide-react"; // no design-system icons for these yet
+import { Archive, EllipsisVertical, Pause, Play, RotateCcw, SkipForward, Trash2, X } from "lucide-react"; // no design-system icons for these yet
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/format";
-import { musicApi, refreshQueue, sessionSlug } from "./live-api";
+import { musicApi, refreshQueue, sessionSlug, useLiveQueue } from "./live-api";
 
-type Action = "remove" | "archive" | "restore" | "skip";
+type Action = "remove" | "archive" | "restore" | "skip" | "pause" | "resume";
 const WORDS: Record<Action, { title: string; button: string; done: string }> = {
   remove: { title: "Remove from queue", button: "Remove", done: "Song removed" },
   archive: { title: "Archive song", button: "Archive", done: "Song archived" },
   restore: { title: "Bring song back", button: "Bring back", done: "Song is back in the auto playlist" },
   skip: { title: "Skip song", button: "Skip", done: "Song skipped" },
+  pause: { title: "Pause the queue for everyone", button: "Pause queue", done: "Queue paused for everyone" },
+  resume: { title: "Start the queue for everyone", button: "Start queue", done: "Queue started for everyone" },
 };
 
 async function adminAction(password: string, action: Action, id: string) {
@@ -271,6 +274,85 @@ export function HistoryContent() {
         </ul>
       )}
       {asking && <PasswordSheet action="restore" id={asking.id} title={asking.title} onClose={() => setAsking(null)} onDone={reload} />}
+    </div>
+  );
+}
+
+/**
+ * The ⋮ on the bunny card: start or pause the official queue for everyone (password). This is not
+ * the round play button, which only turns the sound on or off on that one phone.
+ */
+export function RoomMenu() {
+  const { queue } = useLiveQueue();
+  const paused = Boolean(queue?.playback?.paused_at);
+  const [open, setOpen] = useState(false);
+  // The card clips what spills over its corners, so the menu is pinned to the screen under the ⋮.
+  const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
+  const [asking, setAsking] = useState<Action | null>(null);
+  const [done, setDone] = useState("");
+  const root = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node) && !menu.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  useEffect(() => {
+    if (!done) return;
+    const t = window.setTimeout(() => setDone(""), 2600);
+    return () => window.clearTimeout(t);
+  }, [done]);
+  const item = (action: "resume" | "pause", now: boolean) => (
+    <button
+      type="button"
+      role="menuitem"
+      disabled={now}
+      onClick={() => {
+        setOpen(false);
+        setAsking(action);
+      }}
+      className="flex w-full cursor-pointer items-center gap-2.5 px-4 py-3 text-left text-[15px] leading-5 font-medium whitespace-nowrap text-ink disabled:cursor-default disabled:text-muted"
+    >
+      {action === "resume" ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
+      {WORDS[action].title}
+      {now && <span className="ml-auto text-[12px] font-semibold text-muted">Now</span>}
+    </button>
+  );
+  return (
+    <div ref={root} className="absolute top-2 right-2 z-20">
+      <button type="button" aria-label="Queue controls for the host" aria-haspopup="menu" aria-expanded={open} onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setPos({ top: r.bottom + 4, right: Math.max(8, window.innerWidth - r.right) });
+          setOpen((v) => !v);
+        }} className="grid size-9 cursor-pointer place-items-center rounded-full text-white drop-shadow-[0_1px_3px_rgb(0_0_0/0.6)] active:opacity-60">
+        <EllipsisVertical className="size-5" aria-hidden />
+      </button>
+      {open && pos &&
+        createPortal(
+        <div ref={menu} role="menu" style={{ top: pos.top, right: pos.right }} className="fixed z-50 min-w-[260px] overflow-hidden rounded-2xl bg-white py-1 shadow-[0_10px_30px_rgb(0_13_51/0.25)] ring-1 ring-black/5">
+          {item("resume", !paused)}
+          {item("pause", paused)}
+          <p className="border-t border-black/5 px-4 pt-2 pb-2.5 text-[12px] leading-4 text-muted">For the host. Asks for the admin password.</p>
+        </div>
+          ,
+          document.body,
+        )}
+      {asking && <PasswordSheet action={asking} id="" title="Everyone's queue and speakers follow this." onClose={() => setAsking(null)} onDone={() => setDone(WORDS[asking].done)} />}
+      {done && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(96px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
+          <p role="status" className="rounded-full bg-ink px-5 py-3 text-[15px] leading-5 font-medium text-white shadow-[0_8px_24px_rgb(0_0_0/0.28)]">
+            {done}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

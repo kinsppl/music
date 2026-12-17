@@ -1,5 +1,6 @@
 "use client";
 
+import { RoomMenu } from "@/components/music/admin-menu";
 import Image from "next/image";
 import { type ReactNode } from "react";
 import { useLiveQueue } from "@/components/music/live-api";
@@ -104,7 +105,9 @@ function Card({
 
   // Design 1: classic navy banner, as it was. Bunny top right, circle and text on the left, player below.
   return (
-    <div className={cn(className, "flex flex-col", NAVY)}>
+    <div className={cn(className, "relative flex flex-col", NAVY)}>
+      {/* The host's ⋮: start or pause the queue for everyone (password). */}
+      <RoomMenu />
       <div className="flex items-stretch">
         <div className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 text-white">
           {circle()}
