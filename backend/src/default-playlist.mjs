@@ -1,6 +1,7 @@
 // The default playlist: songs that play when nobody has requested anything. The list lives in
 // kinsmusic.default_songs. This finds each song on YouTube once (search, then its length) and
 // saves it, so the radio clock (radio_tick) can play it. Songs it can't find are marked missing.
+import {reviewSong} from './song-check.mjs';
 import {normalizeVideo} from './music.mjs';
 const ID = /^[A-Za-z0-9_-]{11}$/;
 let lastCheck = 0;
@@ -44,9 +45,10 @@ export async function resolveDefaultSongs(env, fetcher, now = Date.now()) {
   }
   // 2. Look up every video's title and length in one call.
   const wanted = [...new Set(ids.values())];
-  const details = wanted.length ? await youtube('videos', {part:'snippet,contentDetails,status', id:wanted.join(',')}) : {items:[]};
+  const details = wanted.length ? await youtube('videos', {part:'snippet,contentDetails,status,topicDetails', id:wanted.join(',')}) : {items:[]};
   if (!details) return 0;
-  const byId = new Map((details.items || []).map(normalizeVideo).filter(Boolean).map(v => [v.video_id, v]));
+  // Same checks as guest songs: music, 1 to 7 minutes, clean. A song that fails is saved as missing.
+  const byId = new Map((details.items || []).map(item => { const v = normalizeVideo(item); return v && reviewSong(item, v.duration_seconds).ok ? v : null; }).filter(Boolean).map(v => [v.video_id, v]));
   // 3. Save each one. A song that can't play (not found, not embeddable, longer than an hour) is marked missing.
   let saved = 0;
   for (const song of pending) {
