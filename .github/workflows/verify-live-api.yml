@@ -12,6 +12,9 @@ jobs:
     steps:
       - name: Check the permit on the live site
         run: |
+          echo "== history"; curl -sS --max-time 20 -H 'Origin: https://kinsppl.github.io' https://music.kinsppl.workers.dev/api/sessions/mel-lastman-square/history | head -c 200; echo
+          echo "== archived"; curl -sS --max-time 20 -H 'Origin: https://kinsppl.github.io' https://music.kinsppl.workers.dev/api/defaults/archived | head -c 200; echo
+          echo "== admin"; curl -sS --max-time 20 -X POST -H 'Origin: https://kinsppl.github.io' -H 'Content-Type: application/json' -d '{"password":"","action":"archive","id":"default-1"}' https://music.kinsppl.workers.dev/api/admin/action; echo
           echo "== image"; curl -sS -o /dev/null -w '%{http_code} %{size_download}\n' https://kinsppl.github.io/music/music/busker-permit-top.webp
           echo "== pdf"; curl -sS -o /dev/null -w '%{http_code} %{size_download}\n' https://kinsppl.github.io/music/music/busker-permit.pdf
           echo "== html"; curl -sS https://kinsppl.github.io/music/ | grep -o 'busker-permit[^"]*' | sort | uniq -c
