@@ -100,7 +100,7 @@ function Card({
   const circle = (c = "") => <RadioButton className={cn("size-12", c)} />;
   // Smaller bunny so the card is shorter. The video below keeps its 200px minimum (YouTube's rule).
   const bunny = <Bunny className={cn("w-[30%] max-w-[124px] shrink-0 self-end", BUNNY_FADE)} />;
-  const hint = <p className="self-center text-[14px] leading-5 font-semibold text-white/55">Tap play to listen on this phone</p>;
+  const hint = <p className="self-center text-[14px] leading-5 font-semibold text-white/55">Starting the music…</p>;
 
   // Design 1: classic navy banner, as it was. Bunny top right, circle and text on the left, player below.
   return (

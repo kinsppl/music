@@ -46,3 +46,9 @@ test('no password set up yet', async () => {
 test('other paths are left alone', async () => {
   assert.equal(await adminWebRoute(new Request('https://w/api/other', {method: 'POST'}), env, async () => new Response('[]'), respond), null);
 });
+test('right password skips the playing song for everyone', async () => {
+  const {f, calls} = fake();
+  const r = await adminWebRoute(req({password: 'secret-pass', action: 'skip', slug: 'mel-lastman-square'}), env, f, respond);
+  assert.equal(r.status, 200);
+  assert.deepEqual(calls.find(([n]) => n === 'admin_queue')[1], {p_actor: 'website', p_slug: 'mel-lastman-square', p_action: 'skip', p_request: null});
+});
