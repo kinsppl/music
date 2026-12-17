@@ -77,7 +77,7 @@ export function BottomSheetTile({
               type="button"
               onClick={back}
               aria-label="Back"
-              className="liquid-glass absolute top-2 left-3 grid size-9 place-items-center rounded-full text-ink active:scale-95"
+              className="absolute top-2 left-3 grid size-9 cursor-pointer place-items-center text-ink active:opacity-60"
             >
               <ChevronLeft className="size-5" aria-hidden />
             </button>
@@ -87,7 +87,7 @@ export function BottomSheetTile({
             type="button"
             onClick={close}
             aria-label="Close"
-            className="liquid-glass absolute top-2 right-3 grid size-9 place-items-center rounded-full text-ink active:scale-95"
+            className="absolute top-2 right-3 grid size-9 cursor-pointer place-items-center text-ink active:opacity-60"
           >
             <X className="size-5" aria-hidden />
           </button>

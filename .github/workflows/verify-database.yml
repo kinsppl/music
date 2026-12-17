@@ -130,3 +130,6 @@ jobs:
           grep -q "ROOM PAUSE TESTS RAN" /tmp/pause.txt
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/test-repeats.sql | tee /tmp/repeats.txt
           grep -q "REPEAT TESTS RAN" /tmp/repeats.txt
+          psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/admin-controls.sql
+          psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/test-admin-controls.sql | tee /tmp/admin.txt
+          grep -q "ADMIN CONTROL TESTS RAN" /tmp/admin.txt

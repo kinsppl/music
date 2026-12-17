@@ -2,6 +2,7 @@
 
 import { Check, Clock, Plus } from "lucide-react"; // no design-system icons for these yet
 import { MoveUpSheet } from "@/components/music/move-up-sheet";
+import { HistoryContent, SongMenu } from "@/components/music/admin-menu";
 import { noticeMoney, noticeText, useNotices } from "@/components/music/extras-notices";
 
 import Image from "next/image";
@@ -34,6 +35,8 @@ type Song = {
   /** Live mode: moves this request up through the music service (set only on the guest's own songs). */
   onMoveUp?: () => Promise<void>;
   /** Live mode: the extras for moving the guest's own song up. */
+  /** The owner 3-dot menu (remove a request, archive an auto song). */
+  admin?: { kind: "request" | "auto"; id: string };
   moveUp?: { signedIn: boolean; freeLeft: number | null; moved: boolean; onPay: () => Promise<void>; onSignUp: () => void };
   /** Live mode, the guest's own voice message: being checked, approved (it will play) or not approved. */
   voiceStatus?: "review" | "approved";
@@ -586,11 +589,11 @@ function LiveAddedSnack() {
 function AddSongTile() {
   return (
     <li className="flex items-start gap-2">
-      {/* No number: it is not a song. A plus in the circle's place keeps the line of steps. */}
-      <span aria-hidden className="relative z-10 mt-7 grid size-6 shrink-0 place-items-center rounded-full border-2 border-dashed border-accent bg-white text-accent">
-        <Plus className="size-3.5" />
+      {/* Same circle as the songs, with a plus in place of a number (it is not a song). */}
+      <span aria-hidden data-step className="relative z-10 mt-7 grid size-6 shrink-0 place-items-center rounded-full border-2 border-accent bg-white text-accent">
+        <Plus className="size-3.5" strokeWidth={3} />
       </span>
-      <button type="button" onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className="card flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-2 border-dashed border-accent/40 bg-white/70! p-3 text-left">
+      <button type="button" onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className="card flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-2 border-accent/35 p-3 text-left">
         <span className="grid aspect-video w-[112px] shrink-0 place-items-center rounded-xl bg-accent-tint text-accent">
           <Plus className="size-8" aria-hidden />
         </span>
@@ -639,12 +642,13 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
       <span data-step className={cn("relative z-10 mt-7 grid size-6 shrink-0 place-items-center rounded-full border-2 border-accent text-[11px] leading-none font-semibold tabular-nums", history ? "bg-accent text-white" : "bg-white text-accent")}>
         {order + 1}
       </span>
-      <div className={cn("card flex min-w-0 flex-1 flex-col gap-3 p-3", current && "bg-accent! text-white", auto && "bg-accent-soft!")}>
+      <div className={cn("card relative flex min-w-0 flex-1 flex-col gap-3 p-3", current && "bg-accent! text-white", auto && "bg-accent-soft!")}>
+      {song.admin && <SongMenu kind={song.admin.kind} id={song.admin.id} title={song.title} />}
       {/* YouTube's own "Up next" layout: the wide video picture on the left, the title (up to 2 lines) and channel beside it. */}
       <div className="flex items-start gap-3">
         <VideoThumb cover={song.cover} seconds={song.seconds} progress={current ? song.progress : undefined} dim={auto} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className={cn("line-clamp-2 text-[15px] leading-5 font-semibold", current && "text-white")}>{song.title}</span>
+          <span className={cn("line-clamp-2 text-[15px] leading-5 font-semibold", current && "text-white", song.admin && "pr-6")}>{song.title}</span>
           <span className={cn("block truncate text-[13px] leading-4", current ? "text-white/75" : "text-muted")}>{song.artist}</span>
           <span className="mt-0.5 flex items-center justify-between gap-2">
             {/* The status as a pill: Playing and a new request stand out, the rest are quieter. */}
@@ -751,7 +755,7 @@ export function UpNext() {
  return <PreviewUpNext/>;
 }
 function ExtrasNotices(){const {notices}=useNotices();return <>{notices.length>0&&<section className="flex flex-col gap-2" aria-label="Your extras that didn't go ahead"><h2 className="text-xl font-semibold">Didn&rsquo;t go ahead</h2>{notices.map(n=>{const t=noticeText(n);return <div key={n.id} className="kp-card flex flex-col gap-1.5"><div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-[15px] leading-5 font-semibold text-ink">{n.title||"Your song"}</span><span className="kp-tag ok shrink-0">Not charged</span></div><p className="text-[13px] leading-[18px] text-muted">{t.title}. {noticeMoney(n)}</p></div>;})}</section>}</>;}
-function LiveUpNext(){const {queue,error}=useLiveQueue();const {now:clockNow}=usePlayer();const pausedAt=queue?.playback?.paused_at?Date.parse(queue.playback.paused_at):null;const now=pausedAt??clockNow;const {mine,voices,moved,moveUp,payMoveUp,moveUpLeft,signedIn,signIn,verification}=useMyRequests();const songs=queue?.songs||[];const ordered=[...[...songs].sort((a,b)=>Number(b.status==="playing")-Number(a.status==="playing")),...(queue?.defaults||[]).map(d=>({...d,started_at:null,public_note:null}))];const starts:Record<string,number>={};{let t:number|null=null;for(const x of ordered){if(x.status==="playing"){t=(x.started_at?Date.parse(x.started_at):(now??0))+(x.duration_seconds||0)*1000;continue;}if(t!==null){starts[x.id]=t;t+=(x.duration_seconds||0)*1000;}}}return <section className="flex flex-col gap-3.5" aria-label="Song queue">{verification}<ExtrasNotices/><LiveAddedSnack/><div className="-mb-1 flex items-center justify-between"><h3 className="text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-muted uppercase">Up next{ordered.length>0&&<span className="font-medium tracking-normal normal-case"> · {ordered.length} {ordered.length===1?"song":"songs"}</span>}</h3></div>{error?<p role="status">{error}</p>:!queue?<p>Loading queue…</p>:!ordered.length?<p>No requests yet.</p>:<StepperList>{ordered.map((s,i)=><Fragment key={s.id}>{i===Math.min(2,ordered.length)&&<AddSongTile/>}<SongTile key={s.id} song={{uid:s.id,progress:s.status==="playing"&&s.started_at&&now&&s.duration_seconds?(now-Date.parse(s.started_at))/(s.duration_seconds*1000):undefined,title:s.title,artist:s.channel_title,cover:s.thumbnail_url||"/music/preview/kinspeople-k.png",seconds:s.duration_seconds||0,tag:s.status==="playing"?"Playing":s.status==="default"?"Auto":mine.includes(s.id)?"Your Request":"Requested",reqNumber:mine.includes(s.id)?mine.indexOf(s.id)+1:undefined,onMoveUp:mine.includes(s.id)&&s.status!=="playing"?()=>moveUp(s.id):undefined,moveUp:mine.includes(s.id)&&s.status!=="playing"?{signedIn,freeLeft:moveUpLeft,moved:moved.includes(s.id),onPay:()=>payMoveUp(s.id),onSignUp:signIn}:undefined,voiceStatus:mine.includes(s.id)&&voices[s.id]?(s.public_note?"approved":"review"):undefined,voiceText:voices[s.id],note:s.public_note||undefined}} order={i} current={s.status==="playing"} playsAt={pausedAt?null:starts[s.id]??null}/></Fragment>)}{ordered.length<2&&<AddSongTile/>}</StepperList>}</section>}
+function LiveUpNext(){const {queue,error}=useLiveQueue();const {now:clockNow}=usePlayer();const pausedAt=queue?.playback?.paused_at?Date.parse(queue.playback.paused_at):null;const now=pausedAt??clockNow;const {mine,voices,moved,moveUp,payMoveUp,moveUpLeft,signedIn,signIn,verification}=useMyRequests();const songs=queue?.songs||[];const ordered=[...[...songs].sort((a,b)=>Number(b.status==="playing")-Number(a.status==="playing")),...(queue?.defaults||[]).map(d=>({...d,started_at:null,public_note:null}))];const starts:Record<string,number>={};{let t:number|null=null;for(const x of ordered){if(x.status==="playing"){t=(x.started_at?Date.parse(x.started_at):(now??0))+(x.duration_seconds||0)*1000;continue;}if(t!==null){starts[x.id]=t;t+=(x.duration_seconds||0)*1000;}}}return <section className="flex flex-col gap-3.5" aria-label="Song queue">{verification}<ExtrasNotices/><LiveAddedSnack/><div className="-mb-1 flex items-center justify-between"><h3 className="text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-muted uppercase">Up next{ordered.length>0&&<span className="font-medium tracking-normal normal-case"> · {ordered.length} {ordered.length===1?"song":"songs"}</span>}</h3><BottomSheetTile label="History" className="cursor-pointer rounded-full bg-black/5 px-3 py-1 text-[13px] leading-[18px] font-semibold text-ink" sheet={<HistoryContent/>}>History</BottomSheetTile></div>{error?<p role="status">{error}</p>:!queue?<p>Loading queue…</p>:!ordered.length?<p>No requests yet.</p>:<StepperList>{ordered.map((s,i)=><Fragment key={s.id}>{i===Math.min(2,ordered.length)&&<AddSongTile/>}<SongTile key={s.id} song={{uid:s.id,progress:s.status==="playing"&&s.started_at&&now&&s.duration_seconds?(now-Date.parse(s.started_at))/(s.duration_seconds*1000):undefined,title:s.title,artist:s.channel_title,cover:s.thumbnail_url||"/music/preview/kinspeople-k.png",seconds:s.duration_seconds||0,tag:s.status==="playing"?"Playing":s.status==="default"?"Auto":mine.includes(s.id)?"Your Request":"Requested",reqNumber:mine.includes(s.id)?mine.indexOf(s.id)+1:undefined,onMoveUp:mine.includes(s.id)&&s.status!=="playing"?()=>moveUp(s.id):undefined,moveUp:mine.includes(s.id)&&s.status!=="playing"?{signedIn,freeLeft:moveUpLeft,moved:moved.includes(s.id),onPay:()=>payMoveUp(s.id),onSignUp:signIn}:undefined,voiceStatus:mine.includes(s.id)&&voices[s.id]?(s.public_note?"approved":"review"):undefined,voiceText:voices[s.id],note:s.public_note||undefined,admin:s.status==="playing"?undefined:{kind:s.status==="default"?"auto":"request",id:s.id}}} order={i} current={s.status==="playing"} playsAt={pausedAt?null:starts[s.id]??null}/></Fragment>)}{ordered.length<2&&<AddSongTile/>}</StepperList>}</section>}
 function PreviewUpNext() {
   const { index, now, requests, priority, requestEvent } = usePlayer();
   const { elapsed } = useTick();
