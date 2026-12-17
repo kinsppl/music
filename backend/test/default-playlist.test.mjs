@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {resolveDefaultSongs, resetDefaultCheck} from '../src/default-playlist.mjs';
 const env = {SUPABASE_URL:'https://db.example.com', SUPABASE_SERVICE_ROLE_KEY:'k', YOUTUBE_API_KEY:'y'};
-const video = (id, seconds) => ({id, status:{embeddable:true, privacyStatus:'public'}, snippet:{title:'Song '+id, channelTitle:'Ch', liveBroadcastContent:'none'}, contentDetails:{duration:'PT'+seconds+'S'}});
+const video = (id, seconds) => ({id, status:{embeddable:true, privacyStatus:'public'}, snippet:{title:'Song '+id, channelTitle:'Ch', categoryId:'10', liveBroadcastContent:'none'}, contentDetails:{duration:'PT'+seconds+'S'}});
 test('finds unchecked default songs on YouTube and saves them', async () => {
   resetDefaultCheck();
   const saved = [];
