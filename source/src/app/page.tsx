@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 const VENUE = "Mel Lastman Square";
 const VENUE_ADDRESS = "5100 Yonge St, North York, ON M2N 5V7";
 
-const SHARE_URL = "https://kinsppl.github.io/music/";
+const SHARE_URL = "https://music.kinsppl.com/";
 
 /** Jaywhy's LinkedIn: the LinkedIn button and Roxanne's recommendation card both open it. */
 const LINKEDIN_URL = "https://www.linkedin.com/in/jaywhykim/";
@@ -128,7 +128,7 @@ export default function MusicPage() {
             footer={
               <footer className="card mt-5 flex flex-col gap-4 p-[22px]">
                 <div className="flex items-center gap-3">
-                  <Image src="/music/preview/kinspeople-k.png" alt="" width={96} height={96} className="size-11 shrink-0 object-contain" />
+                  <Image src="/preview/kinspeople-k.png" alt="" width={96} height={96} className="size-11 shrink-0 object-contain" />
                   <div>
                     <p className="text-[17px] leading-6 font-semibold tracking-[-0.01em] text-ink">Kinsmusic</p>
                     <p className="text-[14px] leading-5 text-muted">By Kinspeople</p>
@@ -189,17 +189,17 @@ export default function MusicPage() {
                 <h2 id="principles" className={H2}>
                   Why partner with me
                 </h2>
-                <a href="/music/advertise/" className={PILL_FILLED}>Submit a business banner</a>
+                <a href="/advertise/" className={PILL_FILLED}>Submit a business banner</a>
                 <Card>
                   <div className="grid grid-cols-2 gap-5">
                     <div>
-                      <Image src="/music/preview/bartering.png" alt="" width={192} height={192} className="size-16 object-contain" />
+                      <Image src="/preview/bartering.png" alt="" width={192} height={192} className="size-16 object-contain" />
                       <p className="mt-3 text-[15px] leading-[22px] text-body">
                         <strong className="text-ink">Bartering:</strong> is the direct exchange of goods or services for other goods or services without using money
                       </p>
                     </div>
                     <div>
-                      <Image src="/music/preview/mutual-agreement.png" alt="" width={192} height={192} className="size-16 object-contain" />
+                      <Image src="/preview/mutual-agreement.png" alt="" width={192} height={192} className="size-16 object-contain" />
                       <p className="mt-3 text-[15px] leading-[22px] text-body">
                         <strong className="text-ink">Mutual agreement:</strong> Both parties must agree that the items or services being swapped have equal or fair value.
                       </p>
@@ -279,7 +279,7 @@ export default function MusicPage() {
                 className="relative flex cursor-pointer items-center gap-5 overflow-hidden rounded-[26px] bg-[#262626] px-6 py-6 shadow-[0_2px_12px_rgb(0_0_0/0.1)] transition-transform active:scale-[0.99] sm:gap-8 sm:px-10 sm:py-8"
               >
                 <Image
-                  src="/music/preview/kinspeople-k.png"
+                  src="/preview/kinspeople-k.png"
                   alt="The Kinspeople logo, a silver k with a dot"
                   width={720}
                   height={680}
@@ -297,7 +297,7 @@ export default function MusicPage() {
               {/* The festival tile: the picture fills the card, with a dark fade at the bottom so the white title and description read clearly. */}
               <div className="@container relative aspect-[16/10] overflow-hidden rounded-[26px] bg-[#050b18] shadow-[0_2px_12px_rgb(0_0_0/0.1)]">
                 <Image
-                  src="/music/music/revival-festival.webp"
+                  src="/music/revival-festival.webp"
                   alt="Revival Music Festival 2027: a night festival under the stars, with a glowing stage, mountains, waterfalls and a crowd with their hands raised"
                   fill
                   sizes="(max-width: 430px) 100vw, 640px"
@@ -317,9 +317,9 @@ export default function MusicPage() {
                 <section aria-label="Busking permit" className="flex flex-col gap-3">
                   {/* The permit itself is the tile: no title or text around it. */}
                   <div className="overflow-hidden rounded-[22px] border-[3px] border-white bg-white shadow-[0_2px_12px_rgb(0_0_0/0.1)]">
-                    <Image src="/music/music/busker-permit-top.webp" alt="The City of Toronto busker permit: business type Busker, the permit number, the expiry date, the name it is issued to, and the conditions: performance, musician, non-amplified" width={1275} height={775} sizes="(max-width: 430px) 100vw, 640px" className="h-auto w-full" />
+                    <Image src="/music/busker-permit-top.webp" alt="The City of Toronto busker permit: business type Busker, the permit number, the expiry date, the name it is issued to, and the conditions: performance, musician, non-amplified" width={1275} height={775} sizes="(max-width: 430px) 100vw, 640px" className="h-auto w-full" />
                   </div>
-                  <a href="/music/music/busker-permit.pdf" download="busker-permit.pdf" className="b secondary w-full cursor-pointer gap-2">
+                  <a href="/music/busker-permit.pdf" download="busker-permit.pdf" className="b secondary w-full cursor-pointer gap-2">
                     <Download className="size-5" aria-hidden />
                     Download permit (PDF)
                   </a>
@@ -329,7 +329,7 @@ export default function MusicPage() {
               <section className="flex flex-col gap-3.5" aria-label="About">
                 <Card as="section" aria-labelledby="why">
                   <div className="flex items-center gap-3">
-                    <Image src="/music/preview/kinspeople-k.png" alt="" width={96} height={96} className="size-11 shrink-0 object-contain" />
+                    <Image src="/preview/kinspeople-k.png" alt="" width={96} height={96} className="size-11 shrink-0 object-contain" />
                     <div>
                       <h2 id="why" className="text-[17px] leading-6 font-semibold tracking-[-0.01em] text-ink">
                         Kinsmusic

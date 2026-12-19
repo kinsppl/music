@@ -609,11 +609,11 @@ function AdStep({ busy, status, onAdd, onSignUp }: { song: Found; busy: boolean;
           ) : (
             <a href="https://www.kinsppl.com" target="_blank" rel="noopener noreferrer" tabIndex={showAd ? 0 : -1} aria-label="Kinsppl, Experience Everything. Opens kinsppl.com" className="@container relative block size-full overflow-hidden rounded-[22px] bg-[#cfe6fb]">
               {/* The picnic picture, cropped so the people sit along the bottom; the sky fades to a soft haze at the top so the navy text reads clearly. */}
-              <Image src="/music/music/ad-picnic.webp" alt="" fill sizes="(max-width: 430px) 100vw, 400px" className="object-cover object-bottom" />
+              <Image src="/music/ad-picnic.webp" alt="" fill sizes="(max-width: 430px) 100vw, 400px" className="object-cover object-bottom" />
               <span aria-hidden className="absolute inset-x-0 top-0 h-[62%] bg-[linear-gradient(to_bottom,rgb(240_247_255/0.96)_0%,rgb(234_244_255/0.9)_70%,rgb(234_244_255/0)_100%)]" />
               <span className="relative flex flex-col items-center gap-[1.6cqw] px-[6cqw] pt-[9cqw] text-center text-[#1b3566]">
                 {/* The full kinsppl wordmark, in the middle. */}
-                <Image src="/music/music/kinsppl-wordmark.webp" alt="kinsppl" width={1200} height={376} sizes="220px" className="h-auto w-[48%]" />
+                <Image src="/music/kinsppl-wordmark.webp" alt="kinsppl" width={1200} height={376} sizes="220px" className="h-auto w-[48%]" />
                 <span className="mt-[1cqw] text-[max(18px,6.4cqw)] leading-[1.1] font-semibold tracking-[-0.02em] text-[#14284f]">Experience Everything</span>
                 <span className="max-w-[94%] text-[max(12px,3.5cqw)] leading-[1.3] font-medium">
                   Like Uber/Airbnb but instead of ride or home sharing, Kinsppl is an <strong className="font-bold text-[#14284f]">Experience Sharing</strong> platform.

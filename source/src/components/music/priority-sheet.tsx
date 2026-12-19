@@ -45,7 +45,7 @@ export function PrioritySheetContent({
         className="@container relative mx-auto flex aspect-square w-full max-w-[320px] cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[26px] bg-gradient-to-b from-[#0c0c0c] via-[#222] to-[#1c1c1c] p-[8cqw] text-white shadow-[0_2px_12px_rgb(0_0_0/0.15)] active:scale-[0.99]"
       >
         <span className="self-start rounded-full bg-white px-2.5 py-1 text-[12px] leading-4 font-semibold tracking-[0.04em] text-[#1c1c1c] uppercase">Kinspeople</span>
-        <Image src="/music/preview/kinspeople-k.png" alt="" width={720} height={680} sizes="160px" className="h-auto w-[44%]" />
+        <Image src="/preview/kinspeople-k.png" alt="" width={720} height={680} sizes="160px" className="h-auto w-[44%]" />
         <span className="text-center text-[max(24px,9cqw)] leading-[1.1] font-semibold tracking-[-0.02em]">Become a Kinsperson</span>
       </a>
       <button ref={ctaButton} type="button" onClick={move} className="b primary big w-full">

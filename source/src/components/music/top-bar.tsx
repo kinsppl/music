@@ -60,7 +60,7 @@ export function TopBar({ tabs }: { tabs?: ReactNode }) {
         </a>
         <Link href="/" aria-label="Kinsmusic home" className="shrink-0 rounded-md">
           {/* eslint-disable-next-line @next/next/no-img-element -- a small static logo */}
-          <img src="/music/preview/brand/kinsmusic-wordmark-2.png" alt="Kinsmusic" width={115} height={18} className="h-[18px] w-auto max-[349px]:h-[15px] md:h-[21px]" />
+          <img src="/preview/brand/kinsmusic-wordmark-2.png" alt="Kinsmusic" width={115} height={18} className="h-[18px] w-auto max-[349px]:h-[15px] md:h-[21px]" />
         </Link>
       </div>
       {/* Padding gives the tab bar's shadow room inside the scrolling row; the negative margins keep the layout in place. */}

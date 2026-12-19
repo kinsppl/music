@@ -7,12 +7,12 @@ import { useEffect } from "react";
  */
 export default function Playback() {
   useEffect(() => {
-    location.replace("/music/" + location.search);
+    location.replace("/" + location.search);
   }, []);
   return (
     <main className="mx-auto max-w-lg p-6">
       <p>
-        Music now plays on the <a href="/music/" className="underline">Kinsmusic homepage</a>. Tap Play in the banner.
+        Music now plays on the <a href="/" className="underline">Kinsmusic homepage</a>. Tap Play in the banner.
       </p>
     </main>
   );

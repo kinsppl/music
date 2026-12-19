@@ -51,7 +51,7 @@ const BUNNY_SOFT =
 function Bunny({ className }: { className?: string }) {
   return (
     <Image
-      src="/music/preview/dj-bunny.webp"
+      src="/preview/dj-bunny.webp"
       alt="A white bunny with Kinspeople headphones, DJing"
       width={313}
       height={294}

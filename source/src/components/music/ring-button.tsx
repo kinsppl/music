@@ -30,7 +30,7 @@ function loadRing(): Promise<Ring> {
       resolve({ data: x.getImageData(0, 0, img.width, img.height).data, w: img.width, h: img.height });
     };
     img.onerror = () => reject(new Error("Ring picture missing"));
-    img.src = "/music/preview/brand/ring.png";
+    img.src = "/preview/brand/ring.png";
   });
   return ring;
 }
