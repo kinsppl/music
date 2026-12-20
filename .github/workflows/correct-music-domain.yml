@@ -52,9 +52,8 @@ jobs:
               assert len(v)==1 and v[0]['percentage']==100,'Unexpected split deployment'
               return v[0]['version_id']
           old=active()
-          cur=call(versions+'/'+old)
-          latest=call(versions+'/latest')
-          if latest['id']!=old: raise SystemExit('STOP: latest version differs from active; no changes made')
+          cur=call(versions+'/'+old+'?include=modules')
+          assert cur.get('modules') and all(m.get('content_base64') for m in cur['modules']),'Active code unavailable; no changes made'
           b={x['name']:x for x in cur['bindings']}
           assert b['ALLOWED_ORIGINS']['type']=='plain_text' and b['TURNSTILE_HOSTNAME']['type']=='plain_text' and b['PUBLIC_SITE_URL']['type']=='plain_text'
           allowed=list(dict.fromkeys(b['ALLOWED_ORIGINS']['text'].split(',')+[origin]))
@@ -73,9 +72,15 @@ jobs:
               if not probe(origin):
                   replacements={'ALLOWED_ORIGINS':','.join(allowed),'PUBLIC_SITE_URL':origin+'/','TURNSTILE_HOSTNAME':'music.kinsppl.com'}
                   bindings=[{'name':n,'type':'plain_text','text':replacements[n]} if n in replacements else {'name':n,'type':'inherit','version_id':old} for n in b]
-                  candidate=call(versions+'/latest','PATCH',{'bindings':bindings})
+                  assert not any(cur.get(k) for k in ('assets','containers','migrations','exports')),'Complex configuration requires separate review'
+                  keys=('main_module','compatibility_date','compatibility_flags','limits','placement','observability','usage_model','cache_options','tail_consumers','logpush')
+                  payload={k:cur[k] for k in keys if cur.get(k) is not None}
+                  payload['modules']=[{k:m[k] for k in ('name','content_type','content_base64') if k in m} for m in cur['modules']]
+                  payload['bindings']=bindings
+                  candidate=call(versions,'POST',payload)
                   cid=candidate['id']
-                  new=call(versions+'/'+cid)
+                  new=call(versions+'/'+cid+'?include=modules')
+                  assert {m['name']:m['content_base64'] for m in new['modules']}=={m['name']:m['content_base64'] for m in cur['modules']},'Active code preservation failed'
                   assert set(x['name'] for x in new['bindings'])==set(b),'Binding preservation failed'
                   assert active()==old,'Concurrent production change'
                   deployed=True
