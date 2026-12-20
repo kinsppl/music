@@ -1,0 +1,27 @@
+name: Diagnose music custom domain
+on:
+  push:
+    paths: ['.github/workflows/diagnose-custom-domain.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dns:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: DNS and HTTPS checks
+        run: |
+          set +e
+          dig +short NS kinsppl.com
+          dig +short CNAME music.kinsppl.com
+          dig @1.1.1.1 music.kinsppl.com CNAME +noall +answer +comments
+          dig @8.8.8.8 music.kinsppl.com A +noall +answer +comments
+          for ns in $(dig +short NS kinsppl.com); do dig @$ns music.kinsppl.com CNAME +noall +answer +comments; done
+          dig kinsppl.com CAA +noall +answer
+          dig music.kinsppl.com CAA +noall +answer
+          dig +dnssec kinsppl.com DS +noall +answer
+          curl -IL --max-time 15 https://music.kinsppl.com/ || true
+          curl -IL --max-time 15 http://music.kinsppl.com/ || true
+          curl -IL --max-time 15 https://kinsppl.github.io/music/ || true
+          curl -si --max-time 15 -H 'Origin: https://music.kinsppl.com' https://music.kinsppl.workers.dev/api/health || true
