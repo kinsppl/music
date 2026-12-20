@@ -1,0 +1,104 @@
+name: Correct music domain authorization
+on:
+  push:
+    paths: ['.github/workflows/correct-music-domain.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+concurrency:
+  group: music-protected-upload
+  cancel-in-progress: false
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Update domain settings without replacing active code
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error,time
+          cf='https://api.cloudflare.com/client/v4/accounts/cd7af865d6f59de06442e50b68a60973'
+          versions=cf+'/workers/workers/music/versions'
+          deploy=cf+'/workers/scripts/music/deployments'
+          widget=cf+'/challenges/widgets/0x4AAAAAAGsP_Bq3CLZTl_D0'
+          origin='https://music.kinsppl.com'
+          def call(url,method='GET',data=None,gh=False):
+              req=urllib.request.Request(url,data=json.dumps(data).encode() if data is not None else None,method=method,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN' if gh else 'CF_TOKEN'],'Accept':'application/json','Content-Type':'application/json'})
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as r:
+                      raw=r.read()
+                      obj=json.loads(raw) if raw else {}
+                      if not gh and not obj.get('success'): raise RuntimeError('Cloudflare request failed')
+                      return obj if gh else obj.get('result')
+              except urllib.error.HTTPError as e:
+                  print('API failure',method,url,e.code,flush=True)
+                  raise
+          def probe(o):
+              req=urllib.request.Request('https://music.kinsppl.workers.dev/api/health',headers={'Origin':o,'User-Agent':'Mozilla/5.0'})
+              try:
+                  with urllib.request.urlopen(req,timeout=10) as r:
+                      return r.status==200 and r.headers.get('access-control-allow-origin')==o and json.load(r).get('status')=='ok'
+              except Exception: return False
+          def activate(vid):
+              call(deploy,'POST',{'strategy':'percentage','versions':[{'version_id':vid,'percentage':100}]})
+          def active():
+              d=call(deploy)
+              items=d.get('deployments',[]) if isinstance(d,dict) else d
+              v=items[0]['versions']
+              assert len(v)==1 and v[0]['percentage']==100,'Unexpected split deployment'
+              return v[0]['version_id']
+          old=active()
+          cur=call(versions+'/'+old)
+          latest=call(versions+'/latest')
+          if latest['id']!=old: raise SystemExit('STOP: latest version differs from active; no changes made')
+          b={x['name']:x for x in cur['bindings']}
+          assert b['ALLOWED_ORIGINS']['type']=='plain_text' and b['TURNSTILE_HOSTNAME']['type']=='plain_text' and b['PUBLIC_SITE_URL']['type']=='plain_text'
+          allowed=list(dict.fromkeys(b['ALLOWED_ORIGINS']['text'].split(',')+[origin]))
+          w=call(widget)
+          fields=('domains','mode','name','bot_fight_mode','clearance_level','ephemeral_id','offlabel','region')
+          oldw={k:w[k] for k in fields if k in w and w[k] is not None}
+          neww=dict(oldw,domains=list(dict.fromkeys(oldw['domains']+['music.kinsppl.com'])))
+          changed=False
+          deployed=False
+          try:
+              if neww!=oldw:
+                  call(widget,'PUT',neww)
+                  changed=True
+              assert 'music.kinsppl.com' in call(widget)['domains']
+              print('Turnstile domain authorized',flush=True)
+              if not probe(origin):
+                  replacements={'ALLOWED_ORIGINS':','.join(allowed),'PUBLIC_SITE_URL':origin+'/','TURNSTILE_HOSTNAME':'music.kinsppl.com'}
+                  bindings=[{'name':n,'type':'plain_text','text':replacements[n]} if n in replacements else {'name':n,'type':'inherit','version_id':old} for n in b]
+                  candidate=call(versions+'/latest','PATCH',{'bindings':bindings})
+                  cid=candidate['id']
+                  new=call(versions+'/'+cid)
+                  assert set(x['name'] for x in new['bindings'])==set(b),'Binding preservation failed'
+                  assert active()==old,'Concurrent production change'
+                  deployed=True
+                  activate(cid)
+                  for _ in range(5):
+                      if probe(origin) and probe('https://kinsppl.github.io'): break
+                      time.sleep(3)
+                  else: raise RuntimeError('Production health verification failed')
+                  print('Worker origin verified; active version',cid,flush=True)
+              else:
+                  print('Worker already authorizes new origin',flush=True)
+          except Exception:
+              if deployed:
+                  activate(old)
+                  print('Restored original Worker version',flush=True)
+              if changed:
+                  call(widget,'PUT',oldw)
+                  print('Restored original Turnstile configuration',flush=True)
+              raise
+          PY
+      - name: Inspect GitHub certificate status
+        if: always()
+        run: |
+          gh api repos/kinsppl/music/pages --jq '{cname,https_certificate,https_enforced,protected_domain_state,pending_domain_unverified_at}' || true
+          gh api repos/kinsppl/music/pages/health --jq '{domain,alt_domain}' || true
+          curl -sSI --max-time 15 https://music.kinsppl.com/ || true
