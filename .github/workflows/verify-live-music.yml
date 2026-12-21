@@ -1,0 +1,29 @@
+name: Verify live music website
+on:
+  push:
+    paths: ['.github/workflows/verify-live-music.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.parse,re
+          url='https://music.kinsppl.com/'
+          def get(u):
+              with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}),timeout=20) as r:
+                  return r.status,r.headers.get('Content-Type'),r.read()
+          status,typ,body=get(url)
+          print('Homepage',status,typ)
+          paths=set(re.findall(r'(?:src|href)="(/[^"]+)"',body.decode()))
+          assets=[p for p in paths if '/_next/' in p or p.startswith('/preview/') or p.startswith('/music/') and '.' in p]
+          assert any('.css' in p for p in assets)
+          for p in sorted(assets):
+              status,typ,data=get(urllib.parse.urljoin(url,p))
+              assert status==200 and 'text/html' not in typ,(p,status,typ)
+              print(status,typ,p)
+          print('Verified live assets:',len(assets))
+          PY
