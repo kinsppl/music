@@ -73,7 +73,7 @@ function Card({
   address: string;
   children: ReactNode;
 }) {
-  const { available, listening } = useRadio();
+  const { available } = useRadio();
   const { queue } = useLiveQueue();
   const place = queue?.session.venue || venue;
   // Preview build (no server): the banner as it was, with the song and the sound wave.
@@ -98,13 +98,7 @@ function Card({
     </a>
   );
   const pill = <LiveStatus live={Boolean(queue)} paused={Boolean(queue?.playback?.paused_at)} />;
-  // The round Play circle with one word under it, so it says what it does (like the round buttons on the iPhone call screen).
-  const circle = (c = "") => (
-    <span className="flex shrink-0 flex-col items-center gap-1">
-      <RadioButton className={cn("size-12", c)} />
-      <span aria-hidden className="text-[12px] leading-4 font-semibold text-white/80">{listening ? "Pause" : "Listen"}</span>
-    </span>
-  );
+  const circle = (c = "") => <RadioButton className={cn("size-12", c)} />;
   // Smaller bunny so the card is shorter. The video below keeps its 200px minimum (YouTube's rule).
   const bunny = <Bunny className={cn("w-[30%] max-w-[124px] shrink-0 self-end", BUNNY_FADE)} />;
   const hint = <p className="self-center text-[14px] leading-5 font-semibold text-white/55">{queue?.playback?.paused_at ? "Paused" : "Starting the music…"}</p>;
