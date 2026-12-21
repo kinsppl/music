@@ -139,3 +139,11 @@ grant execute on function kinsmusic.pause_after_permit_hours() to service_role;
 select kinsmusic.room_pause('start-paused', s.slug, true)
   from kinsmusic.sessions s join kinsmusic.playback_state p on p.session_id = s.id
   where s.status = 'open' and p.paused_at is null;
+
+-- The dashboard's "Songs requested & played live to date": count only songs guests asked for,
+-- not the auto songs and ads the clock played by itself.
+create or replace function kinsmusic.music_analytics() returns jsonb language sql stable security definer set search_path='' as $$
+select jsonb_build_object('played',(select count(*) from kinsmusic.song_requests where status='played' and not is_default),'partners',(select count(distinct c.advertiser_id) from kinsmusic_private.campaigns c join kinsmusic.published_ads a on a.id=c.id where a.enabled and now()>=a.starts_at and now()<a.ends_at));
+$$;
+revoke all on function kinsmusic.music_analytics() from public;
+grant execute on function kinsmusic.music_analytics() to anon,authenticated,service_role;
