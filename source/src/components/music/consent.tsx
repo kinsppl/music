@@ -165,29 +165,18 @@ function ConsentSheetBody() {
   );
 }
 
-/** What the playlist shows before the guest accepts: a banner to accept, right under the tabs,
- * then grey placeholder songs, blurred (nothing from YouTube is loaded). */
-export function LockedPlaylist() {
+/** The banner above the playlist before the guest agrees: what is hidden, why, and a button that
+ * opens the Privacy and Terms sheet (it does not agree by itself). */
+export function ConsentBanner() {
   return (
-    <section aria-label="Live playlist, locked" className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3 rounded-xl bg-accent-tint py-2 pr-2 pl-3">
-        <p className="text-[14px] leading-5 font-semibold text-ink">Accept to see the live playlist</p>
-        <button type="button" onClick={askForConsent} className="b primary compact shrink-0 cursor-pointer">
-          Accept
-        </button>
+    <div className="flex flex-col items-start gap-2.5 rounded-xl bg-accent-tint px-3 py-3">
+      <div>
+        <p className="text-[14px] leading-5 font-semibold text-ink">Song names are hidden for now</p>
+        <p className="text-[13px] leading-[18px] text-body">They come from YouTube, so please agree to our Privacy Policy and Terms first.</p>
       </div>
-      <div aria-hidden className="flex flex-col gap-3 blur-[6px] select-none">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="card flex items-start gap-3 p-3">
-            <div className="aspect-video w-[120px] shrink-0 rounded-lg bg-accent-soft" />
-            <div className="flex flex-1 flex-col gap-2 pt-1">
-              <div className="h-3.5 w-4/5 rounded bg-black/15" />
-              <div className="h-3 w-1/2 rounded bg-black/10" />
-              <div className="h-4 w-16 rounded-full bg-accent-soft" />
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
+      <button type="button" onClick={askForConsent} className="b primary compact cursor-pointer">
+        Review and agree
+      </button>
+    </div>
   );
 }
