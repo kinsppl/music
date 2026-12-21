@@ -12,6 +12,13 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy Policy"
       effective={EFFECTIVE}
+      summary={[
+        "We use YouTube to find and play songs, so YouTube and Google get some information when music plays.",
+        "We keep your song requests and messages only to run the queue and stop abuse.",
+        "We never sell your information.",
+        "Payments go through Stripe. We never see your card number.",
+        "You can withdraw your agreement or ask us to delete your information at any time.",
+      ]}
       intro={[
         `Kinsmusic is a service of ${OPERATOR} This policy explains how we handle personal information when you use our music discovery, song request and related community experience services. Features described as planned apply only when introduced and disclosed at the point of collection.`,
       ]}

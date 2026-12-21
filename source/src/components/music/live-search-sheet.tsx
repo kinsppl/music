@@ -10,7 +10,7 @@ import { RingButton } from "@/components/music/ring-button";
 import { BottomSheetTile, useSheetBack, useSheetGuard } from "@/components/music/bottom-sheet";
 import { FounderSheetContent } from "@/components/music/founder-sheet";
 import { ScrollChevron } from "@/components/music/scroll-chevron";
-import { acceptConsent, ConsentLine, useConsent } from "@/components/music/consent";
+import { acceptConsent } from "@/components/music/consent";
 import { speakAnnouncement } from "@/components/music/announcement-speech";
 import { cn } from "@/lib/format";
 import { ExtrasNoticeSheet } from "@/components/music/extras-notices";
@@ -78,8 +78,6 @@ export function LiveSearchSheet() {
     return () => window.removeEventListener("kinsmusic:open-search", open);
   }, []);
   const [round, setRound] = useState(0);
-  // First visit: the Privacy and Terms line sits above the bar, and the button says "Agree & Request a Song".
-  const agreed = useConsent();
   // Coming back from YouTube with the search-full state saved: open the sheet again.
   useEffect(() => {
     try {
@@ -93,13 +91,10 @@ export function LiveSearchSheet() {
       <div className="pointer-events-none absolute right-0 bottom-full left-0 mx-auto flex w-full max-w-[430px] justify-end px-4 pb-3 md:max-w-[1080px]">
         <ScrollChevron scope="page" className="pointer-events-auto" />
       </div>
-      {agreed === false && (
-        <ConsentLine className="mx-auto mb-2.5 w-full max-w-[430px] px-4 text-[13px] leading-[18px] text-body" />
-      )}
       <div className="pointer-events-auto mx-auto flex w-full max-w-[430px] items-center gap-2.5 px-4">
         {/* The animated ring button (the same as "Get started") opens the search sheet. The keyboard waits until the search box is tapped. */}
         <RingButton
-          label={agreed === false ? "Agree & Request a Song" : "Search and request a song"}
+          label="Search and request a song"
           onClick={() => {
             acceptConsent();
             opener.current?.click();
@@ -109,7 +104,7 @@ export function LiveSearchSheet() {
           <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-[#000d33] text-white">
             <Search className="size-5" />
           </span>
-          <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-ink">{agreed === false ? "Agree & Request a Song" : "Search and request a song"}</span>
+          <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-ink">Search and request a song</span>
         </RingButton>
         <BottomSheetTile
           triggerRef={opener}

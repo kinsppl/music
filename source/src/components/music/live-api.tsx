@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import { hasConsent } from "@/components/music/consent";
 const API=process.env.NEXT_PUBLIC_MUSIC_API_URL||"";
 const SUPABASE=process.env.NEXT_PUBLIC_SUPABASE_URL||"";
 const ANON=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"";
@@ -34,7 +35,9 @@ export function refreshQueue(){void refresh();}
 /** While this phone is playing the music, keep checking the queue even when the page is in the background, so the next song is ready. */
 let alwaysPoll=false;
 export function setAlwaysPoll(on:boolean){alwaysPoll=on;}
-async function refresh(){if(!API||inFlight||!listeners.size)return;inFlight=true;const before=snapshot;try{const sent=Date.now();const q=await musicApi("/api/sessions/"+encodeURIComponent(sessionSlug())+"/queue");if(typeof q?.now==="string"){const t=Date.parse(q.now);if(Number.isFinite(t))serverSkew=t-(sent+Date.now())/2;delete q.now;}snapshot={queue:q,error:""};if(snapshot.queue?.session.id)connect(snapshot.queue.session.id);}catch(e){snapshot={queue:null,error:e instanceof Error?e.message:"Unavailable"};}finally{inFlight=false;const json=JSON.stringify(snapshot);if(json===lastJson){snapshot=before;}else{lastJson=json;for(const fn of listeners)fn(snapshot);}}}
+// Nothing from YouTube (the queue's titles and pictures) loads until the guest accepts the Privacy Policy and Terms.
+if(typeof window!=="undefined")window.addEventListener("kinsmusic:consent",()=>{if(hasConsent())void refresh();});
+async function refresh(){if(!API||inFlight||!listeners.size||!hasConsent())return;inFlight=true;const before=snapshot;try{const sent=Date.now();const q=await musicApi("/api/sessions/"+encodeURIComponent(sessionSlug())+"/queue");if(typeof q?.now==="string"){const t=Date.parse(q.now);if(Number.isFinite(t))serverSkew=t-(sent+Date.now())/2;delete q.now;}snapshot={queue:q,error:""};if(snapshot.queue?.session.id)connect(snapshot.queue.session.id);}catch(e){snapshot={queue:null,error:e instanceof Error?e.message:"Unavailable"};}finally{inFlight=false;const json=JSON.stringify(snapshot);if(json===lastJson){snapshot=before;}else{lastJson=json;for(const fn of listeners)fn(snapshot);}}}
 export function useLiveQueue(){const [value,setValue]=useState<Snapshot>({queue:null,error:""});useEffect(()=>{if(!API)return;listeners.add(setValue);setValue(snapshot);if(listeners.size===1){void refresh();timer=setInterval(()=>{if(!document.hidden||alwaysPoll)void refresh();},5000);window.addEventListener("focus",refresh);}return()=>{listeners.delete(setValue);if(!listeners.size){clearInterval(timer);disconnect();window.removeEventListener("focus",refresh);}};},[]);return value;}
 export function guestId(){try{let id=localStorage.getItem("kinsmusic_guest");if(!id){id=crypto.randomUUID();localStorage.setItem("kinsmusic_guest",id);}return id;}catch{return crypto.randomUUID();}}
 

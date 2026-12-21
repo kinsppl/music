@@ -9,6 +9,13 @@ export default function TermsPage() {
     <LegalPage
       title="Terms of Service"
       effective={EFFECTIVE}
+      summary={[
+        "Requesting a song is free. A request is not a promise that it plays at a set time.",
+        "Be respectful. We may remove requests or messages that break the rules.",
+        "Paid extras are optional, and you see the price before paying.",
+        "YouTube's own Terms of Service also apply to the music.",
+        "Ontario law applies. Your consumer rights stay in place.",
+      ]}
       intro={[
         <>These terms govern use of Kinsmusic, a service of {OPERATOR} By accepting these terms and using the service, you agree to these terms and to be bound by the <a className="text-accent underline underline-offset-2" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a>.</>,
         <>Our <Link className="text-accent underline underline-offset-2" href="/privacy">Privacy Policy</Link> explains how we handle information and your choices.</>,
