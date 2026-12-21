@@ -35,7 +35,14 @@ export function MusicTabs({
   );
 }
 
-/** The tab bar itself, the same as the one on kinsppl.com. It sits in the top bar. */
+/** The 3 music tabs. */
+export const MUSIC_TABS = [
+  { key: "request", label: "Live Playlist" },
+  { key: "resources", label: "Resources" },
+  { key: "more", label: "More" },
+] as const;
+
+/** The tab bar itself, the same as the one on kinsppl.com. It sits in the bottom bar, under the search bar (like Apple Music's tab bar under its player). */
 export function MusicTabBar({ tabs }: { tabs: readonly { key: string; label: string }[] }) {
   const { active, setActive } = useTabs();
   return (

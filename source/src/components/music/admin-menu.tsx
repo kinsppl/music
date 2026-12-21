@@ -178,7 +178,7 @@ export function SongMenu({ kind, id, title, onDark = false }: { kind: "request" 
       )}
       {asking && <PasswordSheet action={action} id={id} title={title} onClose={() => setAsking(false)} onDone={() => setDone(WORDS[action].done)} />}
       {done && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(96px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(154px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
           <p role="status" className="rounded-full bg-ink px-5 py-3 text-[15px] leading-5 font-medium text-white shadow-[0_8px_24px_rgb(0_0_0/0.28)]">
             {done}
           </p>
@@ -403,7 +403,7 @@ export function RoomMenu() {
         )}
       {asking && <PasswordSheet action={asking} id="" title="Everyone's queue and speakers follow this." onClose={() => setAsking(null)} onDone={() => setDone(WORDS[asking].done)} />}
       {done && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(96px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(154px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
           <p role="status" className="rounded-full bg-ink px-5 py-3 text-[15px] leading-5 font-medium text-white shadow-[0_8px_24px_rgb(0_0_0/0.28)]">
             {done}
           </p>
