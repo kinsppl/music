@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ClipboardPaste, Copy, CreditCard, Link2, Music, Pencil, Play, Share, Square, Undo2, X } from "lucide-react"; // no design-system icons for these yet
 import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
-import { HeartOutline, Search } from "@/components/icons";
+import { Search } from "@/components/icons";
 import { RingButton } from "@/components/music/ring-button";
 import { BottomSheetTile, useSheetBack, useSheetGuard } from "@/components/music/bottom-sheet";
 import { FounderSheetContent } from "@/components/music/founder-sheet";
@@ -116,12 +116,10 @@ export function LiveSearchSheet() {
           Search and request a song
         </BottomSheetTile>
         <ExtrasNoticeSheet />
-        <div className="shrink-0">
-          {/* Navy neumorphic circle: soft light edge on top, deeper shadow below, a white heart outline. */}
-          <BottomSheetTile label="Support us. Opens the about and donation sheet" triggerRef={founderOpener} className="grid size-[53px]! cursor-pointer place-items-center rounded-full bg-[linear-gradient(145deg,#0a1a4d,#000d33)] text-white shadow-[0_6px_16px_rgb(0_13_51/0.35),inset_1px_1px_1px_rgb(255_255_255/0.18)] active:shadow-[inset_3px_3px_7px_rgb(0_0_0/0.45),inset_-2px_-2px_5px_rgb(255_255_255/0.12)]" sheet={<FounderSheetContent />}>
-            <HeartOutline className="size-7" />
-          </BottomSheetTile>
-        </div>
+        {/* The about-and-donation sheet. Its heart button left the bar: the Support us buttons (More tab, snackbar) open it. */}
+        <BottomSheetTile label="Support us. Opens the about and donation sheet" triggerRef={founderOpener} className="hidden" sheet={<FounderSheetContent />}>
+          <span />
+        </BottomSheetTile>
       </div>
       {/* The 3 tabs, under the search bar (search above, tabs below, like Apple Music's player above its tab bar). */}
       <nav aria-label="Sections" className="pointer-events-auto mx-auto mt-2.5 flex w-full max-w-[430px] px-4">
