@@ -547,7 +547,7 @@ function AutoInfo() {
   return (
     <BottomSheetTile triggerRef={opener} label="Auto songs" className="hidden" sheet={
       <div ref={body} className="flex flex-col gap-4">
-        <p className="text-[17px] leading-6 font-semibold text-ink">When no one adds a song, we play our own picks.</p>
+        <p className="text-[15px] leading-[22px] font-semibold text-ink">Our picks play until someone adds a song.</p>
         <button type="button" onClick={() => { body.current?.closest("dialog")?.close(); window.dispatchEvent(new Event("kinsmusic:open-search")); }} className="b primary big w-full cursor-pointer">Add your song</button>
       </div>
     }>

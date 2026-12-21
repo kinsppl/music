@@ -16,8 +16,8 @@ import type { ReactNode } from "react";
 
 const SITE = "https://kinsppl.com/";
 
-/** The raised round button in the page colour (the K and Store buttons on kinsppl.com); used for the profile circle. */
-const LOGO = "bg-[var(--color-app)] border border-black/[0.04] shadow-[4px_4px_8px_rgb(0_0_0/0.10),-4px_-4px_8px_rgb(255_255_255/0.90)]";
+/** The round button in the page colour, with a soft dark shadow only (no white glow over content behind it) (the K and Store buttons on kinsppl.com); used for the profile circle. */
+const LOGO = "bg-[var(--color-app)] border border-black/[0.04] shadow-[0_4px_10px_rgb(0_0_0/0.10),0_1px_2px_rgb(0_0_0/0.06)]";
 
 /** The quiet profile circle: for guests it opens Google sign-up; once signed in it opens their account. */
 function Account() {
