@@ -2,6 +2,7 @@ import { Check } from "lucide-react"; // no design-system icon for this yet
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { ScrollChevron } from "@/components/music/scroll-chevron";
+import { ConsentSwitchBar } from "@/components/music/consent";
 import type { ReactNode } from "react";
 
 // The shared layout for the Privacy Policy and Terms of Service: a short summary, a list of sections
@@ -84,9 +85,11 @@ export function LegalPage({ title, effective, summary, intro, sections, extra }:
           <a href={`mailto:${EMAIL}`} className="underline underline-offset-2">Contact</a>
         </footer>
       </div>
-      <div className="fixed right-4 bottom-[max(20px,env(safe-area-inset-bottom))] z-30">
+      {/* The scroll chevron floats above the switch bar, as on the music page. */}
+      <div className="fixed right-4 bottom-[calc(max(14px,env(safe-area-inset-bottom))+88px)] z-30">
         <ScrollChevron scope="page" />
       </div>
+      <ConsentSwitchBar />
     </main>
   );
 }
