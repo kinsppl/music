@@ -38,7 +38,7 @@ export function FounderSheetContent() {
       <section className="flex flex-col gap-3.5" aria-label="About the founder">
         {/* A short wide banner that shows the face, so the text starts higher. */}
         <div className={`${PHOTO_CARD} aspect-[2/1]`}>
-          <Image src="/music/music/founder-jaywhy.webp" alt="Jaywhy in a blue cloak, smiling" fill sizes="(min-width: 768px) 400px, 100vw" className="object-cover object-[50%_32%]" />
+          <Image src="/music/founder-jaywhy.webp" alt="Jaywhy in a blue cloak, smiling" fill sizes="(min-width: 768px) 400px, 100vw" className="object-cover object-[50%_32%]" />
         </div>
         <Card>
           <h2 className={H2}>Hi, I&rsquo;m Jaywhy, let&rsquo;s connect</h2>

@@ -29,7 +29,7 @@ export async function noiseReportRoute(request, env, fetcher, respond, now = () 
     if (!reason || [...note].length > 500 || [...contact].length > 200 || typeof b?.token !== 'string') return respond({error:'Invalid report'},400);
     const v = await fetcher('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:b.token})});
     const proof = await v.json();
-    if (!v.ok || !proof.success || (env.TURNSTILE_HOSTNAME && proof.hostname !== env.TURNSTILE_HOSTNAME)) return respond({error:'Verification failed'},403);
+    if (!v.ok || !proof.success || (env.TURNSTILE_HOSTNAME&&!String(env.TURNSTILE_HOSTNAME).split(',').map(h=>h.trim()).includes(proof.hostname))) return respond({error:'Verification failed'},403);
     const date = now(), limit = noiseLimit(date), when = torontoParts(date).label;
     const reading = peak === null
       ? 'No sound reading (they did not measure)'

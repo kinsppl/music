@@ -43,7 +43,10 @@ jobs:
           old=call(base+"/"+source)
           required=set("ALLOWED_ORIGINS GUEST_HASH_SECRET PUBLIC_SITE_URL STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY SUPABASE_URL TELEGRAM_ADMIN_ID TELEGRAM_BOT_TOKEN TELEGRAM_WEBHOOK_SECRET TURNSTILE_HOSTNAME TURNSTILE_SECRET YOUTUBE_API_KEY".split())
           assert required <= {b["name"] for b in old["bindings"]}
-          bindings=[{"name":n,"type":"inherit","version_id":source} for n in sorted(required)]+[{"name":"AI","type":"ai"}]
+          # The site moved to music.kinsppl.com (GitHub forwards kinsppl.github.io/music there), so these
+          # three settings are set here for both addresses instead of copied from the old version.
+          site={"ALLOWED_ORIGINS":"https://music.kinsppl.com,https://kinsppl.github.io","TURNSTILE_HOSTNAME":"music.kinsppl.com,kinsppl.github.io","PUBLIC_SITE_URL":"https://music.kinsppl.com/"}
+          bindings=[{"name":n,"type":"inherit","version_id":source} for n in sorted(required) if n not in site]+[{"name":n,"type":"plain_text","text":v} for n,v in site.items()]+[{"name":"AI","type":"ai"}]
           # Secrets added later in the Cloudflare dashboard (ADMIN_PASSWORD): carry each one over from the
           # newest version that has it, so a new upload never drops it.
           optional=["ADMIN_PASSWORD"]
