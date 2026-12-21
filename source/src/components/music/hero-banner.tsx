@@ -73,7 +73,7 @@ function Card({
   address: string;
   children: ReactNode;
 }) {
-  const { available } = useRadio();
+  const { available, listening } = useRadio();
   const { queue } = useLiveQueue();
   const place = queue?.session.venue || venue;
   // Preview build (no server): the banner as it was, with the song and the sound wave.
@@ -98,10 +98,16 @@ function Card({
     </a>
   );
   const pill = <LiveStatus live={Boolean(queue)} paused={Boolean(queue?.playback?.paused_at)} />;
-  const circle = (c = "") => <RadioButton className={c} />;
+  // The round Play circle with one word under it, so it says what it does (like the round buttons on the iPhone call screen).
+  const circle = (c = "") => (
+    <span className="flex shrink-0 flex-col items-center gap-1">
+      <RadioButton className={cn("size-12", c)} />
+      <span aria-hidden className="text-[12px] leading-4 font-semibold text-white/80">{listening ? "Pause" : "Listen"}</span>
+    </span>
+  );
   // Smaller bunny so the card is shorter. The video below keeps its 200px minimum (YouTube's rule).
   const bunny = <Bunny className={cn("w-[30%] max-w-[124px] shrink-0 self-end", BUNNY_FADE)} />;
-  const hint = <p className="self-center text-[14px] leading-5 font-semibold text-white/55">Starting the music…</p>;
+  const hint = <p className="self-center text-[14px] leading-5 font-semibold text-white/55">{queue?.playback?.paused_at ? "Paused" : "Starting the music…"}</p>;
 
   // Design 1: classic navy banner, as it was. Bunny top right, circle and text on the left, player below.
   return (
@@ -110,10 +116,10 @@ function Card({
       <RoomMenu />
       <div className="flex items-stretch">
         <div className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 text-white">
+          {circle()}
           <div className="flex min-w-0 flex-col items-start gap-2">
             {pill}
             {name("decoration-white/30")}
-            {circle()}
           </div>
         </div>
         {bunny}
