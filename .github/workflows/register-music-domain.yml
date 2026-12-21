@@ -1,0 +1,37 @@
+name: Register music custom domain without changing DNS
+on:
+  push:
+    paths: ['.github/workflows/register-music-domain.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Register only music.kinsppl.com with existing Pages project
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error
+          url='https://api.cloudflare.com/client/v4/accounts/cd7af865d6f59de06442e50b68a60973/pages/projects/kinsmusic-frontend/domains'
+          headers={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN'],'Content-Type':'application/json'}
+          def call(url,method='GET',data=None):
+              req=urllib.request.Request(url,data=json.dumps(data).encode() if data else None,method=method,headers=headers)
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as r: return json.load(r)
+              except urllib.error.HTTPError as e:
+                  print('HTTP',e.code,e.read().decode()); raise
+          name='music.kinsppl.com'
+          result=call(url)
+          assert result['success']
+          domain=next((x for x in result['result'] if x['name']==name),None)
+          if not domain:
+              result=call(url,'POST',{'name':name})
+              assert result['success']
+              domain=result['result']
+          print(json.dumps(domain))
+          assert domain['name']==name
+          PY
