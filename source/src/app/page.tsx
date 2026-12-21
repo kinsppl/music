@@ -2,6 +2,7 @@ import { BriefcaseBusiness, Calendar, DollarSign, Download, Mail } from "lucide-
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { HeartOutline, InstagramIcon, KinspeopleWordmark } from "@/components/icons";
 import { Card } from "@/components/dashboard/ui";
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
@@ -163,6 +164,12 @@ export default function MusicPage() {
                   </a>
                 ))}
               <ShareButton title="Kinsmusic" url={SHARE_URL} className="b secondary w-full cursor-pointer gap-2" />
+                {/* The legal pages and privacy choices, always open to everyone. */}
+                <p className="flex flex-wrap gap-x-3 gap-y-1 text-[13px] leading-[18px] text-muted">
+                  <Link href="/privacy" className="underline underline-offset-2">Privacy Policy</Link>
+                  <Link href="/terms" className="underline underline-offset-2">Terms of Service</Link>
+                  <Link href="/privacy#choices" className="underline underline-offset-2">Privacy choices</Link>
+                </p>
                 <p className="text-[13px] leading-[18px] text-muted">&copy; 2026 Kinspeople</p>
               </footer>
             }

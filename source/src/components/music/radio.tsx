@@ -1,5 +1,6 @@
 "use client";
 
+import { acceptConsent } from "@/components/music/consent";
 import {
   createContext,
   useCallback,
@@ -420,7 +421,12 @@ function LiveRadio({ children }: { children: ReactNode }) {
   );
 
   const toggle = useCallback(
-    () => (listening ? stop() : start()),
+    // Pressing Play is using Kinsmusic, so it records the Privacy and Terms yes shown on the page.
+    () => {
+      if (listening) return stop();
+      acceptConsent();
+      return start();
+    },
     [listening, start, stop],
   );
   const value = useMemo<Radio>(
