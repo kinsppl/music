@@ -1,5 +1,7 @@
 "use client";
 
+import { X } from "lucide-react"; // no design-system icon for a close cross yet
+import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTabs } from "@/components/music/tabs-context";
 import { OPEN_NOISE_REPORT } from "@/components/music/noise-report";
@@ -9,12 +11,28 @@ import { OPEN_NOISE_REPORT } from "@/components/music/noise-report";
  * `opens`, glides down to the element with the id `scrollTo`, then opens the
  * noise report sheet.
  */
-export function NoiseBanner({ text, link, opens, scrollTo }: { text: string; link: string; opens: string; scrollTo?: string }) {
+const SEEN = "kinsmusic_noise_banner_seen";
+
+/** Shown on the first visit only, and the X hides it right away. The report stays in the More tab. */
+export function NoiseBanner({ text, link, opens, scrollTo, className }: { text: string; link: string; opens: string; scrollTo?: string; className?: string }) {
   const { setActive } = useTabs();
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem(SEEN)) {
+        setShow(true);
+        localStorage.setItem(SEEN, "1");
+      }
+    } catch {
+      setShow(true);
+    }
+  }, []);
+  if (!show) return null;
   return (
-    <div className="bg-accent-soft px-4 py-2.5 md:px-6">
-    <div className="mx-auto flex w-full max-w-[430px] items-center justify-between gap-3 md:max-w-[1080px]">
-      <p className="min-w-0 text-[14px] leading-5 font-semibold text-ink">{text}</p>
+    <div className={className}>
+    <div className="bg-accent-soft py-2.5 pr-2 pl-4 md:px-6">
+    <div className="mx-auto flex w-full max-w-[430px] items-center gap-3 md:max-w-[1080px]">
+      <p className="min-w-0 flex-1 text-[14px] leading-5 font-semibold text-ink">{text}</p>
       <button
         type="button"
         onClick={() => {
@@ -30,6 +48,10 @@ export function NoiseBanner({ text, link, opens, scrollTo }: { text: string; lin
       >
         {link}
       </button>
+      <button type="button" onClick={() => setShow(false)} aria-label="Close" className="-ml-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-ink/70 hover:text-ink">
+        <X className="size-[18px]" aria-hidden />
+      </button>
+    </div>
     </div>
     </div>
   );

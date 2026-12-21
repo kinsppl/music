@@ -118,3 +118,23 @@ export function formatTimeLeft(ms: number): string {
   const m = totalMin % 60;
   return h ? `${h} h ${m} min` : `${m} min`;
 }
+
+/**
+ * A YouTube title without the upload extras: "(Official Music Video)", "[Lyrics]", "Audio",
+ * "HD", @handles and #tags. The song name and the artist stay.
+ */
+const EXTRAS = "official|music\\s*video|video|audio|lyrics?|lyric\\s*video|visuali[sz]er|hd|hq|4k|m\\/?v|remaster(?:ed)?|with\\s+lyrics";
+export function cleanTitle(title: string): string {
+  const t = title
+    .replace(new RegExp(`[(\\[【]([^)\\]】]*\\b(?:${EXTRAS})\\b[^)\\]】]*)[)\\]】]`, "gi"), " ")
+    .replace(/\bofficial\s+(?:music\s+)?(?:video|audio|lyric\s+video|visuali[sz]er)\b/gi, " ")
+    .replace(/(^|\s)[@#][\w.]+/g, " ")
+    .replace(/\s*[|｜]\s*(?:[^|｜]*\b(?:official|lyrics?|video|audio)\b[^|｜]*)$/i, " ")
+    .replace(/\s+(?:hd|hq|4k)\s*$/i, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/[\s\-–—|:·,]+$/g, "")
+    .replace(/\s+(?:w\/|ft\.?|feat\.?|with)$/i, "")
+    .replace(/[\s\-–—|:·,]+$/g, "")
+    .trim();
+  return t || title;
+}

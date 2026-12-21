@@ -24,7 +24,7 @@ export function DonateSheetContent() {
   const typed = Math.round(Number(custom.replace(/[^0-9.]/g, "")) * 100) / 100;
   const amount = choice === "custom" ? typed : choice;
   const valid = Number.isFinite(amount) && amount >= MIN && amount <= MAX;
-  const label = valid ? `Donate $${Number.isInteger(amount) ? amount : amount.toFixed(2)}` : "Donate";
+  const label = "Donate";
   const [token,setToken]=useState(""),[round,setRound]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(""),[amountError,setAmountError]=useState("");
   async function donate(){setBusy(true);setError("");setAmountError("");try{if(!valid){setAmountError(amount > MAX ? `That’s more than we can take at once. Try $${MAX.toLocaleString()} or less.` : `The smallest gift is $${MIN}.`);setBusy(false);return;}const d=await musicApi("/api/donations/checkout",{amount_cents:Math.round(amount*100),token});location.assign(d.url);}catch(e){setError(e instanceof Error?e.message:"Checkout unavailable");setToken("");setRound(v=>v+1);}finally{setBusy(false);}}
   const button =

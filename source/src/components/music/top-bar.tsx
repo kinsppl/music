@@ -3,7 +3,6 @@
 import { UserRound } from "lucide-react"; // no design-system icon for a person yet
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
 import { liveConfigured, useGuestAccount } from "@/components/music/live-api";
-import { RingButton } from "@/components/music/ring-button";
 import { ChevronLeft } from "@/components/icons";
 import { cn } from "@/lib/format";
 import Link from "next/link";
@@ -11,7 +10,7 @@ import type { ReactNode } from "react";
 
 /*
  * The top bar from kinsppl.com: a round raised back button to kinsppl.com with the Kinsmusic
- * logo beside it, the section tabs in the middle, and Get started on the right (Kinsmusic has
+ * logo beside it, the section tabs in the middle, and the profile circle on the right (Kinsmusic has
  * no Store button). Kinsmusic is a Kinsppl product, so it wears the same bar.
  */
 
@@ -20,11 +19,16 @@ const SITE = "https://kinsppl.com/";
 /** The raised round button in the page colour (the K and Store buttons on kinsppl.com); used for the profile circle. */
 const LOGO = "bg-[var(--color-app)] border border-black/[0.04] shadow-[4px_4px_8px_rgb(0_0_0/0.10),-4px_-4px_8px_rgb(255_255_255/0.90)]";
 
-/** Get started for guests (opens Google sign-up), or their profile circle once signed in. */
+/** The quiet profile circle: for guests it opens Google sign-up; once signed in it opens their account. */
 function Account() {
   const { token, signIn, signOut } = useGuestAccount();
-  if (!liveConfigured) return <RingButton>Get started</RingButton>;
-  if (!token) return <RingButton onClick={signIn}>Get started</RingButton>;
+  // Guests see the same quiet profile circle; tapping it opens the sign-up.
+  if (!liveConfigured || !token)
+    return (
+      <button type="button" onClick={liveConfigured ? signIn : undefined} aria-label="Sign in" className={cn(LOGO, "grid size-12 shrink-0 cursor-pointer place-items-center rounded-full text-black/80 hover:text-black md:size-[60px]")}>
+        <UserRound className="size-[22px] md:size-[26px]" aria-hidden />
+      </button>
+    );
   return (
     <BottomSheetTile
       label="Your account"

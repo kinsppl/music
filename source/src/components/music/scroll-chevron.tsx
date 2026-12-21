@@ -16,6 +16,9 @@ const NEAR_END = 120;
 export function ScrollChevron({ scope, className }: { scope: "page" | "parent"; className?: string }) {
   const self = useRef<HTMLButtonElement>(null);
   const [atEnd, setAtEnd] = useState(false);
+  // Hidden while the guest scrolls by hand (it would cover what they are reading); back when scrolling stops.
+  const [moving, setMoving] = useState(false);
+  const tapped = useRef(0);
 
   const area = useCallback((): HTMLElement | null => {
     if (scope === "page") return document.scrollingElement as HTMLElement;
@@ -31,18 +34,31 @@ export function ScrollChevron({ scope, className }: { scope: "page" | "parent"; 
       const el = area();
       if (el) setAtEnd(el.scrollHeight > el.clientHeight && el.scrollTop + el.clientHeight >= el.scrollHeight - NEAR_END);
     };
+    let rest: number | undefined;
+    const onScroll = (e: Event) => {
+      check();
+      const el = area();
+      const mine = scope === "page" ? e.target === document || e.target === el : e.target === el;
+      // Its own tap scrolls too: keep it visible then, so it can be tapped again.
+      if (!mine || Date.now() - tapped.current < 900) return;
+      setMoving(true);
+      window.clearTimeout(rest);
+      rest = window.setTimeout(() => setMoving(false), 400);
+    };
     check();
-    document.addEventListener("scroll", check, { capture: true, passive: true });
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     window.addEventListener("resize", check);
     return () => {
-      document.removeEventListener("scroll", check, { capture: true });
+      window.clearTimeout(rest);
+      document.removeEventListener("scroll", onScroll, { capture: true });
       window.removeEventListener("resize", check);
     };
-  }, [area]);
+  }, [area, scope]);
 
   const go = () => {
     const el = area();
     if (!el) return;
+    tapped.current = Date.now();
     if (atEnd) return el.scrollTo({ top: 0, behavior: "smooth" });
     // One page at a time, like a browser's Page Down: 87.5% of what is actually visible (the part not
     // covered by a sticky top bar or the fixed bottom bar), so a little of the last screen stays in view.
@@ -72,7 +88,7 @@ export function ScrollChevron({ scope, className }: { scope: "page" | "parent"; 
       type="button"
       onClick={go}
       aria-label={atEnd ? "Back to the top" : "Scroll to the next section"}
-      className={cn("liquid-glass grid size-11 cursor-pointer place-items-center rounded-full text-ink active:scale-95", className)}
+      className={cn("liquid-glass grid size-11 cursor-pointer place-items-center rounded-full text-ink transition-opacity duration-200 active:scale-95", moving && "pointer-events-none opacity-0", className)}
     >
       {atEnd ? (
         <ChevronUp className="size-6" strokeWidth={2.25} aria-hidden />
