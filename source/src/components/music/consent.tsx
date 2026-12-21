@@ -8,7 +8,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
 import { RingButton } from "@/components/music/ring-button";
@@ -63,7 +62,6 @@ export function useConsent(): boolean | null {
   return agreed;
 }
 
-const ROW = "flex items-center justify-between gap-3 py-3 text-[15px] leading-[22px] font-medium text-ink";
 const LINK = "underline underline-offset-2 font-medium text-ink";
 
 /** The one-line notice above the request button. The policy links open in a new tab, so the page and its music keep going. */
@@ -132,7 +130,7 @@ export function ConsentGate() {
     return () => window.removeEventListener(OPEN, onAsk);
   }, []);
   return (
-    <BottomSheetTile triggerRef={opener} label="Request a song, live. Free" className="hidden" sheet={<ConsentSheetBody next={next} />}>
+    <BottomSheetTile triggerRef={opener} label="Free $0.00 live song requests" className="hidden" sheet={<ConsentSheetBody next={next} />}>
       <span />
     </BottomSheetTile>
   );
@@ -141,15 +139,13 @@ export function ConsentGate() {
 function ConsentSheetBody({ next }: { next: Next }) {
   const root = useRef<HTMLDivElement>(null);
   const cta = next === "play" ? "Agree and play" : "Agree and request a song";
+  const link = "underline underline-offset-2";
   return (
-    <div ref={root} className="flex flex-col gap-4">
-      {/* 1 picture, 2 price, 3 title, 4 one short line, 5 the main button, then the policies below it. */}
-      <Image src="/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="mx-auto -mt-2 h-auto w-[170px]" />
-      <div className="flex flex-col items-center gap-2 text-center">
-        <span className="rounded-full bg-[#e3f5e8] px-2.5 py-0.5 text-[12px] leading-4 font-semibold tracking-[0.04em] text-[#1d6b34] uppercase">Free · $0.00</span>
-        <h2 className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em] text-ink">Request a song, live</h2>
-        <p className="text-[15px] leading-[22px] text-body">Pick any song and hear it play right here. Agree to the terms below to start.</p>
-      </div>
+    <div ref={root} className="flex flex-col items-center gap-3 text-center">
+      {/* Picture, title, one short line, the animated button, then the policy links. Every line fits on one line. */}
+      <Image src="/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="-mt-2 h-auto w-[130px]" />
+      <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em] whitespace-nowrap text-ink">Free $0.00 live song requests</h2>
+      <p className="-mt-1 text-[15px] leading-[22px] whitespace-nowrap text-body">Pick any song and hear it played here.</p>
       <RingButton
         label={cta}
         onClick={() => {
@@ -158,27 +154,13 @@ function ConsentSheetBody({ next }: { next: Next }) {
           // Then do what they came for.
           setTimeout(() => window.dispatchEvent(new Event(next === "play" ? "kinsmusic:play" : "kinsmusic:open-search")), 350);
         }}
-        className="h-[53px]! w-full cursor-pointer text-[16px] font-semibold text-ink"
+        className="mt-1 h-[53px]! w-full cursor-pointer text-[16px] font-semibold text-ink"
       >
         {cta}
       </RingButton>
-      <div className="card mt-2 flex flex-col divide-y divide-black/5 px-4 py-1">
-        <Link href="/privacy" className={ROW}>
-          Privacy Policy
-          <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
-        </Link>
-        <Link href="/terms" className={ROW}>
-          Terms of Service
-          <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
-        </Link>
-        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className={ROW}>
-          YouTube Terms of Service
-          <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
-        </a>
-      </div>
-      <p className="text-center text-[13px] leading-[18px] text-muted">
-        You can change this anytime in{" "}
-        <Link href="/privacy#choices" className="whitespace-nowrap underline underline-offset-2">Privacy choices</Link>.
+      <p className="text-[13px] leading-[18px] whitespace-nowrap text-muted">
+        <Link href="/privacy" className={link}>Privacy Policy</Link> · <Link href="/terms" className={link}>Terms</Link> ·{" "}
+        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className={link}>YouTube Terms</a>
       </p>
     </div>
   );
@@ -188,15 +170,9 @@ function ConsentSheetBody({ next }: { next: Next }) {
  * opens the Privacy and Terms sheet (it does not agree by itself). */
 export function ConsentBanner() {
   return (
-    <div className="flex flex-col items-start gap-2.5 rounded-xl bg-accent-tint px-3 py-3">
-      <div>
-        <p className="text-[14px] leading-5 font-semibold text-ink">Song names are hidden for now</p>
-        <p className="text-[13px] leading-[18px] text-body">
-          They come from YouTube, so please agree to our{" "}
-          <Link href="/privacy" className={LINK}>Privacy Policy</Link> and <Link href="/terms" className={LINK}>Terms</Link> first.
-        </p>
-      </div>
-      <button type="button" onClick={() => askForConsent()} className="b primary compact cursor-pointer">
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-accent-tint py-2 pr-2 pl-3">
+      <p className="truncate text-[14px] leading-5 font-semibold text-ink">Song names are hidden</p>
+      <button type="button" onClick={() => askForConsent()} className="b primary compact shrink-0 cursor-pointer whitespace-nowrap">
         Review and agree
       </button>
     </div>
