@@ -1,8 +1,7 @@
-import { BriefcaseBusiness, Calendar, DollarSign, Download, Mail } from "lucide-react"; // no design-system icons for these yet
+import { BriefcaseBusiness, DollarSign, Download, Mail } from "lucide-react"; // no design-system icons for these yet
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { HeartOutline, InstagramIcon, KinspeopleWordmark } from "@/components/icons";
 import { Card } from "@/components/dashboard/ui";
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
@@ -18,6 +17,7 @@ import { LiveLine, PlayerControls, PlayerProvider, UpNext } from "@/components/m
 import { PublishedBanners } from "@/components/music/published-banners";
 import { SongSearchBar } from "@/components/music/song-search-bar";
 import { ShareButton } from "@/components/preview/share-button";
+import { SiteFooter } from "@/components/music/site-footer";
 import { ConsentGate } from "@/components/music/consent";
 
 /*
@@ -97,18 +97,6 @@ const TABS = [
   { key: "more", label: "More" },
 ] as const;
 
-/** A one-line footer for the Live Playlist tab, where the full footer card is hidden. */
-function SimpleFooter() {
-  return (
-    <p className="mt-4 mb-14 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[13px] leading-[18px] text-muted">
-      <span>&copy; 2026 Jaywhynot Inc.</span>
-      <Link href="/privacy" className="underline underline-offset-2">Privacy</Link>
-      <Link href="/terms" className="underline underline-offset-2">Terms</Link>
-      <Link href="/privacy#choices" className="underline underline-offset-2">Privacy choices</Link>
-    </p>
-  );
-}
-
 export default function MusicPage() {
   return (
     <main className="min-h-dvh bg-app px-4 pb-28 md:px-6 md:pb-32" style={BLUE}>
@@ -139,53 +127,8 @@ export default function MusicPage() {
           </nav>
           <MusicTabs
             tabs={TABS}
-            hideFooterOn="request"
             footer={
-              <footer className="card mt-5 flex flex-col gap-4 p-[22px]">
-                <div className="flex items-center gap-3">
-                  <Image src="/preview/kinspeople-k.png" alt="" width={96} height={96} className="size-11 shrink-0 object-contain" />
-                  <div>
-                    <p className="text-[17px] leading-6 font-semibold tracking-[-0.01em] text-ink">Kinsmusic</p>
-                    <p className="text-[14px] leading-5 text-muted">By Kinspeople</p>
-                  </div>
-                </div>
-                <p className="text-[15px] leading-[22px] text-body">Every Kinsmusic party happens in a public place, open to everyone nearby.</p>
-                {/* Opens the booking calendar (Koalendar) in a bottom sheet. It is loaded as a page inside a frame, the same address as the embed code, so no outside script runs on this site. */}
-                <BottomSheetTile
-                  label="Chat with Jaywhy. Opens the booking calendar"
-                  className="b secondary w-full cursor-pointer gap-2"
-                  sheet={
-                    <div className="flex flex-col gap-3.5">
-                      <div className="overflow-hidden rounded-[26px] border-[3px] border-white bg-white shadow-[0_2px_12px_rgb(0_0_0/0.1)]">
-                        <iframe src={BOOKING_URL} title="Book a time with Jaywhy" loading="lazy" className="block h-[760px] w-full border-0 md:h-[680px]" />
-                      </div>
-                    </div>
-                  }
-                >
-                  <Calendar className="size-5" aria-hidden />
-                  <span>Chat with Jaywhy</span>
-                </BottomSheetTile>
-                  {/* Email, LinkedIn and Instagram (the contact buttons that have a link; the coffee one has none yet). */}
-                {CONTACT_LINKS.filter((link) => link.href && !link.filled).map(({ label, href, Icon }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    className="b secondary w-full cursor-pointer gap-2"
-                    {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  >
-                    <Icon className="size-5" aria-hidden />
-                    <span>{label}</span>
-                  </a>
-                ))}
-              <ShareButton title="Kinsmusic" url={SHARE_URL} className="b secondary w-full cursor-pointer gap-2" />
-                {/* The legal pages and privacy choices, always open to everyone. */}
-                <p className="flex flex-wrap gap-x-3 gap-y-1 text-[13px] leading-[18px] text-muted">
-                  <Link href="/privacy" className="underline underline-offset-2">Privacy Policy</Link>
-                  <Link href="/terms" className="underline underline-offset-2">Terms of Service</Link>
-                  <Link href="/privacy#choices" className="underline underline-offset-2">Privacy choices</Link>
-                </p>
-                <p className="text-[13px] leading-[18px] text-muted">&copy; 2026 Kinspeople</p>
-              </footer>
+              <SiteFooter />
             }
             panels={{
               request: (
@@ -193,7 +136,6 @@ export default function MusicPage() {
                   {/* The voice announcement button is hidden for now; the sheet and its code stay. */}
                   <UpNext />
                   <PublishedBanners />
-                  <SimpleFooter />
                 </>
               ),
               resources: (

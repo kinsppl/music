@@ -2,6 +2,7 @@ import { Check } from "lucide-react"; // no design-system icon for this yet
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { ScrollChevron } from "@/components/music/scroll-chevron";
+import { SiteFooter } from "@/components/music/site-footer";
 import type { ReactNode } from "react";
 
 // The shared layout for the Privacy Policy and Terms of Service: a short summary, a list of sections
@@ -76,13 +77,7 @@ export function LegalPage({ title, effective, summary, intro, sections, extra }:
         ))}
         {extra}
 
-        {/* A simple footer. */}
-        <footer className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-black/5 pt-5 text-center text-[13px] leading-[18px] text-muted">
-          <span>&copy; 2026 {OPERATOR}</span>
-          <Link href="/privacy" className="underline underline-offset-2">Privacy</Link>
-          <Link href="/terms" className="underline underline-offset-2">Terms</Link>
-          <a href={`mailto:${EMAIL}`} className="underline underline-offset-2">Contact</a>
-        </footer>
+        <SiteFooter />
       </div>
       <div className="fixed right-4 bottom-[max(20px,env(safe-area-inset-bottom))] z-30">
         <ScrollChevron scope="page" />
