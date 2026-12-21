@@ -20,18 +20,15 @@ const slug = (h: string) => h.toLowerCase().replace(/^\d+\.\s*/, "").replace(/[^
 export function LegalPage({ title, effective, summary, intro, sections, extra }: { title: string; effective: string; summary: string[]; intro: ReactNode[]; sections: LegalSection[]; extra?: ReactNode }) {
   return (
     <main className="min-h-dvh bg-app px-4 pb-20" style={{ "--color-accent": "#2e4b91", "--color-accent-tint": "#ebf1fb" } as React.CSSProperties}>
-      {/* A small top bar: back to the music, and which page this is. */}
-      <div className="sticky top-0 z-20 -mx-4 flex items-center gap-3 bg-app/90 px-4 py-3 backdrop-blur-md">
+      {/* The top bar: the round back chevron and the title of this page (as Apple's navigation bars do). */}
+      <div data-top-bar className="sticky top-0 z-20 -mx-4 flex items-center gap-3 bg-app/90 px-4 py-3 backdrop-blur-md">
         <Link href="/" aria-label="Back to Kinsmusic" className={`${ROUND} grid size-11 shrink-0 place-items-center rounded-full text-ink`}>
           <ChevronLeft className="size-6" aria-hidden />
         </Link>
-        <span className="text-[17px] leading-6 font-semibold text-ink">Kinsmusic</span>
+        <h1 className="text-[20px] leading-[26px] font-semibold tracking-[-0.02em] text-ink">{title}</h1>
       </div>
       <div className="mx-auto flex w-full max-w-[640px] flex-col gap-6 pt-2">
-        <header className="flex flex-col gap-1">
-          <h1 className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] text-ink">{title}</h1>
-          <p className="text-[14px] leading-5 text-muted">Effective {effective} · {OPERATOR}</p>
-        </header>
+        <p className="text-[14px] leading-5 text-muted">Effective {effective} · {OPERATOR}</p>
 
         {/* The short version: what most people want to know, in plain words. */}
         <section className="flex flex-col gap-3" aria-labelledby="short">

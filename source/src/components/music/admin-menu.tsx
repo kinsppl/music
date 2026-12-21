@@ -4,8 +4,9 @@
 // requests by day, and archived auto songs). Every change asks for the admin password, which only
 // the server knows (Worker secret ADMIN_PASSWORD); the page never stores it.
 
+import { SheetHeader } from "@/components/music/bottom-sheet";
 import Link from "next/link";
-import { Archive, EllipsisVertical, Pause, Play, RotateCcw, SkipForward, Trash2, X } from "lucide-react"; // no design-system icons for these yet
+import { Archive, EllipsisVertical, Pause, Play, RotateCcw, SkipForward, Trash2 } from "lucide-react"; // no design-system icons for these yet
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/format";
@@ -36,6 +37,7 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
   useEffect(() => {
     const d = dialog.current;
     d?.showModal();
+    d?.focus({ preventScroll: true });
     return () => d?.close();
   }, []);
   async function submit(e: FormEvent) {
@@ -69,15 +71,12 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
         if (e.target === dialog.current) dialog.current?.close();
       }}
       aria-label={w.title}
-      className="fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none rounded-t-[28px] bg-app p-0 text-ink shadow-[0_-8px_40px_rgb(0_0_0/0.25)] backdrop:bg-black/45 md:inset-0 md:m-auto md:h-fit md:max-w-[480px] md:rounded-[28px]"
+      tabIndex={-1}
+      className="fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none rounded-t-[28px] outline-none bg-app p-0 text-ink shadow-[0_-8px_40px_rgb(0_0_0/0.25)] backdrop:bg-black/45 md:inset-0 md:m-auto md:h-fit md:max-w-[480px] md:rounded-[28px]"
     >
-      <form onSubmit={submit} className="flex flex-col gap-4 px-4 pt-3 pb-[max(24px,env(safe-area-inset-bottom))]">
-        <div className="relative flex justify-center pb-1">
-          <span aria-hidden className="h-1.5 w-10 rounded-full bg-black/20" />
-          <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" className="absolute -top-1 right-0 grid size-9 cursor-pointer place-items-center text-ink active:opacity-60">
-            <X className="size-5" aria-hidden />
-          </button>
-        </div>
+      {/* The same top as every bottom sheet: grabber (drag down to close) and X. */}
+      <SheetHeader onClose={() => dialog.current?.close()} />
+      <form onSubmit={submit} className="flex flex-col gap-4 px-4 pt-2 pb-[max(24px,env(safe-area-inset-bottom))]">
         <div>
           <p className="text-[20px] leading-[26px] font-semibold">{w.title}</p>
           <p className="mt-1 line-clamp-2 text-[14px] leading-5 text-muted">{title}</p>

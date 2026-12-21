@@ -9,10 +9,10 @@ import Image from "next/image";
 import { InstagramIcon } from "@/components/icons";
 import { ScrollChevron } from "@/components/music/scroll-chevron";
 import { Card } from "@/components/dashboard/ui";
-import { BottomSheetTile } from "@/components/music/bottom-sheet";
+import { useSheetBack } from "@/components/music/bottom-sheet";
 import { DonateSheetContent } from "@/components/music/donate-sheet";
 import { RingButton } from "@/components/music/ring-button";
-import { useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 // The same classes as page.tsx.
 const H2 = "text-[22px] leading-7 font-semibold tracking-[-0.02em] md:text-[26px] md:leading-8";
@@ -32,7 +32,33 @@ const FUTURES = [
 ];
 
 export function FounderSheetContent() {
-  const opener = useRef<HTMLButtonElement>(null);
+  // Two steps in one sheet: about the founder, then the donation step. "Buy me a coffee" slides the
+  // same sheet sideways to the next step (no second sheet); the Back chevron at the top slides back.
+  const [step, setStep] = useState<"about" | "donate">("about");
+  const back = useCallback(() => setStep("about"), []);
+  useSheetBack(step === "donate" ? back : null);
+  const view = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const el = view.current;
+    if (!el) return;
+    el.closest("dialog")?.scrollTo({ top: 0 });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const from = step === "donate" ? "40%" : "-40%";
+    el.animate([{ transform: `translateX(${from})`, opacity: 0 }, { transform: "translateX(0)", opacity: 1 }], { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+  }, [step]);
+  return (
+    <div ref={view}>
+      {step === "donate" ? <DonateSheetContent /> : <AboutStep onDonate={() => setStep("donate")} />}
+    </div>
+  );
+}
+
+function AboutStep({ onDonate }: { onDonate: () => void }) {
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-3.5" aria-label="About the founder">
@@ -73,16 +99,13 @@ export function FounderSheetContent() {
         </div>
       </section>
 
-      {/* Stays at the bottom of the sheet while it scrolls: opens the donation sheet on top. */}
+      {/* Stays at the bottom of the sheet while it scrolls: goes to the donation step. */}
       <div className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-app via-app to-transparent px-4 pt-6 pb-[max(12px,env(safe-area-inset-bottom))]">
         <ScrollChevron scope="parent" className="absolute -top-10 right-4" />
-        {/* The animated ring button (the same as "Get started"), opening a hidden donation sheet. */}
-        <RingButton label="Buy me a coffee. Opens the donation sheet" onClick={() => opener.current?.click()} className="h-[53px]! w-full cursor-pointer text-[16px] font-semibold text-ink">
+        {/* The animated ring button (the same as "Get started"): slides to the donation step. */}
+        <RingButton label="Buy me a coffee" onClick={onDonate} className="h-[53px]! w-full cursor-pointer text-[16px] font-semibold text-ink">
           Buy me a coffee
         </RingButton>
-        <BottomSheetTile triggerRef={opener} label="Buy me a coffee" className="hidden" sheet={<DonateSheetContent />}>
-          <span />
-        </BottomSheetTile>
       </div>
     </div>
   );
