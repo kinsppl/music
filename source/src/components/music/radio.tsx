@@ -505,15 +505,12 @@ export function RadioButton({ className }: { className?: string }) {
       }
       aria-pressed={listening}
       className={cn(
-        "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[#000d33] shadow-[0_2px_8px_rgb(0_0_0/0.35)] active:scale-95",
+        "flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-white pr-4 pl-3 text-[15px] leading-5 font-semibold text-[#000d33] shadow-[0_2px_8px_rgb(0_0_0/0.35)] active:scale-95",
         className,
       )}
     >
-      {listening ? (
-        <PauseFilled aria-hidden className="size-[45%]" />
-      ) : (
-        <PlayFilled aria-hidden className="size-[45%] translate-x-[6%]" />
-      )}
+      {listening ? <PauseFilled aria-hidden className="size-3.5" /> : <PlayFilled aria-hidden className="size-3.5" />}
+      <span aria-hidden>{listening ? "Pause" : "Listen"}</span>
     </button>
   );
 }

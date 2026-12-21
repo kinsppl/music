@@ -106,9 +106,8 @@ export default function MusicPage() {
       {/* The same top bar as kinsppl.com. The music tabs sit under the bunny card. */}
       <TopBar />
       {/* The noise banner: thin, edge to edge, square corners, right under the top bar. */}
-      <div className="-mx-4 mt-3 mb-3 md:-mx-6 md:mt-5 md:mb-5">
-        <NoiseBanner text="Help us reduce noise harm" link="Send a report" opens="more" scrollTo="noise-limit" />
-      </div>
+      <NoiseBanner className="-mx-4 mt-3 md:-mx-6 md:mt-5" text="Help us reduce noise harm" link="Send a report" opens="more" scrollTo="noise-limit" />
+      <div className="h-3 md:h-5" aria-hidden />
       <div className="mx-auto grid w-full max-w-[430px] items-start gap-3 md:max-w-[1080px] md:grid-cols-[320px_minmax(0,1fr)] md:gap-8 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-10">
         {/* The photo and name. Fixed on the left from tablets up while the rest scrolls. */}
         <header className="md:sticky md:top-[112px]">
@@ -145,7 +144,7 @@ export default function MusicPage() {
                 <div className="grid grid-cols-2 items-stretch gap-3">
                   {/* A smaller gradient card: tapping it opens the partner sheet. */}
                   <BottomSheetTile
-                    label="Share your brand with +1000 local views a day, partner with us. Opens the partner sheet"
+                    label="Share your brand with your neighbours, partner with us. Opens the partner sheet"
                     className="card flex h-full min-h-[176px] w-full cursor-pointer flex-col justify-between gap-5 bg-gradient-to-br from-[#2e4b91] via-[#3f66c4] to-[#7fa8ff] p-4 text-left text-white transition-transform active:scale-[0.98]"
                   sheet={
                     <>
@@ -214,7 +213,7 @@ export default function MusicPage() {
                     </>
                   }
                   >
-                    <p className="text-[17px] leading-[1.2] font-semibold tracking-[-0.02em]">Share your brand with +1000 local views a day</p>
+                    <p className="text-[17px] leading-[1.2] font-semibold tracking-[-0.02em]">Share your brand with your neighbours</p>
                     {/* The same dark liquid glass pill as on the Kinspeople cards. It is a look-alike button: the whole card opens the sheet. */}
                     <span className="liquid-glass-clear bg-[rgb(0_0_0/0.3)]! [background-image:linear-gradient(180deg,rgb(255_255_255/0.16),rgb(255_255_255/0.02)_50%,rgb(255_255_255/0.08))]! border-white/40! shadow-[inset_0_0.5px_0.5px_rgb(255_255_255/0.55),0_2px_8px_rgb(0_0_0/0.18)]! self-start rounded-full px-3.5 py-1.5 text-[14px] leading-5 font-medium whitespace-nowrap">
                       Partner with us
