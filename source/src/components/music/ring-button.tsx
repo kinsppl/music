@@ -11,7 +11,7 @@ import { cn } from "@/lib/format";
  */
 
 const FPS = 60; // the recording's own speed
-const DRAW_FPS = 30; // how often we repaint the ring
+const DRAW_FPS = 15; // how often we repaint the ring (lower = smoother page on phones)
 const FADE = 0.4; // seconds of cross-fade from the last frame back to the first
 
 type Ring = { data: Uint8ClampedArray; w: number; h: number };
