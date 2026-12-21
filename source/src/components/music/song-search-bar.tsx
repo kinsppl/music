@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { ChevronLeft, HeartOutline, Search } from "@/components/icons";
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
-import { DonateSheetContent } from "@/components/music/donate-sheet";
+import { FounderSheetContent } from "@/components/music/founder-sheet";
 import { useSongRequest } from "@/components/music/player";
 import { useTabs } from "@/components/music/tabs-context";
 import { PrioritySheetContent } from "@/components/music/priority-sheet";
@@ -282,7 +282,7 @@ function PreviewSearch() {
             <BottomSheetTile
               label="Donate. Opens the donation sheet"
               className="liquid-glass-clear bg-[rgb(8_14_32/0.74)]! [background-image:linear-gradient(180deg,rgb(255_255_255/0.2),rgb(255_255_255/0.03)_50%,rgb(255_255_255/0.1))]! border-white/30! shadow-[inset_0_0.5px_0.5px_rgb(255_255_255/0.5),0_8px_24px_rgb(0_0_0/0.32)]! grid size-14 cursor-pointer place-items-center rounded-full text-white transition-transform active:scale-95"
-              sheet={<DonateSheetContent />}
+              sheet={<FounderSheetContent />}
             >
               <HeartOutline className="size-8" />
             </BottomSheetTile>

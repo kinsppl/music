@@ -8,7 +8,7 @@ import { flushSync } from "react-dom";
 import { HeartOutline, Search } from "@/components/icons";
 import { RingButton } from "@/components/music/ring-button";
 import { BottomSheetTile, useSheetBack, useSheetGuard } from "@/components/music/bottom-sheet";
-import { DonateSheetContent } from "@/components/music/donate-sheet";
+import { FounderSheetContent } from "@/components/music/founder-sheet";
 import { speakAnnouncement } from "@/components/music/announcement-speech";
 import { cn } from "@/lib/format";
 import { ExtrasNoticeSheet } from "@/components/music/extras-notices";
@@ -59,6 +59,13 @@ function isQuota(message: string) {
  */
 export function LiveSearchSheet() {
   const opener = useRef<HTMLButtonElement>(null);
+  // "Support us" in the snackbar opens the same sheet as the heart button.
+  const founderOpener = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const open = () => founderOpener.current?.click();
+    window.addEventListener("kinsmusic:open-founder", open);
+    return () => window.removeEventListener("kinsmusic:open-founder", open);
+  }, []);
   // The "Search and request a song" tile in the queue opens this same sheet.
   useEffect(() => {
     const open = () => opener.current?.click();
@@ -98,7 +105,7 @@ export function LiveSearchSheet() {
         <ExtrasNoticeSheet />
         <div className="shrink-0">
           {/* Navy neumorphic circle: soft light edge on top, deeper shadow below, a white heart outline. */}
-          <BottomSheetTile label="Donate. Opens the donation sheet" className="grid size-[53px]! cursor-pointer place-items-center rounded-full bg-[linear-gradient(145deg,#0a1a4d,#000d33)] text-white shadow-[5px_5px_12px_rgb(0_13_51/0.35),-4px_-4px_10px_rgb(255_255_255/0.9),inset_1px_1px_1px_rgb(255_255_255/0.18)] active:shadow-[inset_3px_3px_7px_rgb(0_0_0/0.45),inset_-2px_-2px_5px_rgb(255_255_255/0.12)]" sheet={<DonateSheetContent />}>
+          <BottomSheetTile label="Support us. Opens the about and donation sheet" triggerRef={founderOpener} className="grid size-[53px]! cursor-pointer place-items-center rounded-full bg-[linear-gradient(145deg,#0a1a4d,#000d33)] text-white shadow-[5px_5px_12px_rgb(0_13_51/0.35),-4px_-4px_10px_rgb(255_255_255/0.9),inset_1px_1px_1px_rgb(255_255_255/0.18)] active:shadow-[inset_3px_3px_7px_rgb(0_0_0/0.45),inset_-2px_-2px_5px_rgb(255_255_255/0.12)]" sheet={<FounderSheetContent />}>
             <HeartOutline className="size-7" />
           </BottomSheetTile>
         </div>
