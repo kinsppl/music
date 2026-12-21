@@ -10,6 +10,7 @@ import { RingButton } from "@/components/music/ring-button";
 import { BottomSheetTile, useSheetBack, useSheetGuard } from "@/components/music/bottom-sheet";
 import { FounderSheetContent } from "@/components/music/founder-sheet";
 import { ScrollChevron } from "@/components/music/scroll-chevron";
+import { acceptConsent } from "@/components/music/consent";
 import { speakAnnouncement } from "@/components/music/announcement-speech";
 import { cn } from "@/lib/format";
 import { ExtrasNoticeSheet } from "@/components/music/extras-notices";
@@ -69,7 +70,10 @@ export function LiveSearchSheet() {
   }, []);
   // The "Search and request a song" tile in the queue opens this same sheet.
   useEffect(() => {
-    const open = () => opener.current?.click();
+    const open = () => {
+      acceptConsent();
+      opener.current?.click();
+    };
     window.addEventListener("kinsmusic:open-search", open);
     return () => window.removeEventListener("kinsmusic:open-search", open);
   }, []);
@@ -91,7 +95,10 @@ export function LiveSearchSheet() {
         {/* The animated ring button (the same as "Get started") opens the search sheet. The keyboard waits until the search box is tapped. */}
         <RingButton
           label="Search and request a song"
-          onClick={() => opener.current?.click()}
+          onClick={() => {
+            acceptConsent();
+            opener.current?.click();
+          }}
           className="h-[53px]! w-auto min-w-0 flex-1 cursor-pointer justify-start! gap-3 pr-4! pl-1.5! text-left"
         >
           <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-[#000d33] text-white">

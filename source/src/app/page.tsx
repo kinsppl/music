@@ -2,6 +2,7 @@ import { BriefcaseBusiness, Calendar, DollarSign, Download, Mail } from "lucide-
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { HeartOutline, InstagramIcon, KinspeopleWordmark } from "@/components/icons";
 import { Card } from "@/components/dashboard/ui";
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
@@ -17,6 +18,7 @@ import { LiveLine, PlayerControls, PlayerProvider, UpNext } from "@/components/m
 import { PublishedBanners } from "@/components/music/published-banners";
 import { SongSearchBar } from "@/components/music/song-search-bar";
 import { ShareButton } from "@/components/preview/share-button";
+import { ConsentGate } from "@/components/music/consent";
 
 /*
  * kinsppl.ca/music: Jaywhy's profile as one tall page. It is built from the
@@ -95,9 +97,22 @@ const TABS = [
   { key: "more", label: "More" },
 ] as const;
 
+/** A one-line footer for the Live Playlist tab, where the full footer card is hidden. */
+function SimpleFooter() {
+  return (
+    <p className="mt-4 mb-14 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[13px] leading-[18px] text-muted">
+      <span>&copy; 2026 Jaywhynot Inc.</span>
+      <Link href="/privacy" className="underline underline-offset-2">Privacy</Link>
+      <Link href="/terms" className="underline underline-offset-2">Terms</Link>
+      <Link href="/privacy#choices" className="underline underline-offset-2">Privacy choices</Link>
+    </p>
+  );
+}
+
 export default function MusicPage() {
   return (
     <main className="min-h-dvh bg-app px-4 pb-28 md:px-6 md:pb-32" style={BLUE}>
+      <ConsentGate />
       <PlayerProvider>
       <TabsProvider initial="request">
       {/* The same top bar as kinsppl.com. The music tabs sit under the bunny card. */}
@@ -163,6 +178,12 @@ export default function MusicPage() {
                   </a>
                 ))}
               <ShareButton title="Kinsmusic" url={SHARE_URL} className="b secondary w-full cursor-pointer gap-2" />
+                {/* The legal pages and privacy choices, always open to everyone. */}
+                <p className="flex flex-wrap gap-x-3 gap-y-1 text-[13px] leading-[18px] text-muted">
+                  <Link href="/privacy" className="underline underline-offset-2">Privacy Policy</Link>
+                  <Link href="/terms" className="underline underline-offset-2">Terms of Service</Link>
+                  <Link href="/privacy#choices" className="underline underline-offset-2">Privacy choices</Link>
+                </p>
                 <p className="text-[13px] leading-[18px] text-muted">&copy; 2026 Kinspeople</p>
               </footer>
             }
@@ -172,6 +193,7 @@ export default function MusicPage() {
                   {/* The voice announcement button is hidden for now; the sheet and its code stay. */}
                   <UpNext />
                   <PublishedBanners />
+                  <SimpleFooter />
                 </>
               ),
               resources: (
