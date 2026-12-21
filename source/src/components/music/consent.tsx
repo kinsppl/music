@@ -122,7 +122,7 @@ export function ConsentGate() {
     return () => window.removeEventListener(OPEN, open);
   }, []);
   return (
-    <BottomSheetTile triggerRef={opener} label="Before the music starts" className="hidden" sheet={<ConsentSheetBody />}>
+    <BottomSheetTile triggerRef={opener} label="Request a song, live. Free" className="hidden" sheet={<ConsentSheetBody />}>
       <span />
     </BottomSheetTile>
   );
@@ -134,10 +134,11 @@ function ConsentSheetBody() {
     <div ref={root} className="flex flex-col gap-4">
       {/* 1 picture, 2 title, 3 one short line, 4 the main button, then the details below it. */}
       <Image src="/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="mx-auto -mt-2 h-auto w-[170px]" />
-      <div className="flex flex-col gap-1.5 text-center">
-        <h2 className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em] text-ink">Before the music starts</h2>
+      <div className="flex flex-col items-center gap-2 text-center">
+        <span className="rounded-full bg-[#e3f5e8] px-2.5 py-0.5 text-[12px] leading-4 font-semibold tracking-[0.04em] text-[#1d6b34] uppercase">Free · $0.00</span>
+        <h2 className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em] text-ink">Request a song, live</h2>
         <p className="text-[15px] leading-[22px] text-body">
-          Our songs come from YouTube. To play and request them, agree to our{" "}
+          Pick any song and hear it play right here. To start, agree to our{" "}
           <Link href="/privacy" className={LINK}>Privacy Policy</Link>, <Link href="/terms" className={LINK}>Terms</Link> and{" "}
           <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className={LINK}>YouTube&rsquo;s Terms</a>.
         </p>
