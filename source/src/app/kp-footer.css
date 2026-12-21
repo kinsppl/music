@@ -1,0 +1,15 @@
+/* Site footer, copied from the Kinsppl homepage (kinsppl/home footer.css), so every page matches. */
+.kp-foot{width:100%;max-width:1400px;box-sizing:border-box;margin:8px auto 0;padding:32px 16px calc(24px + env(safe-area-inset-bottom,0px));border-top:1px solid rgb(0 0 0/.08);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;color:#111;background:transparent}
+.kp-foot *{box-sizing:border-box}
+.kp-foot-in{display:flex;flex-direction:column;gap:28px}
+.kp-foot-logo{height:24px;width:auto;display:block}
+.kp-foot-brand p{margin:10px 0 0;max-width:28ch;font-size:14px;line-height:20px;color:rgb(0 0 0/.6)}
+.kp-foot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+.kp-foot-h{margin:0 0 10px;font-size:13px;line-height:18px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:rgb(0 0 0/.5)}
+.kp-foot-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.kp-foot-col a{font-size:15px;line-height:22px;color:#111;text-decoration:none}
+.kp-foot-col a:hover{text-decoration:underline;text-underline-offset:3px}
+.kp-foot-copy{margin:28px 0 0;font-size:12px;line-height:16px;color:rgb(0 0 0/.45)}
+@media (min-width:640px){.kp-foot-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:768px){.kp-foot{padding:40px 24px 32px}}
+@media (min-width:1024px){.kp-foot-in{flex-direction:row;justify-content:space-between;gap:48px}.kp-foot-grid{grid-template-columns:repeat(6,auto);gap:40px}}
