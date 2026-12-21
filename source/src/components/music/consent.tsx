@@ -113,7 +113,7 @@ export function ConsentGate() {
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/45 backdrop-blur-sm md:items-center" role="dialog" aria-modal="true" aria-labelledby="consent-title">
       <div className="w-full max-w-[560px] rounded-t-[28px] bg-app px-4 pt-6 pb-[max(20px,env(safe-area-inset-bottom))] shadow-[0_-8px_40px_rgb(0_0_0/0.25)] md:rounded-[28px] md:p-6">
         <div className="flex flex-col gap-4">
-          <Image src="/music/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="mx-auto -mt-2 h-auto w-[180px]" />
+          <Image src="/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="mx-auto -mt-2 h-auto w-[180px]" />
           <h2 id="consent-title" className="text-[22px] leading-7 font-semibold tracking-[-0.02em] text-ink">Before the music starts</h2>
           <p className="text-[15px] leading-[22px] text-body">
             Kinsmusic uses YouTube to find and play songs. To see the live playlist, play music and request songs, please accept:
