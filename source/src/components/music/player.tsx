@@ -673,7 +673,7 @@ function SongDetails({ song, playsAt, label, status }: { song: Song; playsAt: nu
       )}
       {/* Stays at the bottom of the sheet: closes it, the same as the X at the top. */}
       <div className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-app via-app to-transparent px-4 pt-6 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} className="b secondary big w-full cursor-pointer gap-3">
+        <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} className="b primary big w-full cursor-pointer gap-3">
           Close
         </button>
       </div>
