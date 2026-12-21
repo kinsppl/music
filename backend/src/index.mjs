@@ -7,14 +7,14 @@ import {musicRoute} from './music.mjs';
 import {extrasRoute,settleExtras} from './extras.mjs';
 import {adminWebRoute} from './admin-web.mjs';
 import {voiceAudioRoute} from './voice-audio.mjs';
-import {purgeOldYoutubeData} from './privacy-cleanup.mjs';
+import {pauseAfterPermitHours, purgeOldYoutubeData} from './privacy-cleanup.mjs';
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {status, headers: {'content-type':'application/json; charset=utf-8','cache-control':'no-store', ...headers}});
 const slugPattern = /^[a-z0-9-]{3,80}$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function createWorker(fetcher = fetch) {
   return {
   // Every 10 minutes: drop holds for songs that were removed, never played, or left too long.
-  async scheduled(event, env, ctx) { ctx.waitUntil(settleExtras(env, fetcher).catch(() => 0)); ctx.waitUntil(purgeOldYoutubeData(env, fetcher, event.scheduledTime).catch(() => null)); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(settleExtras(env, fetcher).catch(() => 0)); ctx.waitUntil(purgeOldYoutubeData(env, fetcher, event.scheduledTime).catch(() => null)); ctx.waitUntil(pauseAfterPermitHours(env, fetcher).catch(() => null)); },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const origin = request.headers.get('origin');
@@ -108,9 +108,17 @@ export function createWorker(fetcher = fetch) {
       let songs_since_ad = 0;
       try {
         const lastAd = await read('song_requests',{...filter,select:'started_at',is_default:'eq.true',video_id:'is.null',started_at:'not.is.null',order:'started_at.desc',limit:'1'});
-        const since = {...filter,select:'id',video_id:'not.is.null',status:'in.(played,skipped,playing)',limit:'4'};
-        if (lastAd[0]?.started_at) since.started_at = `gt.${lastAd[0].started_at}`;
-        songs_since_ad = (await read('song_requests',since)).length;
+        // The count starts fresh when the host presses Start queue (resumed_at), the same rule as radio_tick.
+        // While paused nothing has started yet: only the song waiting to carry on counts.
+        let resumed = null;
+        try { resumed = (await read('playback_state',{...filter,select:'resumed_at',limit:'1'}))[0]?.resumed_at || null; } catch {}
+        const from = [lastAd[0]?.started_at, resumed].filter(Boolean).sort((a,b)=>Date.parse(a)-Date.parse(b)).pop();
+        if (states[0]?.paused_at) songs_since_ad = songs.some(x=>x.status==='playing'&&x.video_id) ? 1 : 0;
+        else {
+          const since = {...filter,select:'id',video_id:'not.is.null',status:'in.(played,skipped,playing)',limit:'4'};
+          if (from) since.started_at = `gte.${from}`;
+          songs_since_ad = (await read('song_requests',since)).length;
+        }
       } catch {}
       // `now` lets every phone line up its clock with the server's, so they all play the same second.
       return respond({session, songs, defaults, ads, history, playback:states[0] || null, songs_since_ad, now:new Date().toISOString()});

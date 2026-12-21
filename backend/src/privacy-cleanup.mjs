@@ -11,3 +11,14 @@ export async function purgeOldYoutubeData(env, fetcher, when = Date.now()) {
   });
   return r.ok ? r.json() : null;
 }
+
+/** Every 10 minutes: from 8 p.m. Toronto time (the end of the permit hours), pause any queue still playing. */
+export async function pauseAfterPermitHours(env, fetcher) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  const r = await fetcher(new URL('/rest/v1/rpc/pause_after_permit_hours', env.SUPABASE_URL), {
+    method: 'POST',
+    headers: {apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY, 'content-type': 'application/json', 'Content-Profile': 'kinsmusic'},
+    body: '{}',
+  });
+  return r.ok ? r.json() : null;
+}
