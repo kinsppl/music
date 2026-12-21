@@ -44,15 +44,26 @@ export function ScrollChevron({ scope, className }: { scope: "page" | "parent"; 
     const el = area();
     if (!el) return;
     if (atEnd) return el.scrollTo({ top: 0, behavior: "smooth" });
-    // The next section: the first section, header or footer whose top is below the current view top.
-    const top = scope === "page" ? 0 : el.getBoundingClientRect().top;
-    const offset = scope === "page" ? 16 : 56; // room for the sticky top of a sheet
-    const next = [...el.querySelectorAll<HTMLElement>("section, header, footer, [data-scroll-section]")]
+    // One page at a time, like a browser's Page Down: 87.5% of what is actually visible (the part not
+    // covered by a sticky top bar or the fixed bottom bar), so a little of the last screen stays in view.
+    const box = scope === "page" ? { top: 0, bottom: window.innerHeight } : el.getBoundingClientRect();
+    const covered = (sel: string) => {
+      let h = 0;
+      (scope === "page" ? document : el).querySelectorAll<HTMLElement>(sel).forEach((n) => {
+        if (n.offsetParent !== null || getComputedStyle(n).position === "fixed") h = Math.max(h, n.getBoundingClientRect().height);
+      });
+      return h;
+    };
+    const topBar = covered("[data-top-bar]");
+    const visible = box.bottom - box.top - topBar - covered("[data-bottom-bar]");
+    const step = Math.max(120, visible * 0.875);
+    // If a section starts in the second half of that step, stop exactly at it instead, so it lands just under the top bar.
+    const tops = [...el.querySelectorAll<HTMLElement>("section, footer, [data-scroll-section]")]
       .filter((s) => s.offsetParent !== null && !s.contains(self.current))
-      .map((s) => s.getBoundingClientRect().top - top - offset)
-      .filter((d) => d > 24)
-      .sort((a, b) => a - b)[0];
-    el.scrollTo({ top: el.scrollTop + (next ?? el.clientHeight * 0.8), behavior: "smooth" });
+      .map((s) => s.getBoundingClientRect().top - box.top - topBar - 12)
+      .filter((d) => d > step * 0.5 && d <= step);
+    const by = tops.length ? Math.max(...tops) : step;
+    el.scrollTo({ top: el.scrollTop + by, behavior: "smooth" });
   };
 
   return (

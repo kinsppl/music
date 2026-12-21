@@ -153,6 +153,7 @@ export function SheetHeader({ onClose, back }: { onClose: () => void; back?: (()
   };
   return (
     <div
+      data-top-bar
       className="sticky top-0 z-10 flex touch-none items-center justify-center bg-app/90 px-4 pt-3 pb-2 backdrop-blur-md select-none"
       onPointerDown={(e) => {
         const el = e.currentTarget.closest("dialog");

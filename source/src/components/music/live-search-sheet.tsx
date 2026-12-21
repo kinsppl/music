@@ -86,7 +86,7 @@ export function LiveSearchSheet() {
   }, []);
   // A frosted bar behind the buttons: a full-width blurred rectangle, so the queue shows softly through it.
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/60 bg-[rgb(242_242_247/0.72)] pt-3 pb-[max(14px,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgb(0_13_51/0.08)] backdrop-blur-md">
+    <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-white/60 bg-[rgb(242_242_247/0.72)] pt-3 pb-[max(14px,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgb(0_13_51/0.08)] backdrop-blur-md">
       {/* The page's scroll button, floating above this bar on the right. */}
       <div className="pointer-events-none absolute right-0 bottom-full left-0 mx-auto flex w-full max-w-[430px] justify-end px-4 pb-3 md:max-w-[1080px]">
         <ScrollChevron scope="page" className="pointer-events-auto" />

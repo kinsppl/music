@@ -21,7 +21,7 @@ export function LegalPage({ title, effective, summary, intro, sections, extra }:
   return (
     <main className="min-h-dvh bg-app px-4 pb-20" style={{ "--color-accent": "#2e4b91", "--color-accent-tint": "#ebf1fb" } as React.CSSProperties}>
       {/* The top bar: the round back chevron and the title of this page (as Apple's navigation bars do). */}
-      <div className="sticky top-0 z-20 -mx-4 flex items-center gap-3 bg-app/90 px-4 py-3 backdrop-blur-md">
+      <div data-top-bar className="sticky top-0 z-20 -mx-4 flex items-center gap-3 bg-app/90 px-4 py-3 backdrop-blur-md">
         <Link href="/" aria-label="Back to Kinsmusic" className={`${ROUND} grid size-11 shrink-0 place-items-center rounded-full text-ink`}>
           <ChevronLeft className="size-6" aria-hidden />
         </Link>
