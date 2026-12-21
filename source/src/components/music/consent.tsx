@@ -111,7 +111,6 @@ const OPEN = "kinsmusic:open-consent";
 export function ConsentGate() {
   const agreed = useConsent();
   const opener = useRef<HTMLButtonElement>(null);
-  const [next, setNext] = useState<Next>("search");
   const show = () => {
     opener.current?.click();
     // Opened by the page, not by a tap: drop the focus so no focus box shows around the X.
@@ -121,24 +120,23 @@ export function ConsentGate() {
     if (agreed === false) show();
   }, [agreed]);
   useEffect(() => {
-    const onAsk = (e: Event) => {
+    const onAsk = () => {
       if (hasConsent()) return;
-      setNext(((e as CustomEvent).detail as Next) || "search");
       show();
     };
     window.addEventListener(OPEN, onAsk);
     return () => window.removeEventListener(OPEN, onAsk);
   }, []);
   return (
-    <BottomSheetTile triggerRef={opener} label="Free $0.00 live song requests" className="hidden" sheet={<ConsentSheetBody next={next} />}>
+    <BottomSheetTile triggerRef={opener} label="Free $0.00 live song requests" className="hidden" sheet={<ConsentSheetBody />}>
       <span />
     </BottomSheetTile>
   );
 }
 
-function ConsentSheetBody({ next }: { next: Next }) {
+function ConsentSheetBody() {
   const root = useRef<HTMLDivElement>(null);
-  const cta = next === "play" ? "Agree and play" : "Agree and request a song";
+  const cta = "Agree and continue";
   const link = "underline underline-offset-2";
   return (
     <div ref={root} className="flex flex-col items-center gap-3 text-center">
@@ -151,8 +149,6 @@ function ConsentSheetBody({ next }: { next: Next }) {
         onClick={() => {
           acceptConsent();
           root.current?.closest("dialog")?.close();
-          // Then do what they came for.
-          setTimeout(() => window.dispatchEvent(new Event(next === "play" ? "kinsmusic:play" : "kinsmusic:open-search")), 350);
         }}
         className="mt-1 h-[53px]! w-full cursor-pointer text-[16px] font-semibold text-ink"
       >
