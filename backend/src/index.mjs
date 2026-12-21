@@ -6,6 +6,7 @@ import {playbackRoute} from './host-playback.mjs';
 import {musicRoute} from './music.mjs';
 import {extrasRoute,settleExtras} from './extras.mjs';
 import {adminWebRoute} from './admin-web.mjs';
+import {voiceAudioRoute} from './voice-audio.mjs';
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {status, headers: {'content-type':'application/json; charset=utf-8','cache-control':'no-store', ...headers}});
 const slugPattern = /^[a-z0-9-]{3,80}$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -41,6 +42,8 @@ export function createWorker(fetcher = fetch) {
     if (noise) return noise;
     const admin = await adminWebRoute(request, env, fetcher, respond);
     if (admin) return admin;
+    const voice = await voiceAudioRoute(request, env, fetcher, respond);
+    if (voice) return voice;
     const service = await serviceRoute(request, env, fetcher, respond);
     if (service) return service;
     const playback = await playbackRoute(request, env, fetcher, respond);
@@ -93,7 +96,7 @@ export function createWorker(fetcher = fetch) {
       if (!uuidPattern.test(session.id)) throw new Error('Invalid database session identifier');
       const filter = {session_id:`eq.${session.id}`};
       const [songs,states,ads,history,defaults] = await Promise.all([
-        read('song_requests',{...filter,select:'id,video_id,title,channel_title,duration_seconds,thumbnail_url,position,status,started_at,public_note,announcement_text',status:'in.(queued,playing)',order:'priority_rank.desc,position.asc',limit:'200'}),
+        read('song_requests',{...filter,select:'id,video_id,title,channel_title,duration_seconds,thumbnail_url,position,status,started_at,public_note,announcement_text,is_default',status:'in.(queued,playing)',order:'priority_rank.desc,position.asc',limit:'200'}),
         read('playback_state',{...filter,select:'current_request_id,status,revision,updated_at,paused_at',limit:'1'}),
         read('published_ads',{select:'id,business_name,banner_url,destination_url',or:`(session_id.is.null,session_id.eq.${session.id})`,limit:'20'}),
         read('song_requests',{...filter,select:'id,title,channel_title,duration_seconds,finished_at,public_note',status:'eq.played',order:'finished_at.desc',limit:'50'}),

@@ -74,7 +74,7 @@ export function LiveSearchSheet() {
   }, []);
   // A frosted bar behind the buttons: a full-width blurred rectangle, so the queue shows softly through it.
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/60 bg-[rgb(242_242_247/0.72)] pt-3 pb-[max(14px,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgb(0_13_51/0.08)] backdrop-blur-xl backdrop-saturate-150">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/60 bg-[rgb(242_242_247/0.72)] pt-3 pb-[max(14px,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgb(0_13_51/0.08)] backdrop-blur-md">
       <div className="pointer-events-auto mx-auto flex w-full max-w-[430px] items-center gap-2.5 px-4">
         {/* The animated ring button (the same as "Get started") opens the search sheet. The keyboard waits until the search box is tapped. */}
         <RingButton
@@ -722,12 +722,14 @@ function HoldButton({ disabled, onDone, onHoldChange }: { disabled: boolean; onD
       type="button"
       disabled={disabled}
       onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture?.(e.pointerId);
+        // Keep the finger "on" the button even if it slides a little while holding.
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {}
         begin();
       }}
       onPointerUp={stop}
       onPointerCancel={stop}
-      onPointerLeave={stop}
       onKeyDown={(e) => {
         if ((e.key === " " || e.key === "Enter") && !e.repeat) {
           e.preventDefault();

@@ -283,6 +283,39 @@ function LiveRadio({ children }: { children: ReactNode }) {
     const startedAt = Date.parse(current.started_at!);
     const offset = (serverNow() - startedAt) / 1000;
 
+    if (!current.video_id && (current as { is_default?: boolean }).is_default) {
+      // The voice ad every 4 songs: the voice over "Sacred Night", which fades out when the voice ends.
+      try {
+        p.stopVideo();
+      } catch {}
+      const voice = (audio.current ??= new Audio());
+      const bed = new Audio("/music/music/voice-ad-bed.mp3");
+      bed.volume = 0.22;
+      const fadeOut = () => {
+        const step = window.setInterval(() => {
+          bed.volume = Math.max(0, bed.volume - 0.02);
+          if (bed.volume <= 0.001) {
+            window.clearInterval(step);
+            bed.pause();
+          }
+        }, 80);
+      };
+      voice.src = `${API}/api/voice-ad/audio`;
+      voice.onloadedmetadata = () => {
+        if (offset > 0 && offset < voice.duration) voice.currentTime = offset;
+      };
+      voice.onended = fadeOut;
+      voice.onerror = fadeOut;
+      if (offset < 14) {
+        bed.currentTime = Math.max(0, offset);
+        void bed.play().catch(() => {});
+      }
+      void voice.play().catch(() => setHint("Tap Play again to hear the music."));
+      timers.push(setTimeout(fadeOut, Math.max(0, (15 - offset) * 1000)));
+      timers.push(setTimeout(() => bed.pause(), Math.max(0, (17 - offset) * 1000)));
+      return;
+    }
+
     if (!current.video_id) {
       // A voice announcement: a short recording, played from the same point as everyone else.
       try {
@@ -309,7 +342,11 @@ function LiveRadio({ children }: { children: ReactNode }) {
       try {
         p.stopVideo();
       } catch {}
-      void speakAnnouncement(note).catch(() => {});
+      // The guest's message in the natural Aura-2 voice from the server; the phone's own voice if that fails.
+      const said = (audio.current ??= new Audio());
+      said.src = `${API}/api/notes/${current.id}/audio`;
+      said.onerror = () => void speakAnnouncement(note).catch(() => {});
+      void said.play().catch(() => void speakAnnouncement(note).catch(() => {}));
       timers.push(
         setTimeout(
           () => p.loadVideoById({ videoId: video }),
