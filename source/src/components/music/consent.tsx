@@ -136,29 +136,28 @@ export function ConsentGate() {
 
 function ConsentSheetBody() {
   const root = useRef<HTMLDivElement>(null);
-  // The button itself says what tapping it means; the line under it names the terms.
-  const cta = "Agree to terms and continue";
   const link = "underline underline-offset-2";
   return (
     <div ref={root} className="flex flex-col items-center gap-3 text-center">
-      {/* Picture, title, one short line, the animated button, then the policy links. Every line fits on one line. */}
-      <Image src="/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="-mt-2 h-auto w-[130px]" />
+      {/* Airbnb's proven consent pattern: the button "Agree and continue", and right above it, in smaller
+          type, a sentence that names the button and links the documents. Nothing goes below the button. */}
+      <Image src="/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="-mt-2 h-auto w-[150px]" />
       <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em] whitespace-nowrap text-ink">Free $0.00 live song requests</h2>
-      <p className="-mt-1 text-[15px] leading-[22px] whitespace-nowrap text-body">Pick any song and hear it played here.</p>
+      <p className="text-[13px] leading-[18px] text-muted">
+        By selecting Agree and continue, you agree to our
+        <br />
+        <Link href="/terms" className={link}>Terms of Service</Link> and <Link href="/privacy" className={link}>Privacy Policy</Link>.
+      </p>
       <RingButton
-        label={cta}
+        label="Agree and continue"
         onClick={() => {
           acceptConsent();
           root.current?.closest("dialog")?.close();
         }}
-        className="mt-1 h-[53px]! w-full cursor-pointer text-[16px] font-semibold text-ink"
+        className="h-[53px]! w-full cursor-pointer text-[16px] font-semibold text-ink"
       >
-        {cta}
+        Agree and continue
       </RingButton>
-      <p className="text-[13px] leading-[18px] whitespace-nowrap text-muted">
-        <Link href="/privacy" className={link}>Privacy Policy</Link> · <Link href="/terms" className={link}>Terms</Link> ·{" "}
-        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className={link}>YouTube Terms</a>
-      </p>
     </div>
   );
 }
