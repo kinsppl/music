@@ -103,8 +103,17 @@ export function createWorker(fetcher = fetch) {
         read('song_requests',{...filter,select:'id,title,channel_title,duration_seconds,finished_at,public_note',status:'eq.played',order:'finished_at.desc',limit:'50'}),
         upcomingDefaults(session.id)
       ]);
+      // How many songs have started since the last voice ad (it plays after every 4), so the queue can
+      // show the "add your song" tile exactly where the ad will play.
+      let songs_since_ad = 0;
+      try {
+        const lastAd = await read('song_requests',{...filter,select:'started_at',is_default:'eq.true',video_id:'is.null',started_at:'not.is.null',order:'started_at.desc',limit:'1'});
+        const since = {...filter,select:'id',video_id:'not.is.null',status:'in.(played,skipped,playing)',limit:'4'};
+        if (lastAd[0]?.started_at) since.started_at = `gt.${lastAd[0].started_at}`;
+        songs_since_ad = (await read('song_requests',since)).length;
+      } catch {}
       // `now` lets every phone line up its clock with the server's, so they all play the same second.
-      return respond({session, songs, defaults, ads, history, playback:states[0] || null, now:new Date().toISOString()});
+      return respond({session, songs, defaults, ads, history, playback:states[0] || null, songs_since_ad, now:new Date().toISOString()});
     } catch { return respond({error:'Queue temporarily unavailable'},502); }
   }};
 }
