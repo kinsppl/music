@@ -28,6 +28,7 @@ async function adminAction(password: string, action: Action, id: string) {
 function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action; title: string; id: string; onClose: () => void; onDone: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [password, setPassword] = useState("");
+  const pin = useRef("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -37,16 +38,21 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
   }, []);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!password || busy) return;
+    await send(password);
+  }
+  // The 4-digit PIN is the admin password (the Worker secret ADMIN_PASSWORD).
+  async function send(pw: string) {
+    if (!pw || busy) return;
     setBusy(true);
     setError("");
     try {
-      await adminAction(password, action, id);
+      await adminAction(pw, action, id);
       refreshQueue();
       onDone();
       dialog.current?.close();
     } catch (err) {
       setError(err instanceof Error ? err.message : "That didn't work, try again");
+      pin.current = "";
       setPassword("");
     } finally {
       setBusy(false);
@@ -74,19 +80,49 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
           <p className="text-[20px] leading-[26px] font-semibold">{w.title}</p>
           <p className="mt-1 line-clamp-2 text-[14px] leading-5 text-muted">{title}</p>
         </div>
-        <label className="flex flex-col gap-2">
-          <span className="kp-label">Admin password</span>
-          {/* The keyboard opens only when the box is tapped. */}
-          <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="kp-input text-[16px]!" />
-        </label>
+        <p className="kp-label text-center">Enter your 4-digit PIN</p>
+        {/* The number pad is already on screen, so the phone keyboard never opens. */}
+        <div role="status" aria-label={`PIN, ${password.length} of 4 digits`} className="flex justify-center gap-4 py-1">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className={cn("size-3.5 rounded-full border-2 transition-colors", error ? "border-bad" : "border-ink", i < password.length ? (error ? "bg-bad" : "bg-ink") : "bg-transparent")} />
+          ))}
+        </div>
         {error && (
-          <p role="alert" className="m-0 text-[13px] leading-[18px] text-bad">
+          <p role="alert" className="m-0 text-center text-[13px] leading-[18px] text-bad">
             {error}
           </p>
         )}
-        <button type="submit" disabled={!password || busy} className={cn("b big w-full", action === "remove" ? "neg" : "primary")}>
-          {busy ? "One moment…" : w.button}
-        </button>
+        <div className="mx-auto grid w-full max-w-[300px] grid-cols-3 gap-3">
+          {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"].map((k, i) =>
+            k === "" ? (
+              <span key={i} />
+            ) : (
+              <button
+                key={i}
+                type="button"
+                disabled={busy}
+                aria-label={k === "del" ? "Delete" : k}
+                onClick={() => {
+                  // The PIN so far lives in a ref too, so quick taps never read an old value.
+                  if (k === "del") {
+                    pin.current = pin.current.slice(0, -1);
+                    setPassword(pin.current);
+                    return;
+                  }
+                  if (pin.current.length >= 4) return;
+                  pin.current += k;
+                  setPassword(pin.current);
+                  setError("");
+                  if (pin.current.length === 4) void send(pin.current);
+                }}
+                className={cn("grid h-16 cursor-pointer place-items-center rounded-full leading-none font-medium text-ink select-none active:bg-black/10 disabled:opacity-50", k === "del" ? "text-[15px] font-semibold text-muted" : "bg-black/5 text-[26px]")}
+              >
+                {k === "del" ? "Delete" : k}
+              </button>
+            ),
+          )}
+        </div>
+        <p className="m-0 text-center text-[13px] leading-[18px] text-muted">{busy ? "One moment…" : "It goes through as soon as the 4th number is in."}</p>
       </form>
     </dialog>
   );
