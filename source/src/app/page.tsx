@@ -95,7 +95,7 @@ const TABS = MUSIC_TABS;
 
 export default function MusicPage() {
   return (
-    <main className="min-h-dvh bg-app px-4 pb-[164px] md:px-6 md:pb-[176px]" style={BLUE}>
+    <main className="min-h-dvh bg-app px-4 pb-[148px] md:px-6 md:pb-[160px]" style={BLUE}>
       <ConsentGate />
       <PlayerProvider>
       <TabsProvider initial="request">

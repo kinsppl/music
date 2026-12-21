@@ -1,8 +1,8 @@
 "use client";
 
-import { BookOpen, Ellipsis, ListMusic, LogOut, UserRound } from "lucide-react"; // no design-system icons for these yet
-import { liveConfigured, useGuestAccount } from "@/components/music/live-api";
-import { ChevronLeft } from "@/components/icons";
+import { BookOpen, Check, Ellipsis, ListMusic, LogOut, UserRound } from "lucide-react"; // no design-system icons for these yet
+import { guestId, liveConfigured, musicApi, useGuestAccount } from "@/components/music/live-api";
+import { ChevronLeft, HeartOutline } from "@/components/icons";
 import { cn } from "@/lib/format";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -49,6 +49,15 @@ function Account() {
     };
   }, [open]);
   const signedIn = liveConfigured && Boolean(token);
+  // Signed in: what is left today, read when the menu opens.
+  const [left, setLeft] = useState<{ voice: number; move: number } | null>(null);
+  useEffect(() => {
+    if (!open || !signedIn) return;
+    musicApi("/api/extras/allowance", { guest_id: guestId() }, token as string)
+      .then((d) => setLeft({ voice: Number(d.voice_left) || 0, move: Number(d.move_up_left) || 0 }))
+      .catch(() => setLeft(null));
+  }, [open, signedIn, token]);
+  const row = "flex h-11 cursor-pointer items-center gap-3 rounded-full px-3.5 text-left text-[17px] leading-[22px] tracking-[-0.02em] text-ink hover:bg-black/[0.04] active:opacity-60";
   return (
     <div ref={ref} className="relative shrink-0">
       <button type="button" aria-label="Menu" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className={cn(GLASS, "grid size-12 shrink-0 cursor-pointer place-items-center rounded-full md:size-[60px]")}>
@@ -75,6 +84,28 @@ function Account() {
             );
           })}
           <div aria-hidden className="mx-3 my-1 h-px bg-black/10" />
+          {/* The about-and-donation sheet (the one the heart button used to open). */}
+          <button type="button" onClick={() => { setOpen(false); window.dispatchEvent(new Event("kinsmusic:open-founder")); }} className={row}>
+            <HeartOutline className="size-[22px]" aria-hidden />
+            Support us
+          </button>
+          <div aria-hidden className="mx-3 my-1 h-px bg-black/10" />
+          {signedIn ? (
+            <p className="px-3.5 pt-1 pb-1 text-[13px] leading-[18px] text-muted">
+              {left ? `Today: ${left.voice} voice message · ${left.move} move up left` : "Today: checking what is left…"}
+            </p>
+          ) : (
+            // Why sign up: the condition first, then the perks (NN/g: explain the benefits of registration).
+            <div className="flex flex-col gap-1 px-3.5 pt-1 pb-2">
+              <p className="text-[13px] leading-[18px] text-muted">Sign up to get, every day:</p>
+              {["No ads", "1 voice message", "1 move up"].map((perk) => (
+                <p key={perk} className="flex items-center gap-2 text-[15px] leading-5 text-ink">
+                  <Check className="size-4 shrink-0 text-accent" strokeWidth={2.5} aria-hidden />
+                  {perk}
+                </p>
+              ))}
+            </div>
+          )}
           {signedIn ? (
             <button type="button" onClick={() => { setOpen(false); signOut(); }} className="flex h-11 cursor-pointer items-center gap-3 rounded-full px-3.5 text-[15px] font-medium text-muted hover:bg-black/[0.04] hover:text-ink">
               <LogOut className="size-[22px]" aria-hidden />
