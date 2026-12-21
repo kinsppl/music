@@ -1,0 +1,72 @@
+name: Stage independent music website
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['source/**', '.github/workflows/stage-music-cloudflare.yml']
+permissions:
+  contents: read
+concurrency:
+  group: kinsmusic-cloudflare-frontend
+  cancel-in-progress: false
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      NEXT_PUBLIC_MUSIC_API_URL: https://music.kinsppl.workers.dev
+      NEXT_PUBLIC_SUPABASE_URL: https://ihjjqusduetdpordcwpb.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x4AAAAAAGsP_Bq3CLZTl_D0
+      NEXT_PUBLIC_MUSIC_SESSION: mel-lastman-square
+      CLOUDFLARE_ACCOUNT_ID: cd7af865d6f59de06442e50b68a60973
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Pages access and reserve dedicated frontend project
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error
+          base='https://api.cloudflare.com/client/v4/accounts/'+os.environ['CLOUDFLARE_ACCOUNT_ID']+'/pages/projects'
+          def call(url,method='GET',data=None):
+              req=urllib.request.Request(url,data=json.dumps(data).encode() if data else None,method=method,headers={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN'],'Content-Type':'application/json'})
+              with urllib.request.urlopen(req,timeout=20) as r:
+                  j=json.load(r)
+                  assert j['success']
+                  return j['result']
+          name='kinsmusic-frontend'
+          try: project=call(base+'/'+name)
+          except urllib.error.HTTPError as e:
+              if e.code!=404: raise
+              project=call(base,'POST',{'name':name,'production_branch':'main'})
+          assert project['name']==name and project['production_branch']=='main' and not project.get('source'),'Unexpected existing project; stop'
+          print('Frontend project',project['subdomain'])
+          PY
+      - name: Build existing website without changing its source
+        working-directory: source
+        run: |
+          test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
+          npm ci
+          npm run build
+          test -s out/index.html
+      - name: Deploy only the frontend
+        run: npx --yes wrangler@4 pages deploy source/out --project-name kinsmusic-frontend --branch main
+      - name: Verify staged site and static assets over HTTPS
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,re
+          api='https://api.cloudflare.com/client/v4/accounts/'+os.environ['CLOUDFLARE_ACCOUNT_ID']+'/pages/projects/kinsmusic-frontend'
+          req=urllib.request.Request(api,headers={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN']})
+          with urllib.request.urlopen(req,timeout=20) as r: domain=json.load(r)['result']['subdomain']
+          url='https://'+domain+'/'
+          with urllib.request.urlopen(url,timeout=20) as r: html=r.read().decode()
+          assert 'Music player' in html
+          paths=re.findall(r'(?:src|href)="(/_next/[^"]+)"',html)
+          assert paths
+          for p in set(paths):
+              with urllib.request.urlopen(urllib.parse.urljoin(url,p),timeout=20) as r: assert r.status==200
+          print('Staged website verified:',url,'assets:',len(set(paths)))
+          PY
