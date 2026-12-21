@@ -113,8 +113,6 @@ export function ConsentGate() {
   const opener = useRef<HTMLButtonElement>(null);
   const show = () => {
     opener.current?.click();
-    // Opened by the page, not by a tap: drop the focus so no focus box shows around the X.
-    requestAnimationFrame(() => (document.activeElement as HTMLElement | null)?.blur());
   };
   useEffect(() => {
     if (agreed === false) show();

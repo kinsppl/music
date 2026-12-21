@@ -86,6 +86,9 @@ export function BottomSheetTile({
     const el = dialog.current;
     if (!el || el.open) return;
     el.showModal();
+    // The browser puts focus on the first button (the X) and draws a focus box around it. Focus the
+    // sheet itself instead, so no box shows on any sheet; keyboard users still tab from there.
+    el.focus({ preventScroll: true });
     trackKeyboard(true);
     document.body.style.overflow = "hidden";
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -105,6 +108,7 @@ export function BottomSheetTile({
       </button>
       <dialog
         ref={dialog}
+        tabIndex={-1}
         aria-label={label}
         onClose={() => {
           document.body.style.overflow = "";
@@ -118,7 +122,7 @@ export function BottomSheetTile({
         onClick={(event) => {
           if (event.target === dialog.current) close();
         }}
-        className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] bg-app p-0 text-ink shadow-[0_-8px_40px_rgb(0_0_0/0.25)] backdrop:bg-black/45 md:inset-0 md:m-auto md:h-fit md:max-h-[88dvh] md:max-w-[560px] md:rounded-[28px]"
+        className="fixed inset-x-0 top-auto bottom-0 m-0 outline-none max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] bg-app p-0 text-ink shadow-[0_-8px_40px_rgb(0_0_0/0.25)] backdrop:bg-black/45 md:inset-0 md:m-auto md:h-fit md:max-h-[88dvh] md:max-w-[560px] md:rounded-[28px]"
       >
         <div className="sticky top-0 z-10 flex items-center justify-center bg-app/90 px-4 pt-3 pb-2 backdrop-blur-md">
           {back && (
