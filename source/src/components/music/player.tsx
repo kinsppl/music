@@ -643,6 +643,17 @@ function SongDetails({ song, playsAt, label, status }: { song: Song; playsAt: nu
       <div className="@container relative aspect-video overflow-hidden rounded-[26px] border-[3px] border-white bg-portrait shadow-[0_2px_12px_rgb(0_0_0/0.1)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own picture, from its server */}
         <img src={song.videoId ? `https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg` : song.cover} alt="" className="absolute inset-0 size-full object-cover" />
+        {song.videoId && (
+          // The same dark liquid glass pill as "Partner with us", over the video picture.
+          <a
+            href={`https://www.youtube.com/watch?v=${song.videoId}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="liquid-glass-clear bg-[rgb(0_0_0/0.3)]! [background-image:linear-gradient(180deg,rgb(255_255_255/0.16),rgb(255_255_255/0.02)_50%,rgb(255_255_255/0.08))]! border-white/40! shadow-[inset_0_0.5px_0.5px_rgb(255_255_255/0.55),0_2px_8px_rgb(0_0_0/0.18)]! absolute bottom-3 left-3 rounded-full px-3.5 py-1.5 text-[14px] leading-5 font-medium whitespace-nowrap text-white"
+          >
+            Watch on YouTube
+          </a>
+        )}
       </div>
       <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em]">{song.title}</h2>
       <div className="card flex flex-col divide-y divide-black/5 px-4 py-1">
@@ -659,11 +670,6 @@ function SongDetails({ song, playsAt, label, status }: { song: Song; playsAt: nu
           {song.note ? <CommentPlayer note={song.note} /> : <p className="text-[15px] leading-[22px] text-body italic">&ldquo;{song.voiceText}&rdquo;</p>}
           {song.voiceStatus === "review" && <p className="text-[13px] leading-[18px] text-muted">It plays before the song once it&rsquo;s approved.</p>}
         </div>
-      )}
-      {song.videoId && (
-        <a href={`https://www.youtube.com/watch?v=${song.videoId}`} target="_blank" rel="noopener noreferrer" className="b secondary big w-full cursor-pointer gap-3">
-          Watch on YouTube
-        </a>
       )}
     </div>
   );
