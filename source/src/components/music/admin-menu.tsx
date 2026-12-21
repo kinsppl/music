@@ -10,7 +10,7 @@ import { createPortal } from "react-dom";
 import { cn } from "@/lib/format";
 import { musicApi, refreshQueue, sessionSlug, useLiveQueue } from "./live-api";
 
-type Action = "remove" | "archive" | "restore" | "skip" | "pause" | "resume";
+type Action = "remove" | "archive" | "restore" | "skip" | "pause" | "resume" | "erase";
 const WORDS: Record<Action, { title: string; button: string; done: string }> = {
   remove: { title: "Remove from queue", button: "Remove", done: "Song removed" },
   archive: { title: "Archive song", button: "Archive", done: "Song archived" },
@@ -18,6 +18,7 @@ const WORDS: Record<Action, { title: string; button: string; done: string }> = {
   skip: { title: "Skip song", button: "Skip", done: "Song skipped" },
   pause: { title: "Pause the queue for everyone", button: "Pause queue", done: "Queue paused for everyone" },
   resume: { title: "Start the queue for everyone", button: "Start queue", done: "Queue started for everyone" },
+  erase: { title: "Delete this request's data", button: "Delete data", done: "Request and its message deleted" },
 };
 
 async function adminAction(password: string, action: Action, id: string) {
@@ -218,6 +219,8 @@ export function HistoryContent() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState("");
   const [asking, setAsking] = useState<Row | null>(null);
+  // A guest asked by email to delete their data: Delete data erases that request and its message.
+  const [erasing, setErasing] = useState<Row | null>(null);
   const [round, setRound] = useState(0);
   const reload = () => {
     setRows(null);
@@ -284,6 +287,10 @@ export function HistoryContent() {
                         {r.created_at ? timeLabel(r.created_at) : ""} · {STATUS[r.status || ""] || r.status}
                       </span>
                     </span>
+                    <button type="button" onClick={() => setErasing(r)} aria-label={`Delete the data of ${r.title}`} className="b secondary compact shrink-0 cursor-pointer gap-1.5">
+                      <Trash2 className="size-4" aria-hidden />
+                      Delete
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -310,6 +317,7 @@ export function HistoryContent() {
         </ul>
       )}
       {asking && <PasswordSheet action="restore" id={asking.id} title={asking.title} onClose={() => setAsking(null)} onDone={reload} />}
+      {erasing && <PasswordSheet action="erase" id={erasing.id} title={erasing.title} onClose={() => setErasing(null)} onDone={reload} />}
     </div>
   );
 }

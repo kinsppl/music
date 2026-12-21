@@ -7,13 +7,14 @@ import {musicRoute} from './music.mjs';
 import {extrasRoute,settleExtras} from './extras.mjs';
 import {adminWebRoute} from './admin-web.mjs';
 import {voiceAudioRoute} from './voice-audio.mjs';
+import {purgeOldYoutubeData} from './privacy-cleanup.mjs';
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {status, headers: {'content-type':'application/json; charset=utf-8','cache-control':'no-store', ...headers}});
 const slugPattern = /^[a-z0-9-]{3,80}$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function createWorker(fetcher = fetch) {
   return {
   // Every 10 minutes: drop holds for songs that were removed, never played, or left too long.
-  async scheduled(event, env, ctx) { ctx.waitUntil(settleExtras(env, fetcher).catch(() => 0)); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(settleExtras(env, fetcher).catch(() => 0)); ctx.waitUntil(purgeOldYoutubeData(env, fetcher, event.scheduledTime).catch(() => null)); },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const origin = request.headers.get('origin');
