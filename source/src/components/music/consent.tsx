@@ -11,6 +11,7 @@ import Link from "next/link";
 import { ChevronRight } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
+import { RingButton } from "@/components/music/ring-button";
 
 /** Change a version (to the new effective date) when a policy changes in a way that needs a new yes. */
 export const PRIVACY_VERSION = "2026-12-21";
@@ -128,15 +129,30 @@ export function ConsentGate() {
 }
 
 function ConsentSheetBody() {
+  const root = useRef<HTMLDivElement>(null);
   return (
-    <div className="flex flex-col gap-4">
-      <Image src="/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="mx-auto -mt-2 h-auto w-[180px]" />
-      <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em] text-ink">Before the music starts</h2>
-      <p className="text-[15px] leading-[22px] text-body">
-        Kinsmusic uses YouTube to find and play songs. To see the live playlist, play music and request songs, please accept:
-      </p>
-      {/* Plain rows with a chevron. Privacy and Terms open their pages; YouTube's opens its own site. */}
-      <div className="card flex flex-col divide-y divide-black/5 px-4 py-1">
+    <div ref={root} className="flex flex-col gap-4">
+      {/* 1 picture, 2 title, 3 one short line, 4 the main button, then the details below it. */}
+      <Image src="/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="mx-auto -mt-2 h-auto w-[170px]" />
+      <div className="flex flex-col gap-1.5 text-center">
+        <h2 className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em] text-ink">Before the music starts</h2>
+        <p className="text-[15px] leading-[22px] text-body">
+          Our songs come from YouTube. To play and request them, agree to our{" "}
+          <Link href="/privacy" className={LINK}>Privacy Policy</Link>, <Link href="/terms" className={LINK}>Terms</Link> and{" "}
+          <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className={LINK}>YouTube&rsquo;s Terms</a>.
+        </p>
+      </div>
+      <RingButton
+        label="Agree and continue"
+        onClick={() => {
+          acceptConsent();
+          root.current?.closest("dialog")?.close();
+        }}
+        className="h-[53px]! w-full cursor-pointer text-[16px] font-semibold text-ink"
+      >
+        Agree and continue
+      </RingButton>
+      <div className="card mt-2 flex flex-col divide-y divide-black/5 px-4 py-1">
         <Link href="/privacy" className={ROW}>
           Privacy Policy
           <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
@@ -150,17 +166,10 @@ function ConsentSheetBody() {
           <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
         </a>
       </div>
-      <button
-        type="button"
-        onClick={(e) => {
-          acceptConsent();
-          e.currentTarget.closest("dialog")?.close();
-        }}
-        className="b primary big w-full cursor-pointer gap-3"
-      >
-        Accept and continue
-      </button>
-      <p className="text-center text-[13px] leading-[18px] text-muted">Your choice is saved on this phone. To withdraw later, see Privacy choices on the Privacy page.</p>
+      <p className="text-center text-[13px] leading-[18px] text-muted">
+        Saved on this phone. You can change it anytime in{" "}
+        <Link href="/privacy#choices" className="underline underline-offset-2">Privacy choices</Link>.
+      </p>
     </div>
   );
 }
@@ -172,7 +181,10 @@ export function ConsentBanner() {
     <div className="flex flex-col items-start gap-2.5 rounded-xl bg-accent-tint px-3 py-3">
       <div>
         <p className="text-[14px] leading-5 font-semibold text-ink">Song names are hidden for now</p>
-        <p className="text-[13px] leading-[18px] text-body">They come from YouTube, so please agree to our Privacy Policy and Terms first.</p>
+        <p className="text-[13px] leading-[18px] text-body">
+          They come from YouTube, so please agree to our{" "}
+          <Link href="/privacy" className={LINK}>Privacy Policy</Link> and <Link href="/terms" className={LINK}>Terms</Link> first.
+        </p>
       </div>
       <button type="button" onClick={askForConsent} className="b primary compact cursor-pointer">
         Review and agree
