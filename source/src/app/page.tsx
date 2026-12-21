@@ -7,7 +7,7 @@ import { Card } from "@/components/dashboard/ui";
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
 import { AnalyticsTile } from "@/components/music/analytics-tile";
 import { DonateSheetContent } from "@/components/music/donate-sheet";
-import { MusicTabBar, MusicTabs } from "@/components/music/music-tabs";
+import { MUSIC_TABS, MusicTabs } from "@/components/music/music-tabs";
 import { TopBar } from "@/components/music/top-bar";
 import { HeroBanner } from "@/components/music/hero-banner";
 import { NoiseBanner } from "@/components/music/noise-banner";
@@ -91,15 +91,11 @@ const TILES: { heading: string; body?: string }[] = [
   { heading: "Equity stake", body: "You give me a share of ownership in your project, at an amount we agree on together." },
 ];
 
-const TABS = [
-  { key: "request", label: "Live Playlist" },
-  { key: "resources", label: "Resources" },
-  { key: "more", label: "More" },
-] as const;
+const TABS = MUSIC_TABS;
 
 export default function MusicPage() {
   return (
-    <main className="min-h-dvh bg-app px-4 pb-28 md:px-6 md:pb-32" style={BLUE}>
+    <main className="min-h-dvh bg-app px-4 pb-[164px] md:px-6 md:pb-[176px]" style={BLUE}>
       <ConsentGate />
       <PlayerProvider>
       <TabsProvider initial="request">
@@ -120,10 +116,6 @@ export default function MusicPage() {
         </header>
 
         <div className="flex min-w-0 flex-col gap-3">
-          {/* The 3 tabs, under the bunny card (it stays on every tab, so the music keeps playing). Padding gives the tab bar's shadow room. */}
-          <nav aria-label="Sections" className="no-scrollbar -mx-3 -my-3 flex overflow-x-auto px-3 py-3">
-            <MusicTabBar tabs={TABS} />
-          </nav>
           <MusicTabs
             tabs={TABS}
             footer={

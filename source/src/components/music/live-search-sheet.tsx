@@ -16,6 +16,7 @@ import { cn } from "@/lib/format";
 import { ExtrasNoticeSheet } from "@/components/music/extras-notices";
 import { useTabs } from "@/components/music/tabs-context";
 import { guestId, musicApi, refreshQueue, rememberRequest, rememberVoice, sessionSlug, useGuestAccount, useLiveQueue, Verification } from "./live-api";
+import { MUSIC_TABS, MusicTabBar } from "@/components/music/music-tabs";
 
 type Found = { video_id: string; title: string; channel_title: string; thumbnail_url?: string | null; duration_seconds?: number };
 type Pick = { title: string; artist: string };
@@ -122,6 +123,10 @@ export function LiveSearchSheet() {
           </BottomSheetTile>
         </div>
       </div>
+      {/* The 3 tabs, under the search bar (search above, tabs below, like Apple Music's player above its tab bar). */}
+      <nav aria-label="Sections" className="pointer-events-auto mx-auto mt-2.5 flex w-full max-w-[430px] px-4">
+        <MusicTabBar tabs={MUSIC_TABS} />
+      </nav>
     </div>
   );
 }

@@ -224,7 +224,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   return <PlayerContext.Provider value={value}><TickContext.Provider value={tick}>
       {children}
       {snack && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(96px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(154px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
           <p role="status" className="rounded-full bg-ink px-5 py-3 text-[15px] leading-5 font-medium text-white shadow-[0_8px_24px_rgb(0_0_0/0.28)]">
             {snack}
           </p>
@@ -595,7 +595,7 @@ function LiveAddedSnack() {
   }, []);
   if (!snack) return null;
   return (
-    <div className="fixed inset-x-0 bottom-[calc(96px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
+    <div className="fixed inset-x-0 bottom-[calc(154px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
       <div role="status" className="flex items-center gap-4 rounded-full bg-ink py-2 pr-2 pl-5 text-[15px] leading-5 font-medium text-white shadow-[0_8px_24px_rgb(0_0_0/0.28)]">
         <span className="whitespace-nowrap">{snack.mins ? `Added · plays in ${snack.mins} min` : "Added"}</span>
         <button
