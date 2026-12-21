@@ -98,10 +98,10 @@ function Card({
     </a>
   );
   const pill = <LiveStatus live={Boolean(queue)} paused={Boolean(queue?.playback?.paused_at)} />;
-  const circle = (c = "") => <RadioButton className={c} />;
+  const circle = (c = "") => <RadioButton className={cn("size-12", c)} />;
   // Smaller bunny so the card is shorter. The video below keeps its 200px minimum (YouTube's rule).
   const bunny = <Bunny className={cn("w-[30%] max-w-[124px] shrink-0 self-end", BUNNY_FADE)} />;
-  const hint = <p className="self-center text-[14px] leading-5 font-semibold text-white/55">Starting the music…</p>;
+  const hint = <p className="self-center text-[14px] leading-5 font-semibold text-white/55">{queue?.playback?.paused_at ? "Paused" : "Starting the music…"}</p>;
 
   // Design 1: classic navy banner, as it was. Bunny top right, circle and text on the left, player below.
   return (
@@ -110,10 +110,10 @@ function Card({
       <RoomMenu />
       <div className="flex items-stretch">
         <div className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 text-white">
+          {circle()}
           <div className="flex min-w-0 flex-col items-start gap-2">
             {pill}
             {name("decoration-white/30")}
-            {circle()}
           </div>
         </div>
         {bunny}
