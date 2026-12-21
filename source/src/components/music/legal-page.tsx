@@ -13,7 +13,8 @@ export type LegalSection = { heading: string; body: ReactNode[] };
 
 const H2 = "text-[22px] leading-7 font-semibold tracking-[-0.02em] md:text-[26px] md:leading-8";
 /** The round button from the top bar's profile circle. */
-const ROUND = "bg-[var(--color-app)] border border-black/[0.04] shadow-[0_4px_10px_rgb(0_0_0/0.10),0_1px_2px_rgb(0_0_0/0.06)]";
+/** The floating back button: the same liquid glass as the scroll chevron. */
+const ROUND = "liquid-glass";
 const BODY = "text-[15px] leading-[22px] text-body [&_a]:break-words [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-2";
 const slug = (h: string) => h.toLowerCase().replace(/^\d+\.\s*/, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
