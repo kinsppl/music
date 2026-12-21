@@ -26,11 +26,13 @@ jobs:
         with:
           node-version: '22'
       - uses: actions/configure-pages@v5
+        id: pages
       - name: Verify public auth configuration
         run: test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
       - run: npm ci
         working-directory: source
-      - name: Restore original GitHub paths only in this build
+      - name: Restore original GitHub paths only when deployed under /music
+        if: steps.pages.outputs.base_path == '/music'
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -49,11 +51,25 @@ jobs:
           PY
       - run: npm run build
         working-directory: source
-      - name: Verify GitHub build paths
+      - name: Verify build paths and local static assets
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: |
-          test -s source/out/index.html
-          grep -q '/music/_next/' source/out/index.html
-          test -d source/out/_next
+          python3 - <<'PY'
+          from pathlib import Path
+          import os,re
+          root=Path('source/out')
+          html=(root/'index.html').read_text()
+          base=os.environ['BASE_PATH'].rstrip('/')
+          assert base in ('','/music'),repr(base)
+          paths=set(re.findall(r'(?:src|href)="([^"]+)"',html))
+          assets=[p for p in paths if '/_next/' in p and p.startswith('/')]
+          assert assets
+          for p in assets:
+              assert p.startswith(base+'/_next/'),p
+              assert (root/p[len(base):].lstrip('/')).is_file(),p
+          print('Verified',len(assets),'static asset references for',base or '/')
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: source/out
