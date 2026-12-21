@@ -18,7 +18,7 @@ const WORDS: Record<Action, { title: string; button: string; done: string }> = {
   skip: { title: "Skip song", button: "Skip", done: "Song skipped" },
   pause: { title: "Pause the queue for everyone", button: "Pause queue", done: "Queue paused for everyone" },
   resume: { title: "Start the queue for everyone", button: "Start queue", done: "Queue started for everyone" },
-  erase: { title: "Delete this request's data", button: "Delete data", done: "Request and its message deleted" },
+  erase: { title: "Delete this request now", button: "Delete now", done: "Deleted" },
 };
 
 async function adminAction(password: string, action: Action, id: string) {
@@ -80,6 +80,7 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
         <div>
           <p className="text-[20px] leading-[26px] font-semibold">{w.title}</p>
           <p className="mt-1 line-clamp-2 text-[14px] leading-5 text-muted">{title}</p>
+          {action === "erase" && <p className="mt-1 text-[14px] leading-5 text-body">Only for a guest who asked you to delete their data. It can&rsquo;t be undone.</p>}
         </div>
         <p className="kp-label text-center">Enter your 4-digit PIN</p>
         {/* The number pad is already on screen, so the phone keyboard never opens. */}
@@ -219,21 +220,12 @@ function deleteDay(iso: string) {
   return d.toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "America/Toronto" });
 }
 
-/** Explains the automatic 30-day clean-up, with the next run time. Nothing to press. */
+/** Tells the admin that old requests are removed automatically, so there is nothing to do. */
 function CleanupCard() {
-  const now = new Date();
-  // Next 4:00 a.m. in Toronto (the server runs it at 9:00 UTC, which is 4 a.m. in winter, 5 a.m. in summer).
-  const next = new Date(now);
-  next.setUTCHours(9, 0, 0, 0);
-  if (next <= now) next.setUTCDate(next.getUTCDate() + 1);
-  const when = next.toLocaleString("en-CA", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Toronto" });
   return (
     <div className="flex flex-col gap-1 rounded-xl bg-accent-tint px-3 py-2.5">
-      <p className="text-[14px] leading-5 font-semibold text-ink">Automatic clean-up</p>
-      <p className="text-[13px] leading-[18px] text-body">
-        Every day the server deletes requests older than 30 days, with their messages. Nothing to press. Next clean-up: {when}
-      </p>
-      <p className="text-[13px] leading-[18px] text-body">If someone emails to delete their data, tap Delete on their song.</p>
+      <p className="text-[14px] leading-5 font-semibold text-ink">Old requests delete themselves</p>
+      <p className="text-[13px] leading-[18px] text-body">Each request and its message are removed 30 days after they were made. You don&rsquo;t need to do anything.</p>
     </div>
   );
 }
@@ -312,11 +304,11 @@ export function HistoryContent() {
                       <span className="truncate text-[12px] leading-4 text-muted">
                         {r.created_at ? timeLabel(r.created_at) : ""} · {STATUS[r.status || ""] || r.status}
                       </span>
-                      {r.created_at && <span className="truncate text-[12px] leading-4 text-muted">Deletes {deleteDay(r.created_at)}</span>}
+                      {r.created_at && <span className="truncate text-[12px] leading-4 text-muted">Auto-deletes {deleteDay(r.created_at)}</span>}
                     </span>
-                    <button type="button" onClick={() => setErasing(r)} aria-label={`Delete the data of ${r.title}`} className="b secondary compact shrink-0 cursor-pointer gap-1.5">
-                      <Trash2 className="size-4" aria-hidden />
-                      Delete
+                    {/* Rarely needed: only when a guest emails to have their data deleted now. */}
+                    <button type="button" onClick={() => setErasing(r)} aria-label={`More for ${r.title}: delete it now`} className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-muted active:bg-black/5">
+                      <EllipsisVertical className="size-5" aria-hidden />
                     </button>
                   </li>
                 ))}
