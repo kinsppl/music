@@ -1,6 +1,6 @@
 "use client";
 
-// The one scroll button for every long vertical scroll: a liquid glass circle with a double chevron
+// The one scroll button for every long vertical scroll: the Kinsmusic dark liquid glass circle with a double chevron
 // down. Each tap moves to the next section; near the end it turns into a single chevron up that goes
 // back to the top. scope "page" scrolls the window; scope "parent" scrolls the nearest scroll area
 // around the button (for example a bottom sheet).
@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // its matching single chevron up, so both share one stroke style.
 import { ChevronUp, ChevronsDown } from "lucide-react";
 import { cn } from "@/lib/format";
+import { GLASS } from "@/components/music/glass";
 
 const NEAR_END = 120;
 
@@ -88,7 +89,7 @@ export function ScrollChevron({ scope, className }: { scope: "page" | "parent"; 
       type="button"
       onClick={go}
       aria-label={atEnd ? "Back to the top" : "Scroll to the next section"}
-      className={cn("liquid-glass grid size-11 cursor-pointer place-items-center rounded-full text-ink transition-opacity duration-200 active:scale-95", moving && "pointer-events-none opacity-0", className)}
+      className={cn(GLASS, "grid size-11 cursor-pointer place-items-center rounded-full transition-opacity duration-200 active:scale-95", moving && "pointer-events-none opacity-0", className)}
     >
       {atEnd ? (
         <ChevronUp className="size-6" strokeWidth={2.25} aria-hidden />

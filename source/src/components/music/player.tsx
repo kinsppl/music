@@ -14,6 +14,7 @@ import { PrioritySheetContent } from "@/components/music/priority-sheet";
 import { cn } from "@/lib/format";
 import { ConsentBanner, useConsent } from "@/components/music/consent";
 import { RadioButton, useRadio } from "@/components/music/radio";
+import { GLASS } from "@/components/music/glass";
 
 type Song = {
   title: string;
@@ -295,7 +296,7 @@ function PreviewLivePill({ className, venue, live=true }: { className?: string; 
   return (
     <span
       className={cn(
-        "liquid-glass-clear bg-[rgb(0_0_0/0.3)]! [background-image:linear-gradient(180deg,rgb(255_255_255/0.16),rgb(255_255_255/0.02)_50%,rgb(255_255_255/0.08))]! border-white/40! shadow-[inset_0_0.5px_0.5px_rgb(255_255_255/0.55),0_2px_8px_rgb(0_0_0/0.18)]! flex max-w-full items-center gap-1.5 rounded-[18px] px-3.5 py-1.5 text-left text-[13px] leading-[18px] font-medium text-white [overflow-wrap:anywhere]",
+        GLASS, "flex max-w-full items-center gap-1.5 rounded-[18px] px-3.5 py-1.5 text-left text-[13px] leading-[18px] font-medium [overflow-wrap:anywhere]",
         className,
       )}
     >
@@ -683,7 +684,7 @@ function SongDetails({ song, playsAt, label, status }: { song: Song; playsAt: nu
             href={`https://www.youtube.com/watch?v=${song.videoId}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="liquid-glass-clear bg-[rgb(0_0_0/0.3)]! [background-image:linear-gradient(180deg,rgb(255_255_255/0.16),rgb(255_255_255/0.02)_50%,rgb(255_255_255/0.08))]! border-white/40! shadow-[inset_0_0.5px_0.5px_rgb(255_255_255/0.55),0_2px_8px_rgb(0_0_0/0.18)]! absolute bottom-3 left-3 rounded-full px-3.5 py-1.5 text-[14px] leading-5 font-medium whitespace-nowrap text-white"
+            className={cn(GLASS, "absolute bottom-3 left-3 rounded-full px-3.5 py-1.5 text-[14px] leading-5 font-medium whitespace-nowrap")}
           >
             Watch on YouTube
           </a>
