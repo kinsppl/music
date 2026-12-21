@@ -25,3 +25,4 @@ jobs:
           curl -IL --max-time 15 http://music.kinsppl.com/ || true
           curl -IL --max-time 15 https://kinsppl.github.io/music/ || true
           curl -si --max-time 15 -H 'Origin: https://music.kinsppl.com' https://music.kinsppl.workers.dev/api/health || true
+          for ns in ns47.domaincontrol.com ns48.domaincontrol.com 1.1.1.1 8.8.8.8; do echo "TXT lookup $ns"; dig @$ns _github-pages-challenge-kinsppl.music.kinsppl.com TXT +noall +answer +comments; done
