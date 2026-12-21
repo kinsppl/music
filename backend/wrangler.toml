@@ -5,7 +5,7 @@ workers_dev = true
 keep_vars = true
 
 [vars]
-ALLOWED_ORIGINS = "https://kinsppl.github.io"
+ALLOWED_ORIGINS = "https://music.kinsppl.com,https://kinsppl.github.io"
 
 # Production deployment configuration.
 # Every 10 minutes: settle $1 holds for paid extras.

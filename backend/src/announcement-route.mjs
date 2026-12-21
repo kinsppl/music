@@ -33,7 +33,7 @@ export async function announcementRoute(request,env,fetcher,respond){
  if(!message||[...message].length>200||typeof b.token!=='string')return respond({error:'Invalid message'},400);
  const v=await fetcher('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:b.token})});
  const proof=await v.json();
- if(!v.ok||!proof.success||(env.TURNSTILE_HOSTNAME&&proof.hostname!==env.TURNSTILE_HOSTNAME))return respond({error:'Verification failed'},403);
+ if(!v.ok||!proof.success||(env.TURNSTILE_HOSTNAME&&!String(env.TURNSTILE_HOSTNAME).split(',').map(h=>h.trim()).includes(proof.hostname)))return respond({error:'Verification failed'},403);
  const id=crypto.randomUUID(), capability=crypto.randomUUID()+crypto.randomUUID();
  const reserved=await rpc(env,fetcher,'create_announcement_preview',{p_slug:slug,p_id:id,p_message:message,p_capability:capability});
  if(!reserved)return respond({error:'Announcements temporarily unavailable'},429);

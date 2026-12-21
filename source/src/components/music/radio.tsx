@@ -290,7 +290,7 @@ function LiveRadio({ children }: { children: ReactNode }) {
         p.stopVideo();
       } catch {}
       const voice = (audio.current ??= new Audio());
-      const bed = new Audio("/music/music/voice-ad-bed.mp3");
+      const bed = new Audio("/music/voice-ad-bed.mp3");
       bed.volume = 0.22;
       const fadeOut = () => {
         const step = window.setInterval(() => {
