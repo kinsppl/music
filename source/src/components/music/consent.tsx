@@ -165,11 +165,17 @@ function ConsentSheetBody() {
   );
 }
 
-/** What the playlist shows before the guest accepts: grey placeholder songs, blurred (nothing from
- * YouTube is loaded), with a small card to accept. */
+/** What the playlist shows before the guest accepts: a banner to accept, right under the tabs,
+ * then grey placeholder songs, blurred (nothing from YouTube is loaded). */
 export function LockedPlaylist() {
   return (
-    <section aria-label="Live playlist, locked" className="relative">
+    <section aria-label="Live playlist, locked" className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3 rounded-xl bg-accent-tint py-2 pr-2 pl-3">
+        <p className="text-[14px] leading-5 font-semibold text-ink">Accept to see the live playlist</p>
+        <button type="button" onClick={askForConsent} className="b primary compact shrink-0 cursor-pointer">
+          Accept
+        </button>
+      </div>
       <div aria-hidden className="flex flex-col gap-3 blur-[6px] select-none">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="card flex items-start gap-3 p-3">
@@ -181,13 +187,6 @@ export function LockedPlaylist() {
             </div>
           </div>
         ))}
-      </div>
-      <div className="absolute inset-x-3 top-10 flex flex-col items-center gap-3 rounded-[22px] bg-white/90 p-5 text-center shadow-[0_8px_24px_rgb(0_13_51/0.15)] backdrop-blur-md">
-        <p className="text-[17px] leading-6 font-semibold text-ink">Accept to see the live playlist</p>
-        <p className="text-[14px] leading-5 text-muted">The songs come from YouTube, so we need your OK first.</p>
-        <button type="button" onClick={askForConsent} className="b primary big w-full cursor-pointer gap-3">
-          Accept
-        </button>
       </div>
     </section>
   );
