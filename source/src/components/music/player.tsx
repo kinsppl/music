@@ -683,7 +683,7 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
   // The newest request is the one that just came in: the page scrolls to it and its pill is solid blue.
   const newest = yours && song.reqNumber === requests.length;
   const status: Song["tag"] = yours && newest && requestIsNew ? "New request" : song.tag;
-  const label = yours ? `Your Request #${song.reqNumber}` : song.tag;
+  const label = yours ? `Your song #${song.reqNumber}` : song.tag === "Requested" ? "Added" : song.tag;
   // The time on the right: when it was played (or asked for), or the estimated start for what is still to come.
   const time = song.playedAt ?? (!yours && !current && playsAt !== null ? <Countdown at={playsAt} /> : null);
   const showExtras = yours && !history;

@@ -14,7 +14,7 @@ import { musicApi, refreshQueue, sessionSlug, useLiveQueue } from "./live-api";
 type Action = "remove" | "archive" | "restore" | "skip" | "pause" | "resume" | "erase";
 const WORDS: Record<Action, { title: string; button: string; done: string }> = {
   remove: { title: "Remove from queue", button: "Remove", done: "Song removed" },
-  archive: { title: "Archive song", button: "Archive", done: "Song archived" },
+  archive: { title: "Hide this auto song", button: "Hide", done: "Song hidden" },
   restore: { title: "Bring song back", button: "Bring back", done: "Song is back in the auto playlist" },
   skip: { title: "Skip song", button: "Skip", done: "Song skipped" },
   pause: { title: "Pause the queue for everyone", button: "Pause queue", done: "Queue paused for everyone" },
@@ -224,7 +224,7 @@ function deleteDay(iso: string) {
 function CleanupCard() {
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl bg-accent-tint px-3 py-2.5">
-      <p className="text-[14px] leading-5 font-semibold text-ink">Old requests delete themselves</p>
+      <p className="text-[14px] leading-5 font-semibold text-ink">Song history clears after 30 days</p>
       <Link href="/privacy#retention-and-deletion" className="shrink-0 text-[14px] leading-5 font-medium text-accent underline underline-offset-2">
         How this works
       </Link>
@@ -278,7 +278,7 @@ export function HistoryContent() {
                 setTab(t);
               }
             }} className={cn("cursor-pointer rounded-full py-2 text-[14px] leading-5 font-semibold", tab === t ? "bg-white text-ink shadow-sm" : "text-muted")}>
-            {t === "requests" ? "Requests" : "Archived"}
+            {t === "requests" ? "Added songs" : "Hidden auto songs"}
           </button>
         ))}
       </div>
@@ -288,12 +288,12 @@ export function HistoryContent() {
         <p className="text-[14px] text-muted">Loading…</p>
       ) : tab === "requests" ? (
         rows.length === 0 ? (
-          <p className="text-[14px] text-muted">No requests in the last 2 weeks.</p>
+          <p className="text-[14px] text-muted">No songs added in the last 2 weeks.</p>
         ) : (
           groups.map((g) => (
             <section key={g.day} className="flex flex-col gap-2">
               <h3 className="text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-muted uppercase">
-                {g.day} · {g.items.length} {g.items.length === 1 ? "request" : "requests"}
+                {g.day} · {g.items.length} {g.items.length === 1 ? "song" : "songs"}
               </h3>
               <ul className="flex flex-col gap-2">
                 {g.items.map((r) => (
@@ -304,7 +304,7 @@ export function HistoryContent() {
                       <span className="truncate text-[12px] leading-4 text-muted">
                         {r.created_at ? timeLabel(r.created_at) : ""} · {STATUS[r.status || ""] || r.status}
                       </span>
-                      {r.created_at && <span className="truncate text-[12px] leading-4 text-muted">Auto-deletes {deleteDay(r.created_at)}</span>}
+                      {r.created_at && <span className="truncate text-[12px] leading-4 text-muted">Clears {deleteDay(r.created_at)}</span>}
                     </span>
                   </li>
                 ))}
@@ -313,7 +313,7 @@ export function HistoryContent() {
           ))
         )
       ) : rows.length === 0 ? (
-        <p className="text-[14px] text-muted">No archived songs. Archive an auto song from its ⋮ menu in the queue.</p>
+        <p className="text-[14px] text-muted">No hidden auto songs. To hide one, tap ⋮ on it in the queue.</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {rows.map((r) => (
