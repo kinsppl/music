@@ -24,6 +24,8 @@ type Song = {
   day?: number;
   /** For songs already played: the time of day, as text. */
   playedAt?: string;
+  /** The YouTube video, for the details sheet's "Watch on YouTube" link. */
+  videoId?: string;
   /** What the person who asked for it wrote, shown on the tile. */
   note?: string;
   /** Live mode, the song playing now: how far into it we are, from 0 to 1 (drawn as a bar on its picture). */
@@ -626,6 +628,47 @@ function Countdown({ at, bare = false }: { at: number; bare?: boolean }) {
   return <>{left < 1 ? "Starting now" : bare ? mmss(left) : `in ${mmss(left)}`}</>;
 }
 
+/** The song details sheet: the big video picture, title and channel, how long it is, when it plays,
+ * the guest's voice message if there is one, and a link to watch it on YouTube. Built from the page's
+ * pieces: the photo card shell, the H2 heading, the white Card and the pill buttons. */
+function SongDetails({ song, playsAt, label, status }: { song: Song; playsAt: number | null; label: string; status: Song["tag"] }) {
+  const rows: [string, ReactNode][] = [
+    ["Channel", song.artist],
+    ["Length", mmss(song.seconds)],
+    ["Status", label],
+  ];
+  if (playsAt !== null && status !== "Playing") rows.push(["Plays", <>around {clock(playsAt)} · <Countdown at={playsAt} /></>]);
+  return (
+    <div className="flex flex-col gap-3.5">
+      <div className="@container relative aspect-video overflow-hidden rounded-[26px] border-[3px] border-white bg-portrait shadow-[0_2px_12px_rgb(0_0_0/0.1)]">
+        {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own picture, from its server */}
+        <img src={song.videoId ? `https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg` : song.cover} alt="" className="absolute inset-0 size-full object-cover" />
+      </div>
+      <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em]">{song.title}</h2>
+      <div className="card flex flex-col divide-y divide-black/5 px-4 py-1">
+        {rows.map(([k, v]) => (
+          <div key={k} className="flex items-center justify-between gap-4 py-3">
+            <span className="text-[15px] leading-[22px] text-muted">{k}</span>
+            <span className="min-w-0 truncate text-right text-[15px] leading-[22px] font-medium text-ink tabular-nums">{v}</span>
+          </div>
+        ))}
+      </div>
+      {(song.note || song.voiceText) && (
+        <div className="card flex flex-col gap-2 p-4">
+          <p className="text-[16px] leading-[22px] font-semibold text-ink">Voice message</p>
+          {song.note ? <CommentPlayer note={song.note} /> : <p className="text-[15px] leading-[22px] text-body italic">&ldquo;{song.voiceText}&rdquo;</p>}
+          {song.voiceStatus === "review" && <p className="text-[13px] leading-[18px] text-muted">It plays before the song once it&rsquo;s approved.</p>}
+        </div>
+      )}
+      {song.videoId && (
+        <a href={`https://www.youtube.com/watch?v=${song.videoId}`} target="_blank" rel="noopener noreferrer" className="b secondary big w-full cursor-pointer gap-3">
+          Watch on YouTube
+        </a>
+      )}
+    </div>
+  );
+}
+
 function SongTile({ song, order, current = false, playsAt = null, history = false }: { song: Song; order: number; current?: boolean; playsAt?: number | null; history?: boolean }) {
   const { priority, setPriority, requestIsNew, requests } = usePlayer();
   const yours = song.tag === "Your Request";
@@ -646,8 +689,8 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
       </span>
       <div className={cn("card relative flex min-w-0 flex-1 flex-col gap-3 p-3", current && "bg-accent! text-white", auto && "bg-accent-soft!")}>
       {song.admin && <SongMenu kind={song.admin.kind} id={song.admin.id} title={song.title} onDark={current} />}
-      {/* YouTube's own "Up next" layout: the wide video picture on the left, the title (up to 2 lines) and channel beside it. */}
-      <div className="flex items-start gap-3">
+      {/* YouTube's own "Up next" layout: the wide video picture on the left, the title (up to 2 lines) and channel beside it. Tapping it opens the song's details. */}
+      <BottomSheetTile label={`${song.title}. Opens the song details`} className="flex w-full cursor-pointer items-start gap-3 text-left" sheet={<SongDetails song={song} playsAt={playsAt} label={label} status={status} />}>
         <VideoThumb cover={song.cover} seconds={song.seconds} progress={current ? song.progress : undefined} dim={auto} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className={cn("line-clamp-2 text-[15px] leading-5 font-semibold", current && "text-white", song.admin && "pr-6")}>{song.title}</span>
@@ -661,7 +704,7 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
             {time !== null && <span className={cn("shrink-0 text-[13px] leading-4 tabular-nums", current ? "text-white/75" : "text-muted")}>{time}</span>}
           </span>
         </span>
-      </div>
+      </BottomSheetTile>
       {song.voiceStatus === "review" ? (
         // The guest's own message while it is checked: only they see it, and it plays once approved.
         <div className="flex flex-col gap-1.5 rounded-xl bg-accent-tint px-3 py-2.5">
@@ -757,7 +800,7 @@ export function UpNext() {
  return <PreviewUpNext/>;
 }
 function ExtrasNotices(){const {notices}=useNotices();return <>{notices.length>0&&<section className="flex flex-col gap-2" aria-label="Your extras that didn't go ahead"><h2 className="text-xl font-semibold">Didn&rsquo;t go ahead</h2>{notices.map(n=>{const t=noticeText(n);return <div key={n.id} className="kp-card flex flex-col gap-1.5"><div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-[15px] leading-5 font-semibold text-ink">{n.title||"Your song"}</span><span className="kp-tag ok shrink-0">Not charged</span></div><p className="text-[13px] leading-[18px] text-muted">{t.title}. {noticeMoney(n)}</p></div>;})}</section>}</>;}
-function LiveUpNext(){const {queue,error}=useLiveQueue();const {now:clockNow}=usePlayer();const pausedAt=queue?.playback?.paused_at?Date.parse(queue.playback.paused_at):null;const now=pausedAt??clockNow;const {mine,voices,moved,moveUp,payMoveUp,moveUpLeft,signedIn,signIn,verification}=useMyRequests();const songs=queue?.songs||[];const ordered=[...[...songs].sort((a,b)=>Number(b.status==="playing")-Number(a.status==="playing")),...(queue?.defaults||[]).map(d=>({...d,started_at:null,public_note:null}))];const starts:Record<string,number>={};{let t:number|null=null;for(const x of ordered){if(x.status==="playing"){t=(x.started_at?Date.parse(x.started_at):(now??0))+(x.duration_seconds||0)*1000;continue;}if(t!==null){starts[x.id]=t;t+=(x.duration_seconds||0)*1000;}}}return <section className="flex flex-col gap-3.5" aria-label="Song queue">{verification}<ExtrasNotices/><LiveAddedSnack/><div className="-mb-1 flex items-center justify-between"><h3 className="text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-muted uppercase">Up next{ordered.length>0&&<span className="font-medium tracking-normal normal-case"> · {ordered.length} {ordered.length===1?"song":"songs"}</span>}</h3><BottomSheetTile label="History" className="cursor-pointer rounded-full bg-black/5 px-3 py-1 text-[13px] leading-[18px] font-semibold text-ink" sheet={<HistoryContent/>}>History</BottomSheetTile></div>{error?<p role="status">{error}</p>:!queue?<p>Loading queue…</p>:!ordered.length?<p>No requests yet.</p>:<StepperList>{ordered.map((s,i)=><Fragment key={s.id}>{i===Math.min(2,ordered.length)&&<AddSongTile/>}<SongTile key={s.id} song={{uid:s.id,progress:s.status==="playing"&&s.started_at&&now&&s.duration_seconds?(now-Date.parse(s.started_at))/(s.duration_seconds*1000):undefined,title:s.title,artist:s.channel_title,cover:s.thumbnail_url||"/preview/kinspeople-k.png",seconds:s.duration_seconds||0,tag:s.status==="playing"?"Playing":s.status==="default"?"Auto":mine.includes(s.id)?"Your Request":"Requested",reqNumber:mine.includes(s.id)?mine.indexOf(s.id)+1:undefined,onMoveUp:mine.includes(s.id)&&s.status!=="playing"?()=>moveUp(s.id):undefined,moveUp:mine.includes(s.id)&&s.status!=="playing"?{signedIn,freeLeft:moveUpLeft,moved:moved.includes(s.id),onPay:()=>payMoveUp(s.id),onSignUp:signIn}:undefined,voiceStatus:mine.includes(s.id)&&voices[s.id]?(s.public_note?"approved":"review"):undefined,voiceText:voices[s.id],note:s.public_note||undefined,admin:{kind:s.status==="playing"?"playing":s.status==="default"?"auto":"request",id:s.id}}} order={i} current={s.status==="playing"} playsAt={pausedAt?null:starts[s.id]??null}/></Fragment>)}{ordered.length<2&&<AddSongTile/>}</StepperList>}</section>}
+function LiveUpNext(){const {queue,error}=useLiveQueue();const {now:clockNow}=usePlayer();const pausedAt=queue?.playback?.paused_at?Date.parse(queue.playback.paused_at):null;const now=pausedAt??clockNow;const {mine,voices,moved,moveUp,payMoveUp,moveUpLeft,signedIn,signIn,verification}=useMyRequests();const songs=queue?.songs||[];const ordered=[...[...songs].sort((a,b)=>Number(b.status==="playing")-Number(a.status==="playing")),...(queue?.defaults||[]).map(d=>({...d,started_at:null,public_note:null}))];const starts:Record<string,number>={};{let t:number|null=null;for(const x of ordered){if(x.status==="playing"){t=(x.started_at?Date.parse(x.started_at):(now??0))+(x.duration_seconds||0)*1000;continue;}if(t!==null){starts[x.id]=t;t+=(x.duration_seconds||0)*1000;}}}return <section className="flex flex-col gap-3.5" aria-label="Song queue">{verification}<ExtrasNotices/><LiveAddedSnack/><div className="-mb-1 flex items-center justify-between"><h3 className="text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-muted uppercase">Up next{ordered.length>0&&<span className="font-medium tracking-normal normal-case"> · {ordered.length} {ordered.length===1?"song":"songs"}</span>}</h3><BottomSheetTile label="History" className="cursor-pointer rounded-full bg-black/5 px-3 py-1 text-[13px] leading-[18px] font-semibold text-ink" sheet={<HistoryContent/>}>History</BottomSheetTile></div>{error?<p role="status">{error}</p>:!queue?<p>Loading queue…</p>:!ordered.length?<p>No requests yet.</p>:<StepperList>{ordered.map((s,i)=><Fragment key={s.id}>{i===Math.min(2,ordered.length)&&<AddSongTile/>}<SongTile key={s.id} song={{uid:s.id,progress:s.status==="playing"&&s.started_at&&now&&s.duration_seconds?(now-Date.parse(s.started_at))/(s.duration_seconds*1000):undefined,videoId:s.video_id||undefined,title:s.title,artist:s.channel_title,cover:s.thumbnail_url||"/preview/kinspeople-k.png",seconds:s.duration_seconds||0,tag:s.status==="playing"?"Playing":s.status==="default"?"Auto":mine.includes(s.id)?"Your Request":"Requested",reqNumber:mine.includes(s.id)?mine.indexOf(s.id)+1:undefined,onMoveUp:mine.includes(s.id)&&s.status!=="playing"?()=>moveUp(s.id):undefined,moveUp:mine.includes(s.id)&&s.status!=="playing"?{signedIn,freeLeft:moveUpLeft,moved:moved.includes(s.id),onPay:()=>payMoveUp(s.id),onSignUp:signIn}:undefined,voiceStatus:mine.includes(s.id)&&voices[s.id]?(s.public_note?"approved":"review"):undefined,voiceText:voices[s.id],note:s.public_note||undefined,admin:{kind:s.status==="playing"?"playing":s.status==="default"?"auto":"request",id:s.id}}} order={i} current={s.status==="playing"} playsAt={pausedAt?null:starts[s.id]??null}/></Fragment>)}{ordered.length<2&&<AddSongTile/>}</StepperList>}</section>}
 function PreviewUpNext() {
   const { index, now, requests, priority, requestEvent } = usePlayer();
   const { elapsed } = useTick();

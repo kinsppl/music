@@ -6,7 +6,9 @@
 // around the button (for example a bottom sheet).
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronUp } from "@/components/icons";
+// Lucide's standard double chevron (two chevrons drawn 7 units apart in one 24-unit icon), with
+// its matching single chevron up, so both share one stroke style.
+import { ChevronUp, ChevronsDown } from "lucide-react";
 import { cn } from "@/lib/format";
 
 const NEAR_END = 120;
@@ -62,12 +64,9 @@ export function ScrollChevron({ scope, className }: { scope: "page" | "parent"; 
       className={cn("liquid-glass grid size-11 cursor-pointer place-items-center rounded-full text-ink active:scale-95", className)}
     >
       {atEnd ? (
-        <ChevronUp className="size-6" aria-hidden />
+        <ChevronUp className="size-6" strokeWidth={2.25} aria-hidden />
       ) : (
-        <span aria-hidden className="flex flex-col items-center">
-          <ChevronDown className="-mb-4 size-6" />
-          <ChevronDown className="size-6" />
-        </span>
+        <ChevronsDown className="size-6" strokeWidth={2.25} aria-hidden />
       )}
     </button>
   );
