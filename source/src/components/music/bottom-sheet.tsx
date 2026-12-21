@@ -124,27 +124,7 @@ export function BottomSheetTile({
         }}
         className="fixed inset-x-0 top-auto bottom-0 m-0 outline-none max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] bg-app p-0 text-ink shadow-[0_-8px_40px_rgb(0_0_0/0.25)] backdrop:bg-black/45 md:inset-0 md:m-auto md:h-fit md:max-h-[88dvh] md:max-w-[560px] md:rounded-[28px]"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-center bg-app/90 px-4 pt-3 pb-2 backdrop-blur-md">
-          {back && (
-            <button
-              type="button"
-              onClick={back}
-              aria-label="Back"
-              className="absolute top-2 left-3 grid size-9 cursor-pointer place-items-center text-ink active:opacity-60"
-            >
-              <ChevronLeft className="size-5" aria-hidden />
-            </button>
-          )}
-          <span aria-hidden className="h-1.5 w-10 rounded-full bg-black/20" />
-          <button
-            type="button"
-            onClick={close}
-            aria-label="Close"
-            className="absolute top-2 right-3 grid size-9 cursor-pointer place-items-center text-ink active:opacity-60"
-          >
-            <X className="size-5" aria-hidden />
-          </button>
-        </div>
+        <SheetHeader onClose={close} back={back} />
         <SheetGuard.Provider value={registerGuard}>
         <SheetBack.Provider value={register}>
           <div className="flex flex-col gap-8 px-4 pt-2 pb-[max(24px,env(safe-area-inset-bottom))]">{sheet}</div>
@@ -152,5 +132,66 @@ export function BottomSheetTile({
         </SheetGuard.Provider>
       </dialog>
     </>
+  );
+}
+
+/**
+ * The top of every bottom sheet: the grabber bar, an optional Back and the X. Dragging down
+ * anywhere on it moves the sheet with the finger; letting go far enough (or with a quick flick)
+ * closes it, otherwise it springs back. This follows Apple's sheets: people expect to swipe down to dismiss.
+ */
+export function SheetHeader({ onClose, back }: { onClose: () => void; back?: (() => void) | null }) {
+  const drag = useRef<{ y: number; t: number; dy: number; el: HTMLElement } | null>(null);
+  const settle = (el: HTMLElement, to: string, done?: () => void) => {
+    el.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)";
+    el.style.transform = to;
+    window.setTimeout(() => {
+      el.style.transition = "";
+      if (done) done();
+      el.style.transform = "";
+    }, 230);
+  };
+  return (
+    <div
+      className="sticky top-0 z-10 flex touch-none items-center justify-center bg-app/90 px-4 pt-3 pb-2 backdrop-blur-md select-none"
+      onPointerDown={(e) => {
+        const el = e.currentTarget.closest("dialog");
+        if (!el || (e.target as HTMLElement).closest("button")) return;
+        drag.current = { y: e.clientY, t: performance.now(), dy: 0, el };
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {}
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current;
+        if (!d) return;
+        d.dy = Math.max(0, e.clientY - d.y);
+        d.el.style.transition = "none";
+        d.el.style.transform = `translateY(${d.dy}px)`;
+      }}
+      onPointerUp={() => {
+        const d = drag.current;
+        drag.current = null;
+        if (!d) return;
+        const fast = d.dy / Math.max(1, performance.now() - d.t) > 0.5;
+        if (d.dy > 110 || (fast && d.dy > 30)) settle(d.el, "translateY(100%)", onClose);
+        else settle(d.el, "translateY(0)");
+      }}
+      onPointerCancel={() => {
+        const d = drag.current;
+        drag.current = null;
+        if (d) settle(d.el, "translateY(0)");
+      }}
+    >
+      {back && (
+        <button type="button" onClick={back} aria-label="Back" className="absolute top-2 left-3 grid size-9 cursor-pointer place-items-center text-ink active:opacity-60">
+          <ChevronLeft className="size-5" aria-hidden />
+        </button>
+      )}
+      <span aria-hidden className="h-1.5 w-10 rounded-full bg-black/20" />
+      <button type="button" onClick={onClose} aria-label="Close" className="absolute top-2 right-3 grid size-9 cursor-pointer place-items-center text-ink active:opacity-60">
+        <X className="size-5" aria-hidden />
+      </button>
+    </div>
   );
 }

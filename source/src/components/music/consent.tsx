@@ -137,15 +137,10 @@ function ConsentSheetBody() {
   const link = "underline underline-offset-2";
   return (
     <div ref={root} className="flex flex-col items-center gap-3 text-center">
-      {/* Airbnb's proven consent pattern: the button "Agree and continue", and right above it, in smaller
-          type, a sentence that names the button and links the documents. Nothing goes below the button. */}
+      {/* Airbnb's proven consent pattern: the button "Agree and continue", and directly below it, in smaller
+          type, a sentence that names the button and links the documents (as on Airbnb's sign-up screen). */}
       <Image src="/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="-mt-2 h-auto w-[150px]" />
       <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em] whitespace-nowrap text-ink">Free $0.00 live song requests</h2>
-      <p className="text-[13px] leading-[18px] text-muted">
-        By selecting Agree and continue, you agree to our
-        <br />
-        <Link href="/terms" className={link}>Terms of Service</Link> and <Link href="/privacy" className={link}>Privacy Policy</Link>.
-      </p>
       <RingButton
         label="Agree and continue"
         onClick={() => {
@@ -156,6 +151,11 @@ function ConsentSheetBody() {
       >
         Agree and continue
       </RingButton>
+      <p className="text-[13px] leading-[18px] text-muted">
+        By selecting Agree and continue, you agree to our
+        <br />
+        <Link href="/terms" className={link}>Terms of Service</Link> and <Link href="/privacy" className={link}>Privacy Policy</Link>.
+      </p>
     </div>
   );
 }
