@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { ScrollChevron } from "@/components/music/scroll-chevron";
 import { SiteFooter } from "@/components/music/site-footer";
 import type { ReactNode } from "react";
+import { GLASS } from "@/components/music/glass";
 
 // The shared layout for the Privacy Policy and Terms of Service: a short summary, a list of sections
 // to jump to, the full text in the page's white cards, the scroll chevron and a simple footer.
@@ -13,7 +14,6 @@ export type LegalSection = { heading: string; body: ReactNode[] };
 
 const H2 = "text-[22px] leading-7 font-semibold tracking-[-0.02em] md:text-[26px] md:leading-8";
 /** The round button from the top bar's profile circle. */
-const ROUND = "bg-[var(--color-app)] border border-black/[0.04] shadow-[0_4px_10px_rgb(0_0_0/0.10),0_1px_2px_rgb(0_0_0/0.06)]";
 const BODY = "text-[15px] leading-[22px] text-body [&_a]:break-words [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-2";
 const slug = (h: string) => h.toLowerCase().replace(/^\d+\.\s*/, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
@@ -22,7 +22,7 @@ export function LegalPage({ title, effective, summary, intro, sections, extra }:
     <main className="min-h-dvh bg-app px-4 pb-20" style={{ "--color-accent": "#2e4b91", "--color-accent-tint": "#ebf1fb" } as React.CSSProperties}>
       {/* The top bar: the round back chevron and the title of this page (as Apple's navigation bars do). */}
       <div data-top-bar className="sticky top-0 z-20 -mx-4 flex items-center gap-3 bg-app/90 px-4 py-3 backdrop-blur-md">
-        <Link href="/" aria-label="Back to Kinsmusic" className={`${ROUND} grid size-11 shrink-0 place-items-center rounded-full text-ink`}>
+        <Link href="/" aria-label="Back to Kinsmusic" className={`${GLASS} grid size-11 shrink-0 place-items-center rounded-full`}>
           <ChevronLeft className="size-6" aria-hidden />
         </Link>
         <h1 className="text-[20px] leading-[26px] font-semibold tracking-[-0.02em] text-ink">{title}</h1>

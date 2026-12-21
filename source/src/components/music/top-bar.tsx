@@ -7,6 +7,7 @@ import { ChevronLeft } from "@/components/icons";
 import { cn } from "@/lib/format";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { GLASS } from "@/components/music/glass";
 
 /*
  * The top bar from kinsppl.com: a round raised back button to kinsppl.com with the Kinsmusic
@@ -25,14 +26,14 @@ function Account() {
   // Guests see the same quiet profile circle; tapping it opens the sign-up.
   if (!liveConfigured || !token)
     return (
-      <button type="button" onClick={liveConfigured ? signIn : undefined} aria-label="Sign in" className={cn(LOGO, "grid size-12 shrink-0 cursor-pointer place-items-center rounded-full text-black/80 hover:text-black md:size-[60px]")}>
+      <button type="button" onClick={liveConfigured ? signIn : undefined} aria-label="Sign in" className={cn(GLASS, "grid size-12 shrink-0 cursor-pointer place-items-center rounded-full md:size-[60px]")}>
         <UserRound className="size-[22px] md:size-[26px]" aria-hidden />
       </button>
     );
   return (
     <BottomSheetTile
       label="Your account"
-      className={cn(LOGO, "grid size-12 shrink-0 cursor-pointer place-items-center rounded-full text-black/80 hover:text-black md:size-[60px]")}
+      className={cn(GLASS, "grid size-12 shrink-0 cursor-pointer place-items-center rounded-full md:size-[60px]")}
       sheet={
         <div className="flex flex-col items-center gap-4 pt-2 text-center">
           <span className={cn(LOGO, "grid size-16 place-items-center rounded-full text-black/80")}>
@@ -59,7 +60,7 @@ export function TopBar({ tabs }: { tabs?: ReactNode }) {
       {/* Left: a round raised (neumorphic) back button to kinsppl.com, then the Kinsmusic logo, which goes to the top of this page. */}
       <div className="flex h-12 shrink-0 items-center gap-3 sm:justify-self-start md:h-[60px]">
         {/* 44px: the smallest comfortable tap size, and in scale with the logo beside it. */}
-        <a href={SITE} aria-label="Back to Kinsppl" className={cn(LOGO, "grid size-11 shrink-0 place-items-center rounded-full text-black/80 hover:text-black md:size-12")}>
+        <a href={SITE} aria-label="Back to Kinsppl" className={cn(GLASS, "grid size-11 shrink-0 place-items-center rounded-full md:size-12")}>
           <ChevronLeft className="size-6" />
         </a>
         <Link href="/" aria-label="Kinsmusic home" className="shrink-0 rounded-md">
