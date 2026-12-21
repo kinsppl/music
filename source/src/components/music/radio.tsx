@@ -420,12 +420,18 @@ function LiveRadio({ children }: { children: ReactNode }) {
     [],
   );
 
+  // Right after a guest agrees from Play, start the music for them.
+  useEffect(() => {
+    const play = () => start();
+    window.addEventListener("kinsmusic:play", play);
+    return () => window.removeEventListener("kinsmusic:play", play);
+  }, [start]);
   const toggle = useCallback(
     // Pressing Play is using Kinsmusic, so it records the Privacy and Terms yes shown on the page.
     () => {
       if (listening) return stop();
       // Playing uses YouTube: before the guest accepts, open the Privacy and Terms sheet instead.
-      if (!hasConsent()) return askForConsent();
+      if (!hasConsent()) return askForConsent("play");
       return start();
     },
     [listening, start, stop],

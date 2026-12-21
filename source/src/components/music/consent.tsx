@@ -100,9 +100,11 @@ export function PrivacyChoices() {
 }
 
 /** Opens the Privacy and Terms sheet from anywhere (Play, the request button, the locked playlist). */
-export function askForConsent() {
-  window.dispatchEvent(new Event(OPEN));
+export function askForConsent(next: Next = "search") {
+  window.dispatchEvent(new CustomEvent(OPEN, { detail: next }));
 }
+/** What happens right after agreeing: open the song search, or start the music (from Play). */
+type Next = "search" | "play";
 const OPEN = "kinsmusic:open-consent";
 
 /** The Privacy and Terms sheet: a regular bottom sheet that slides up on a first visit. It can be
@@ -111,47 +113,54 @@ const OPEN = "kinsmusic:open-consent";
 export function ConsentGate() {
   const agreed = useConsent();
   const opener = useRef<HTMLButtonElement>(null);
+  const [next, setNext] = useState<Next>("search");
+  const show = () => {
+    opener.current?.click();
+    // Opened by the page, not by a tap: drop the focus so no focus box shows around the X.
+    requestAnimationFrame(() => (document.activeElement as HTMLElement | null)?.blur());
+  };
   useEffect(() => {
-    if (agreed === false) opener.current?.click();
+    if (agreed === false) show();
   }, [agreed]);
   useEffect(() => {
-    const open = () => {
-      if (!hasConsent()) opener.current?.click();
+    const onAsk = (e: Event) => {
+      if (hasConsent()) return;
+      setNext(((e as CustomEvent).detail as Next) || "search");
+      show();
     };
-    window.addEventListener(OPEN, open);
-    return () => window.removeEventListener(OPEN, open);
+    window.addEventListener(OPEN, onAsk);
+    return () => window.removeEventListener(OPEN, onAsk);
   }, []);
   return (
-    <BottomSheetTile triggerRef={opener} label="Request a song, live. Free" className="hidden" sheet={<ConsentSheetBody />}>
+    <BottomSheetTile triggerRef={opener} label="Request a song, live. Free" className="hidden" sheet={<ConsentSheetBody next={next} />}>
       <span />
     </BottomSheetTile>
   );
 }
 
-function ConsentSheetBody() {
+function ConsentSheetBody({ next }: { next: Next }) {
   const root = useRef<HTMLDivElement>(null);
+  const cta = next === "play" ? "Agree and play" : "Agree and request a song";
   return (
     <div ref={root} className="flex flex-col gap-4">
-      {/* 1 picture, 2 title, 3 one short line, 4 the main button, then the details below it. */}
+      {/* 1 picture, 2 price, 3 title, 4 one short line, 5 the main button, then the policies below it. */}
       <Image src="/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="mx-auto -mt-2 h-auto w-[170px]" />
       <div className="flex flex-col items-center gap-2 text-center">
         <span className="rounded-full bg-[#e3f5e8] px-2.5 py-0.5 text-[12px] leading-4 font-semibold tracking-[0.04em] text-[#1d6b34] uppercase">Free · $0.00</span>
         <h2 className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em] text-ink">Request a song, live</h2>
-        <p className="text-[15px] leading-[22px] text-body">
-          Pick any song and hear it play right here. To start, agree to our{" "}
-          <Link href="/privacy" className={LINK}>Privacy Policy</Link>, <Link href="/terms" className={LINK}>Terms</Link> and{" "}
-          <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className={LINK}>YouTube&rsquo;s Terms</a>.
-        </p>
+        <p className="text-[15px] leading-[22px] text-body">Pick any song and hear it play right here. Agree to the terms below to start.</p>
       </div>
       <RingButton
-        label="Agree and continue"
+        label={cta}
         onClick={() => {
           acceptConsent();
           root.current?.closest("dialog")?.close();
+          // Then do what they came for.
+          setTimeout(() => window.dispatchEvent(new Event(next === "play" ? "kinsmusic:play" : "kinsmusic:open-search")), 350);
         }}
         className="h-[53px]! w-full cursor-pointer text-[16px] font-semibold text-ink"
       >
-        Agree and continue
+        {cta}
       </RingButton>
       <div className="card mt-2 flex flex-col divide-y divide-black/5 px-4 py-1">
         <Link href="/privacy" className={ROW}>
@@ -168,8 +177,8 @@ function ConsentSheetBody() {
         </a>
       </div>
       <p className="text-center text-[13px] leading-[18px] text-muted">
-        Saved on this phone. You can change it anytime in{" "}
-        <Link href="/privacy#choices" className="underline underline-offset-2">Privacy choices</Link>.
+        You can change this anytime in{" "}
+        <Link href="/privacy#choices" className="whitespace-nowrap underline underline-offset-2">Privacy choices</Link>.
       </p>
     </div>
   );
@@ -187,7 +196,7 @@ export function ConsentBanner() {
           <Link href="/privacy" className={LINK}>Privacy Policy</Link> and <Link href="/terms" className={LINK}>Terms</Link> first.
         </p>
       </div>
-      <button type="button" onClick={askForConsent} className="b primary compact cursor-pointer">
+      <button type="button" onClick={() => askForConsent()} className="b primary compact cursor-pointer">
         Review and agree
       </button>
     </div>
