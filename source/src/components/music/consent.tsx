@@ -136,7 +136,8 @@ export function ConsentGate() {
 
 function ConsentSheetBody() {
   const root = useRef<HTMLDivElement>(null);
-  const cta = "Agree and continue";
+  // The button itself says what tapping it means; the line under it names the terms.
+  const cta = "Agree to terms and continue";
   const link = "underline underline-offset-2";
   return (
     <div ref={root} className="flex flex-col items-center gap-3 text-center">
