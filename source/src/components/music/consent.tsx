@@ -9,7 +9,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "@/components/icons";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { BottomSheetTile } from "@/components/music/bottom-sheet";
 
 /** Change a version (to the new effective date) when a policy changes in a way that needs a new yes. */
 export const PRIVACY_VERSION = "2026-12-21";
@@ -97,49 +98,97 @@ export function PrivacyChoices() {
   );
 }
 
-/** The window that covers the page on a first visit. It can't be closed without accepting: guests
- * who don't agree can simply leave. The policy links open in a new tab, so this stays in place. */
+/** Opens the Privacy and Terms sheet from anywhere (Play, the request button, the locked playlist). */
+export function askForConsent() {
+  window.dispatchEvent(new Event(OPEN));
+}
+const OPEN = "kinsmusic:open-consent";
+
+/** The Privacy and Terms sheet: a regular bottom sheet that slides up on a first visit. It can be
+ * closed with the X or by dragging it down; the page then stays visible, with the YouTube parts
+ * locked (blurred placeholders), and any of them opens this sheet again. */
 export function ConsentGate() {
   const agreed = useConsent();
+  const opener = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (agreed !== false) return;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    if (agreed === false) opener.current?.click();
   }, [agreed]);
-  if (agreed !== false) return null;
+  useEffect(() => {
+    const open = () => {
+      if (!hasConsent()) opener.current?.click();
+    };
+    window.addEventListener(OPEN, open);
+    return () => window.removeEventListener(OPEN, open);
+  }, []);
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/45 backdrop-blur-sm md:items-center" role="dialog" aria-modal="true" aria-labelledby="consent-title">
-      <div className="w-full max-w-[560px] rounded-t-[28px] bg-app px-4 pt-6 pb-[max(20px,env(safe-area-inset-bottom))] shadow-[0_-8px_40px_rgb(0_0_0/0.25)] md:rounded-[28px] md:p-6">
-        <div className="flex flex-col gap-4">
-          <Image src="/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="mx-auto -mt-2 h-auto w-[180px]" />
-          <h2 id="consent-title" className="text-[22px] leading-7 font-semibold tracking-[-0.02em] text-ink">Before the music starts</h2>
-          <p className="text-[15px] leading-[22px] text-body">
-            Kinsmusic uses YouTube to find and play songs. To see the live playlist, play music and request songs, please accept:
-          </p>
-          {/* Plain rows with a chevron. Privacy and Terms open their pages here (the switch lives there); YouTube's opens its own site. */}
-          <div className="card flex flex-col divide-y divide-black/5 px-4 py-1">
-            <Link href="/privacy" className={ROW}>
-              Privacy Policy
-              <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
-            </Link>
-            <Link href="/terms" className={ROW}>
-              Terms of Service
-              <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
-            </Link>
-            <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className={ROW}>
-              YouTube Terms of Service
-              <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
-            </a>
-          </div>
-          <button type="button" autoFocus onClick={acceptConsent} className="b primary big w-full cursor-pointer gap-3">
-            Accept and continue
-          </button>
-          <p className="text-center text-[13px] leading-[18px] text-muted">Your choice is saved on this phone. To withdraw later, see Privacy choices on the Privacy page.</p>
-        </div>
+    <BottomSheetTile triggerRef={opener} label="Before the music starts" className="hidden" sheet={<ConsentSheetBody />}>
+      <span />
+    </BottomSheetTile>
+  );
+}
+
+function ConsentSheetBody() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Image src="/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="mx-auto -mt-2 h-auto w-[180px]" />
+      <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em] text-ink">Before the music starts</h2>
+      <p className="text-[15px] leading-[22px] text-body">
+        Kinsmusic uses YouTube to find and play songs. To see the live playlist, play music and request songs, please accept:
+      </p>
+      {/* Plain rows with a chevron. Privacy and Terms open their pages; YouTube's opens its own site. */}
+      <div className="card flex flex-col divide-y divide-black/5 px-4 py-1">
+        <Link href="/privacy" className={ROW}>
+          Privacy Policy
+          <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
+        </Link>
+        <Link href="/terms" className={ROW}>
+          Terms of Service
+          <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
+        </Link>
+        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className={ROW}>
+          YouTube Terms of Service
+          <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
+        </a>
       </div>
+      <button
+        type="button"
+        onClick={(e) => {
+          acceptConsent();
+          e.currentTarget.closest("dialog")?.close();
+        }}
+        className="b primary big w-full cursor-pointer gap-3"
+      >
+        Accept and continue
+      </button>
+      <p className="text-center text-[13px] leading-[18px] text-muted">Your choice is saved on this phone. To withdraw later, see Privacy choices on the Privacy page.</p>
     </div>
   );
 }
 
+/** What the playlist shows before the guest accepts: grey placeholder songs, blurred (nothing from
+ * YouTube is loaded), with a small card to accept. */
+export function LockedPlaylist() {
+  return (
+    <section aria-label="Live playlist, locked" className="relative">
+      <div aria-hidden className="flex flex-col gap-3 blur-[6px] select-none">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="card flex items-start gap-3 p-3">
+            <div className="aspect-video w-[120px] shrink-0 rounded-lg bg-accent-soft" />
+            <div className="flex flex-1 flex-col gap-2 pt-1">
+              <div className="h-3.5 w-4/5 rounded bg-black/15" />
+              <div className="h-3 w-1/2 rounded bg-black/10" />
+              <div className="h-4 w-16 rounded-full bg-accent-soft" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="absolute inset-x-3 top-10 flex flex-col items-center gap-3 rounded-[22px] bg-white/90 p-5 text-center shadow-[0_8px_24px_rgb(0_13_51/0.15)] backdrop-blur-md">
+        <p className="text-[17px] leading-6 font-semibold text-ink">Accept to see the live playlist</p>
+        <p className="text-[14px] leading-5 text-muted">The songs come from YouTube, so we need your OK first.</p>
+        <button type="button" onClick={askForConsent} className="b primary big w-full cursor-pointer gap-3">
+          Accept
+        </button>
+      </div>
+    </section>
+  );
+}
