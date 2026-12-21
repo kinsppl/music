@@ -65,7 +65,7 @@ export function ScrollChevron({ scope, className }: { scope: "page" | "parent"; 
         <ChevronUp className="size-6" aria-hidden />
       ) : (
         <span aria-hidden className="flex flex-col items-center">
-          <ChevronDown className="-mb-3 size-6" />
+          <ChevronDown className="-mb-4 size-6" />
           <ChevronDown className="size-6" />
         </span>
       )}

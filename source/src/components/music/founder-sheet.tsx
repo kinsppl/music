@@ -41,7 +41,8 @@ export function FounderSheetContent() {
           <Image src="/music/music/founder-jaywhy.webp" alt="Jaywhy in a blue cloak, smiling" fill sizes="(min-width: 768px) 400px, 100vw" className="object-cover object-[50%_32%]" />
         </div>
         <Card>
-          <p className="text-[15px] leading-[22px] text-body">
+          <h2 className={H2}>Hi, I&rsquo;m Jaywhy, let&rsquo;s connect</h2>
+          <p className="mt-3 text-[15px] leading-[22px] text-body">
             I&rsquo;m a 도깨비 (Dokkaebi), a curious, mischievous spirit from Korean mythology who sees possibilities beyond the world as we know it.
           </p>
           <p className="mt-3 text-[15px] leading-[22px] text-body">
@@ -61,11 +62,8 @@ export function FounderSheetContent() {
         </Card>
       </section>
 
-      <section className="mb-10 flex flex-col gap-3.5" aria-labelledby="founder-contact">
-        <h2 id="founder-contact" className={H2}>
-          Hi, I&rsquo;m Jaywhy, let&apos;s connect
-        </h2>
-        <div className="flex flex-col gap-3">
+      <section className="mb-10 flex flex-col gap-3.5" aria-label="Contact links">
+                <div className="flex flex-col gap-3">
           {LINKS.map(({ label, href, Icon }) => (
             <a key={label} href={href} className={PILL} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
               <Icon className="size-5" aria-hidden />
