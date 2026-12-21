@@ -1,12 +1,13 @@
 "use client";
 
-import { UserRound } from "lucide-react"; // no design-system icon for a person yet
-import { BottomSheetTile } from "@/components/music/bottom-sheet";
-import { liveConfigured, useGuestAccount } from "@/components/music/live-api";
-import { ChevronLeft } from "@/components/icons";
+import { BookOpen, Check, Ellipsis, ListMusic, LogOut, UserRound } from "lucide-react"; // no design-system icons for these yet
+import { guestId, liveConfigured, musicApi, useGuestAccount } from "@/components/music/live-api";
+import { ChevronLeft, HeartOutline } from "@/components/icons";
 import { cn } from "@/lib/format";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { RingButton } from "@/components/music/ring-button";
+import { useTabs } from "@/components/music/tabs-context";
 import { GLASS } from "@/components/music/glass";
 
 /*
@@ -17,40 +18,107 @@ import { GLASS } from "@/components/music/glass";
 
 const SITE = "https://kinsppl.com/";
 
-/** The round button in the page colour, with a soft dark shadow only (no white glow over content behind it) (the K and Store buttons on kinsppl.com); used for the profile circle. */
-const LOGO = "bg-[var(--color-app)] border border-black/[0.04] shadow-[0_4px_10px_rgb(0_0_0/0.10),0_1px_2px_rgb(0_0_0/0.06)]";
 
-/** The quiet profile circle: for guests it opens Google sign-up; once signed in it opens their account. */
+/** The music tabs, as rows in the profile menu. */
+const MENU = [
+  { key: "request", label: "Live Playlist", Icon: ListMusic },
+  { key: "resources", label: "Resources", Icon: BookOpen },
+  { key: "more", label: "More", Icon: Ellipsis },
+] as const;
+
+/**
+ * The profile circle opens a menu, the same white card as the Kinspeople profile menu: one row per
+ * tab, a line, then Get started (the animated ring button) for guests, or Sign out once signed in.
+ */
 function Account() {
   const { token, signIn, signOut } = useGuestAccount();
-  // Guests see the same quiet profile circle; tapping it opens the sign-up.
-  if (!liveConfigured || !token)
-    return (
-      <button type="button" onClick={liveConfigured ? signIn : undefined} aria-label="Sign in" className={cn(GLASS, "grid size-12 shrink-0 cursor-pointer place-items-center rounded-full md:size-[60px]")}>
+  const { active, setActive } = useTabs();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  const signedIn = liveConfigured && Boolean(token);
+  // Signed in: what is left today, read when the menu opens.
+  const [left, setLeft] = useState<{ voice: number; move: number } | null>(null);
+  useEffect(() => {
+    if (!open || !signedIn) return;
+    musicApi("/api/extras/allowance", { guest_id: guestId() }, token as string)
+      .then((d) => setLeft({ voice: Number(d.voice_left) || 0, move: Number(d.move_up_left) || 0 }))
+      .catch(() => setLeft(null));
+  }, [open, signedIn, token]);
+  const row = "flex h-11 cursor-pointer items-center gap-3 rounded-full px-3.5 text-left text-[17px] leading-[22px] tracking-[-0.02em] text-ink hover:bg-black/[0.04] active:opacity-60";
+  return (
+    <div ref={ref} className="relative shrink-0">
+      <button type="button" aria-label="Menu" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className={cn(GLASS, "grid size-12 shrink-0 cursor-pointer place-items-center rounded-full md:size-[60px]")}>
         <UserRound className="size-[22px] md:size-[26px]" aria-hidden />
       </button>
-    );
-  return (
-    <BottomSheetTile
-      label="Your account"
-      className={cn(GLASS, "grid size-12 shrink-0 cursor-pointer place-items-center rounded-full md:size-[60px]")}
-      sheet={
-        <div className="flex flex-col items-center gap-4 pt-2 text-center">
-          <span className={cn(LOGO, "grid size-16 place-items-center rounded-full text-black/80")}>
-            <UserRound className="size-8" aria-hidden />
-          </span>
-          <div>
-            <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em] text-ink">You&rsquo;re signed in</h2>
-            <p className="mt-1 text-[15px] leading-[22px] text-body">No ads, and 1 free voice message and 1 free move up every day.</p>
-          </div>
-          <button type="button" onClick={signOut} className="b secondary big w-full">
-            Sign out
+      {open && (
+        <nav aria-label="Main" className="absolute top-[calc(100%+10px)] right-0 z-50 flex w-[260px] flex-col gap-0.5 rounded-[24px] bg-white p-2 shadow-[0_8px_30px_rgb(0_0_0/0.18)]">
+          {MENU.map(({ key, label, Icon }) => {
+            const on = active === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-current={on ? "page" : undefined}
+                onClick={() => {
+                  setActive(key);
+                  setOpen(false);
+                }}
+                className={cn("flex h-11 cursor-pointer items-center gap-3 rounded-full px-3.5 text-left text-[17px] leading-[22px] tracking-[-0.02em] active:opacity-60", on ? "bg-black/[0.06] font-semibold text-accent" : "text-ink hover:bg-black/[0.04]")}
+              >
+                <Icon className="size-[22px]" strokeWidth={on ? 2.1 : 1.8} aria-hidden />
+                {label}
+              </button>
+            );
+          })}
+          <div aria-hidden className="mx-3 my-1 h-px bg-black/10" />
+          {/* The about-and-donation sheet (the one the heart button used to open). */}
+          <button type="button" onClick={() => { setOpen(false); window.dispatchEvent(new Event("kinsmusic:open-founder")); }} className={row}>
+            <HeartOutline className="size-[22px]" aria-hidden />
+            Support us
           </button>
-        </div>
-      }
-    >
-      <UserRound className="size-[22px] md:size-[26px]" aria-hidden />
-    </BottomSheetTile>
+          <div aria-hidden className="mx-3 my-1 h-px bg-black/10" />
+          {signedIn ? (
+            <p className="px-3.5 pt-1 pb-1 text-[13px] leading-[18px] text-muted">
+              {left ? `Today: ${left.voice} voice message · ${left.move} move up left` : "Today: checking what is left…"}
+            </p>
+          ) : (
+            // Why sign up: the condition first, then the perks (NN/g: explain the benefits of registration).
+            <div className="flex flex-col gap-1 px-3.5 pt-1 pb-2">
+              <p className="text-[13px] leading-[18px] text-muted">Sign up to get, every day:</p>
+              {["No ads", "1 voice message", "1 move up"].map((perk) => (
+                <p key={perk} className="flex items-center gap-2 text-[15px] leading-5 text-ink">
+                  <Check className="size-4 shrink-0 text-accent" strokeWidth={2.5} aria-hidden />
+                  {perk}
+                </p>
+              ))}
+            </div>
+          )}
+          {signedIn ? (
+            <button type="button" onClick={() => { setOpen(false); signOut(); }} className="flex h-11 cursor-pointer items-center gap-3 rounded-full px-3.5 text-[15px] font-medium text-muted hover:bg-black/[0.04] hover:text-ink">
+              <LogOut className="size-[22px]" aria-hidden />
+              Sign out
+            </button>
+          ) : (
+            <RingButton onClick={() => { setOpen(false); if (liveConfigured) signIn(); }} className="h-[48px]! w-full cursor-pointer text-[16px] font-semibold text-ink">
+              Get started
+            </RingButton>
+          )}
+        </nav>
+      )}
+    </div>
   );
 }
 

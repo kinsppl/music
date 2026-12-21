@@ -87,7 +87,7 @@ export function LiveSearchSheet() {
   }, []);
   // A frosted bar behind the buttons: a full-width blurred rectangle, so the queue shows softly through it.
   return (
-    <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-white/60 bg-[rgb(242_242_247/0.72)] pt-3 pb-[max(14px,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgb(0_13_51/0.08)] backdrop-blur-md">
+    <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-white/60 bg-[rgb(242_242_247/0.72)] pt-2 pb-[max(8px,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgb(0_13_51/0.08)] backdrop-blur-md">
       {/* The page's scroll button, floating above this bar on the right. */}
       <div className="pointer-events-none absolute right-0 bottom-full left-0 mx-auto flex w-full max-w-[430px] justify-end px-4 pb-3 md:max-w-[1080px]">
         <ScrollChevron scope="page" className="pointer-events-auto" />
@@ -100,9 +100,9 @@ export function LiveSearchSheet() {
             if (!hasConsent()) return askForConsent();
             opener.current?.click();
           }}
-          className="h-[53px]! w-auto min-w-0 flex-1 cursor-pointer justify-start! gap-3 pr-4! pl-1.5! text-left"
+          className="h-[48px]! w-auto min-w-0 flex-1 cursor-pointer justify-start! gap-3 pr-4! pl-1.5! text-left"
         >
-          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-[#000d33] text-white">
+          <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-[#000d33] text-white">
             <Search className="size-5" />
           </span>
           <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-ink">Search and request a song</span>
@@ -122,7 +122,7 @@ export function LiveSearchSheet() {
         </BottomSheetTile>
       </div>
       {/* The 3 tabs, under the search bar (search above, tabs below, like Apple Music's player above its tab bar). */}
-      <nav aria-label="Sections" className="pointer-events-auto mx-auto mt-2.5 flex w-full max-w-[430px] px-4">
+      <nav aria-label="Sections" className="pointer-events-auto mx-auto mt-1.5 flex w-full max-w-[430px] px-4">
         <MusicTabBar tabs={MUSIC_TABS} />
       </nav>
     </div>
@@ -537,7 +537,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
             >
               {/* The same animated ring and size as the search button at the bottom of the page. */}
               <RingButton box className="h-[53px]! w-full cursor-text justify-start! gap-3 pr-1.5! pl-1.5! text-left">
-                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-[#000d33] text-white">
+                <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-[#000d33] text-white">
                   <Search className="size-5" />
                 </span>
                 <input

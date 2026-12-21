@@ -2,7 +2,7 @@ import { BriefcaseBusiness, DollarSign, Download, Mail } from "lucide-react"; //
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
-import { InstagramIcon, KinspeopleWordmark } from "@/components/icons";
+import { InstagramIcon } from "@/components/icons";
 import { Card } from "@/components/dashboard/ui";
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
 import { AnalyticsTile } from "@/components/music/analytics-tile";
@@ -95,7 +95,7 @@ const TABS = MUSIC_TABS;
 
 export default function MusicPage() {
   return (
-    <main className="min-h-dvh bg-app px-4 pb-[164px] md:px-6 md:pb-[176px]" style={BLUE}>
+    <main className="min-h-dvh bg-app px-4 pb-[148px] md:px-6 md:pb-[160px]" style={BLUE}>
       <ConsentGate />
       <PlayerProvider>
       <TabsProvider initial="request">
@@ -131,10 +131,10 @@ export default function MusicPage() {
               ),
               resources: (
                 <>
-              {/* Resources: two tiles of the same size side by side (not a carousel). */}
+              {/* Resources: one full-width tile, Share your brand with your neighbours. */}
               <section className="flex min-w-0 flex-col gap-3.5" aria-label="Resources">
-                <div className="grid grid-cols-2 items-stretch gap-3">
-                  {/* A smaller gradient card: tapping it opens the partner sheet. */}
+                <div className="grid grid-cols-1 items-stretch gap-3">
+                  {/* A gradient card: tapping it opens the partner sheet. */}
                   <BottomSheetTile
                     label="Share your brand with your neighbours, partner with us. Opens the partner sheet"
                     className="card flex h-full min-h-[176px] w-full cursor-pointer flex-col justify-between gap-5 bg-gradient-to-br from-[#2e4b91] via-[#3f66c4] to-[#7fa8ff] p-4 text-left text-white transition-transform active:scale-[0.98]"
@@ -211,59 +211,10 @@ export default function MusicPage() {
                       Partner with us
                     </span>
                   </BottomSheetTile>
-                  {/* Promotes the cape hoodie. A warm gradient, since it is the one that warms you up. */}
-                  <div className="card flex h-full min-h-[176px] flex-col justify-between gap-5 bg-gradient-to-br from-[#b3402a] via-[#e0702f] to-[#f6b44d] p-4 text-white">
-                    <div>
-                      <p className="text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-white/85 uppercase">Kinsclothing</p>
-                      <p className="mt-1 text-[17px] leading-[1.2] font-semibold tracking-[-0.02em]">The cape hoodie that warms you up</p>
-                    </div>
-                    {/* The same dark liquid glass pill as on the Kinspeople cards. No web address yet, so it does nothing until one is added. */}
-                    <button type="button" title="Link coming soon" className="liquid-glass-clear bg-[rgb(0_0_0/0.3)]! [background-image:linear-gradient(180deg,rgb(255_255_255/0.16),rgb(255_255_255/0.02)_50%,rgb(255_255_255/0.08))]! border-white/40! shadow-[inset_0_0.5px_0.5px_rgb(255_255_255/0.55),0_2px_8px_rgb(0_0_0/0.18)]! flex cursor-pointer items-center gap-2 self-start rounded-full px-3.5 py-1.5 text-[14px] leading-5 font-medium whitespace-nowrap">
-                      Shop with us
-                    </button>
-                  </div>
                 </div>
               </section>
 
-              {/* The Kinspeople tile: the silver k on the left, the wordmark and tagline on the right. Tapping it opens kinsppl.ca. */}
-              <a
-                href="https://www.kinsppl.ca"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Kinspeople, Arranged Friendship Platform. Opens kinsppl.ca"
-                className="relative flex cursor-pointer items-center gap-5 overflow-hidden rounded-[26px] bg-[#262626] px-6 py-6 shadow-[0_2px_12px_rgb(0_0_0/0.1)] transition-transform active:scale-[0.99] sm:gap-8 sm:px-10 sm:py-8"
-              >
-                <Image
-                  src="/preview/kinspeople-k.png"
-                  alt="The Kinspeople logo, a silver k with a dot"
-                  width={720}
-                  height={680}
-                  sizes="(max-width: 430px) 30vw, 140px"
-                  className="h-auto w-[28%] max-w-[150px] shrink-0"
-                />
-                <div className="min-w-0 text-white">
-                  <h3>
-                    <KinspeopleWordmark className="h-7 w-auto brightness-0 invert sm:h-10" />
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-5 text-white/90 sm:text-[17px] sm:leading-6">Arranged Friendship Platform</p>
-                </div>
-              </a>
 
-              {/* The festival tile: the picture fills the card, with a dark fade at the bottom so the white title and description read clearly. */}
-              <div className="@container relative aspect-[16/10] overflow-hidden rounded-[26px] bg-[#050b18] shadow-[0_2px_12px_rgb(0_0_0/0.1)]">
-                <Image
-                  src="/music/revival-festival.webp"
-                  alt="Revival Music Festival 2027: a night festival under the stars, with a glowing stage, mountains, waterfalls and a crowd with their hands raised"
-                  fill
-                  sizes="(max-width: 430px) 100vw, 640px"
-                  className="object-cover"
-                />
-                <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-b from-transparent via-[#030a1a]/65 to-[#030a1a]/95" />
-                <div className="absolute inset-x-0 bottom-0 flex flex-col gap-[1.2cqw] p-[5cqw] text-white [text-shadow:0_1px_8px_rgb(2_8_24/0.8)]">
-                  <h3 className="text-[max(20px,6.4cqw)] leading-[1.1] font-semibold tracking-[-0.02em]">Revival Music Festival 2027</h3>
-                  <p className="text-[max(13px,3.6cqw)] leading-snug text-white/90">A night of worship and music under the open sky, with our neighbours.</p>
-                </div>
-              </div>
                 </>
               ),
               more: (
