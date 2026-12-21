@@ -2,7 +2,6 @@ import { Check } from "lucide-react"; // no design-system icon for this yet
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { ScrollChevron } from "@/components/music/scroll-chevron";
-import { ConsentSwitchBar } from "@/components/music/consent";
 import type { ReactNode } from "react";
 
 // The shared layout for the Privacy Policy and Terms of Service: a short summary, a list of sections
@@ -19,7 +18,7 @@ const slug = (h: string) => h.toLowerCase().replace(/^\d+\.\s*/, "").replace(/[^
 
 export function LegalPage({ title, effective, summary, intro, sections, extra }: { title: string; effective: string; summary: string[]; intro: ReactNode[]; sections: LegalSection[]; extra?: ReactNode }) {
   return (
-    <main className="min-h-dvh bg-app px-4 pb-28" style={{ "--color-accent": "#2e4b91", "--color-accent-tint": "#ebf1fb" } as React.CSSProperties}>
+    <main className="min-h-dvh bg-app px-4 pb-20" style={{ "--color-accent": "#2e4b91", "--color-accent-tint": "#ebf1fb" } as React.CSSProperties}>
       {/* A small top bar: back to the music, and which page this is. */}
       <div className="sticky top-0 z-20 -mx-4 flex items-center gap-3 bg-app/90 px-4 py-3 backdrop-blur-md">
         <Link href="/" aria-label="Back to Kinsmusic" className={`${ROUND} grid size-11 shrink-0 place-items-center rounded-full text-ink`}>
@@ -85,11 +84,9 @@ export function LegalPage({ title, effective, summary, intro, sections, extra }:
           <a href={`mailto:${EMAIL}`} className="underline underline-offset-2">Contact</a>
         </footer>
       </div>
-      {/* The scroll chevron floats above the switch bar, as on the music page. */}
-      <div className="fixed right-4 bottom-[calc(max(14px,env(safe-area-inset-bottom))+88px)] z-30">
+      <div className="fixed right-4 bottom-[max(20px,env(safe-area-inset-bottom))] z-30">
         <ScrollChevron scope="page" />
       </div>
-      <ConsentSwitchBar />
     </main>
   );
 }

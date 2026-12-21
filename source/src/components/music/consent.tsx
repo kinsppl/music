@@ -8,7 +8,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ChevronRight } from "@/components/icons";
 import { useEffect, useState } from "react";
 
@@ -90,7 +89,7 @@ export function ConsentLine({ className }: { className?: string }) {
 export function PrivacyChoices() {
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[15px] leading-[22px] text-body">Use the switch at the bottom of this page to turn your agreement on or off. Turning it off locks the music page until you agree again.</p>
+      <p className="text-[15px] leading-[22px] text-body">To withdraw your agreement, stop using Kinsmusic and email us to delete your information. Without agreeing, you can&rsquo;t use the music features.</p>
       <a href="mailto:jaywhyk@gmail.com?subject=Kinsmusic%20privacy%20request" className="b secondary big w-full cursor-pointer gap-3">
         Ask to see or delete my information
       </a>
@@ -137,42 +136,10 @@ export function ConsentGate() {
           <button type="button" autoFocus onClick={acceptConsent} className="b primary big w-full cursor-pointer gap-3">
             Accept and continue
           </button>
-          <p className="text-center text-[13px] leading-[18px] text-muted">Your choice is saved on this phone. You can turn it off anytime on the Privacy or Terms page.</p>
+          <p className="text-center text-[13px] leading-[18px] text-muted">Your choice is saved on this phone. To withdraw later, see Privacy choices on the Privacy page.</p>
         </div>
       </div>
     </div>
   );
 }
 
-/** The floating bar on the Privacy and Terms pages: one switch for the Privacy Policy, Terms of
- * Service and YouTube Terms together. On saves the yes and goes to the music; off withdraws it,
- * which locks the music page again (the accept window comes back there). */
-export function ConsentSwitchBar() {
-  const agreed = useConsent();
-  const router = useRouter();
-  const on = agreed === true;
-  return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/60 bg-[rgb(242_242_247/0.72)] pt-3 pb-[max(14px,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgb(0_13_51/0.08)] backdrop-blur-md">
-      <div className="mx-auto flex w-full max-w-[640px] items-center justify-between gap-4 px-4">
-        <span id="consent-switch" className="text-[15px] leading-5 font-medium text-ink">
-          I agree to the Privacy Policy, Terms of Service and YouTube Terms
-        </span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={on}
-          aria-labelledby="consent-switch"
-          disabled={agreed === null}
-          onClick={() => {
-            if (on) return withdrawConsent();
-            acceptConsent();
-            router.push("/");
-          }}
-          className={`relative h-[31px] w-[51px] shrink-0 cursor-pointer rounded-full transition-colors duration-200 ${on ? "bg-accent" : "bg-black/15"}`}
-        >
-          <span aria-hidden className={`absolute top-[2px] left-[2px] size-[27px] rounded-full bg-white shadow-[0_3px_8px_rgb(0_0_0/0.15),0_1px_1px_rgb(0_0_0/0.16)] transition-transform duration-200 ${on ? "translate-x-5" : ""}`} />
-        </button>
-      </div>
-    </div>
-  );
-}
