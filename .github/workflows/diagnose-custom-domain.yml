@@ -26,3 +26,4 @@ jobs:
           curl -IL --max-time 15 https://kinsppl.github.io/music/ || true
           curl -si --max-time 15 -H 'Origin: https://music.kinsppl.com' https://music.kinsppl.workers.dev/api/health || true
           for ns in ns47.domaincontrol.com ns48.domaincontrol.com 1.1.1.1 8.8.8.8; do echo "TXT lookup $ns"; dig @$ns _github-pages-challenge-kinsppl.music.kinsppl.com TXT +noall +answer +comments; done
+          for url in https://kinsmusic-frontend.pages.dev/ https://029f0e57.kinsmusic-frontend.pages.dev/; do echo "Checking $url"; curl -sSL --max-time 15 -A 'Mozilla/5.0' -D /tmp/music-headers -o /tmp/music-body "$url"; cat /tmp/music-headers; python3 -c 'import re; s=open("/tmp/music-body").read(); print("title:",re.findall(r"<title>(.*?)</title>",s),"length:",len(s),"assets:",len(re.findall(r"/_next/",s))); print(s[:300] if len(s)<5000 else "")'; done
