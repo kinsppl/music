@@ -56,7 +56,7 @@ export async function adminWebRoute(request, env, fetcher, respond) {
   let b; try { b = await request.json(); } catch { return respond({error: 'Invalid request'}, 400); }
   const password = typeof b?.password === 'string' ? b.password : '';
   const action = b?.action, id = String(b?.id || ''), slug = String(b?.slug || '');
-  if (!['remove', 'archive', 'restore', 'skip', 'pause', 'resume'].includes(action)) return respond({error: 'Invalid action'}, 400);
+  if (!['remove', 'archive', 'restore', 'skip', 'pause', 'resume', 'erase'].includes(action)) return respond({error: 'Invalid action'}, 400);
   const key = hex(await sha('admin:' + (request.headers.get('cf-connecting-ip') || 'unknown'))).slice(0, 32);
   try {
     if (!(await d.rpc('admin_password_check', {p_key: key, p_failed: false}))) return respond({error: 'Too many wrong tries. Wait 15 minutes, then try again.'}, 429);
@@ -73,6 +73,12 @@ export async function adminWebRoute(request, env, fetcher, respond) {
       if (!slugPattern.test(slug)) return respond({error: 'Invalid room'}, 400);
       await d.rpc('admin_queue', {p_actor: 'website', p_slug: slug, p_action: 'skip', p_request: null});
       return respond({ok: true, skipped: true});
+    }
+    if (action === 'erase') {
+      // A guest asked for their data to be deleted: the request, its note and its voice message.
+      if (!uuid.test(id)) return respond({error: 'Invalid song'}, 400);
+      const r = await d.rpc('admin_erase_request', {p_id: id});
+      return respond({ok: true, ...r});
     }
     if (action === 'remove') {
       if (!uuid.test(id) || !slugPattern.test(slug)) return respond({error: 'Invalid song'}, 400);
