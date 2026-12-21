@@ -8,8 +8,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight } from "@/components/icons";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { BottomSheetTile } from "@/components/music/bottom-sheet";
+import { RingButton } from "@/components/music/ring-button";
 
 /** Change a version (to the new effective date) when a policy changes in a way that needs a new yes. */
 export const PRIVACY_VERSION = "2026-12-21";
@@ -61,7 +62,6 @@ export function useConsent(): boolean | null {
   return agreed;
 }
 
-const ROW = "flex items-center justify-between gap-3 py-3 text-[15px] leading-[22px] font-medium text-ink";
 const LINK = "underline underline-offset-2 font-medium text-ink";
 
 /** The one-line notice above the request button. The policy links open in a new tab, so the page and its music keep going. */
@@ -97,49 +97,80 @@ export function PrivacyChoices() {
   );
 }
 
-/** The window that covers the page on a first visit. It can't be closed without accepting: guests
- * who don't agree can simply leave. The policy links open in a new tab, so this stays in place. */
+/** Opens the Privacy and Terms sheet from anywhere (Play, the request button, the locked playlist). */
+export function askForConsent(next: Next = "search") {
+  window.dispatchEvent(new CustomEvent(OPEN, { detail: next }));
+}
+/** What happens right after agreeing: open the song search, or start the music (from Play). */
+type Next = "search" | "play";
+const OPEN = "kinsmusic:open-consent";
+
+/** The Privacy and Terms sheet: a regular bottom sheet that slides up on a first visit. It can be
+ * closed with the X or by dragging it down; the page then stays visible, with the YouTube parts
+ * locked (blurred placeholders), and any of them opens this sheet again. */
 export function ConsentGate() {
   const agreed = useConsent();
+  const opener = useRef<HTMLButtonElement>(null);
+  const show = () => {
+    opener.current?.click();
+    // Opened by the page, not by a tap: drop the focus so no focus box shows around the X.
+    requestAnimationFrame(() => (document.activeElement as HTMLElement | null)?.blur());
+  };
   useEffect(() => {
-    if (agreed !== false) return;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    if (agreed === false) show();
   }, [agreed]);
-  if (agreed !== false) return null;
+  useEffect(() => {
+    const onAsk = () => {
+      if (hasConsent()) return;
+      show();
+    };
+    window.addEventListener(OPEN, onAsk);
+    return () => window.removeEventListener(OPEN, onAsk);
+  }, []);
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/45 backdrop-blur-sm md:items-center" role="dialog" aria-modal="true" aria-labelledby="consent-title">
-      <div className="w-full max-w-[560px] rounded-t-[28px] bg-app px-4 pt-6 pb-[max(20px,env(safe-area-inset-bottom))] shadow-[0_-8px_40px_rgb(0_0_0/0.25)] md:rounded-[28px] md:p-6">
-        <div className="flex flex-col gap-4">
-          <Image src="/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="mx-auto -mt-2 h-auto w-[180px]" />
-          <h2 id="consent-title" className="text-[22px] leading-7 font-semibold tracking-[-0.02em] text-ink">Before the music starts</h2>
-          <p className="text-[15px] leading-[22px] text-body">
-            Kinsmusic uses YouTube to find and play songs. To see the live playlist, play music and request songs, please accept:
-          </p>
-          {/* Plain rows with a chevron. Privacy and Terms open their pages here (the switch lives there); YouTube's opens its own site. */}
-          <div className="card flex flex-col divide-y divide-black/5 px-4 py-1">
-            <Link href="/privacy" className={ROW}>
-              Privacy Policy
-              <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
-            </Link>
-            <Link href="/terms" className={ROW}>
-              Terms of Service
-              <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
-            </Link>
-            <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className={ROW}>
-              YouTube Terms of Service
-              <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
-            </a>
-          </div>
-          <button type="button" autoFocus onClick={acceptConsent} className="b primary big w-full cursor-pointer gap-3">
-            Accept and continue
-          </button>
-          <p className="text-center text-[13px] leading-[18px] text-muted">Your choice is saved on this phone. To withdraw later, see Privacy choices on the Privacy page.</p>
-        </div>
-      </div>
+    <BottomSheetTile triggerRef={opener} label="Free $0.00 live song requests" className="hidden" sheet={<ConsentSheetBody />}>
+      <span />
+    </BottomSheetTile>
+  );
+}
+
+function ConsentSheetBody() {
+  const root = useRef<HTMLDivElement>(null);
+  const link = "underline underline-offset-2";
+  return (
+    <div ref={root} className="flex flex-col items-center gap-3 text-center">
+      {/* Airbnb's proven consent pattern: the button "Agree and continue", and right above it, in smaller
+          type, a sentence that names the button and links the documents. Nothing goes below the button. */}
+      <Image src="/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="-mt-2 h-auto w-[150px]" />
+      <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em] whitespace-nowrap text-ink">Free $0.00 live song requests</h2>
+      <p className="text-[13px] leading-[18px] text-muted">
+        By selecting Agree and continue, you agree to our
+        <br />
+        <Link href="/terms" className={link}>Terms of Service</Link> and <Link href="/privacy" className={link}>Privacy Policy</Link>.
+      </p>
+      <RingButton
+        label="Agree and continue"
+        onClick={() => {
+          acceptConsent();
+          root.current?.closest("dialog")?.close();
+        }}
+        className="h-[53px]! w-full cursor-pointer text-[16px] font-semibold text-ink"
+      >
+        Agree and continue
+      </RingButton>
     </div>
   );
 }
 
+/** The banner above the playlist before the guest agrees: what is hidden, why, and a button that
+ * opens the Privacy and Terms sheet (it does not agree by itself). */
+export function ConsentBanner() {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-accent-tint py-2 pr-2 pl-3">
+      <p className="truncate text-[14px] leading-5 font-semibold text-ink">Song names are hidden</p>
+      <button type="button" onClick={() => askForConsent()} className="b primary compact shrink-0 cursor-pointer whitespace-nowrap">
+        Review and agree
+      </button>
+    </div>
+  );
+}

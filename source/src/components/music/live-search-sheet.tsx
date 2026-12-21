@@ -10,7 +10,7 @@ import { RingButton } from "@/components/music/ring-button";
 import { BottomSheetTile, useSheetBack, useSheetGuard } from "@/components/music/bottom-sheet";
 import { FounderSheetContent } from "@/components/music/founder-sheet";
 import { ScrollChevron } from "@/components/music/scroll-chevron";
-import { acceptConsent } from "@/components/music/consent";
+import { askForConsent, hasConsent } from "@/components/music/consent";
 import { speakAnnouncement } from "@/components/music/announcement-speech";
 import { cn } from "@/lib/format";
 import { ExtrasNoticeSheet } from "@/components/music/extras-notices";
@@ -71,7 +71,7 @@ export function LiveSearchSheet() {
   // The "Search and request a song" tile in the queue opens this same sheet.
   useEffect(() => {
     const open = () => {
-      acceptConsent();
+      if (!hasConsent()) return askForConsent();
       opener.current?.click();
     };
     window.addEventListener("kinsmusic:open-search", open);
@@ -96,7 +96,7 @@ export function LiveSearchSheet() {
         <RingButton
           label="Search and request a song"
           onClick={() => {
-            acceptConsent();
+            if (!hasConsent()) return askForConsent();
             opener.current?.click();
           }}
           className="h-[53px]! w-auto min-w-0 flex-1 cursor-pointer justify-start! gap-3 pr-4! pl-1.5! text-left"

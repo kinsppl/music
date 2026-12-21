@@ -1,6 +1,6 @@
 "use client";
 
-import { acceptConsent } from "@/components/music/consent";
+import { askForConsent, hasConsent, useConsent } from "@/components/music/consent";
 import {
   createContext,
   useCallback,
@@ -424,7 +424,8 @@ function LiveRadio({ children }: { children: ReactNode }) {
     // Pressing Play is using Kinsmusic, so it records the Privacy and Terms yes shown on the page.
     () => {
       if (listening) return stop();
-      acceptConsent();
+      // Playing uses YouTube: before the guest accepts, open the Privacy and Terms sheet instead.
+      if (!hasConsent()) return askForConsent();
       return start();
     },
     [listening, start, stop],
@@ -440,6 +441,9 @@ function LiveRadio({ children }: { children: ReactNode }) {
 
 /** The Live pill: status only, the same glass pill as before. */
 export function LiveStatus({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {
+  // Before the guest accepts, the status is unknown (it comes with the locked playlist): show nothing rather than "Offline".
+  const agreed = useConsent();
+  if (agreed !== true) return null;
   return (
     <span className="liquid-glass-clear flex w-fit items-center gap-1.5 rounded-full border-white/40! bg-[rgb(0_0_0/0.3)]! [background-image:linear-gradient(180deg,rgb(255_255_255/0.16),rgb(255_255_255/0.02)_50%,rgb(255_255_255/0.08))]! px-3 py-1 text-[13px] leading-[18px] font-semibold text-white shadow-[inset_0_0.5px_0.5px_rgb(255_255_255/0.55),0_2px_8px_rgb(0_0_0/0.18)]!">
       <span aria-hidden className={cn("block size-2 rounded-full", paused ? "bg-[#ffb020]" : live ? "bg-[#5b8cff] shadow-[0_0_8px_rgb(127_168_255/0.9)]" : "bg-white/40")} />
