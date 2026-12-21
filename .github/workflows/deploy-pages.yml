@@ -30,8 +30,30 @@ jobs:
         run: test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
       - run: npm ci
         working-directory: source
+      - name: Restore original GitHub paths only in this build
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('source/next.config.ts')
+          s=p.read_text()
+          assert 'basePath:' not in s
+          p.write_text(s.replace('output: "export",','output: "export",\n  basePath: "/music",'))
+          for p in Path('source/src').rglob('*'):
+              if p.suffix not in ('.tsx','.ts','.css'): continue
+              s=p.read_text()
+              t=s.replace('"/preview/','"/music/preview/').replace('"/music/','"/music/music/') if False else s.replace('"/music/','"/music/music/').replace('"/preview/','"/music/preview/')
+              t=t.replace('"/advertise/"','"/music/advertise/"')
+              if p.as_posix().endswith('/playback/page.tsx'):
+                  t=t.replace('location.replace("/"','location.replace("/music/"').replace('href="/"','href="/music/"')
+              if t!=s: p.write_text(t)
+          PY
       - run: npm run build
         working-directory: source
+      - name: Verify GitHub build paths
+        run: |
+          test -s source/out/index.html
+          grep -q '/music/_next/' source/out/index.html
+          test -d source/out/_next
       - uses: actions/upload-pages-artifact@v3
         with:
           path: source/out
