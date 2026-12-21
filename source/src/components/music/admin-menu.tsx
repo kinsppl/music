@@ -4,6 +4,7 @@
 // requests by day, and archived auto songs). Every change asks for the admin password, which only
 // the server knows (Worker secret ADMIN_PASSWORD); the page never stores it.
 
+import Link from "next/link";
 import { Archive, EllipsisVertical, Pause, Play, RotateCcw, SkipForward, Trash2, X } from "lucide-react"; // no design-system icons for these yet
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
@@ -13,7 +14,7 @@ import { musicApi, refreshQueue, sessionSlug, useLiveQueue } from "./live-api";
 type Action = "remove" | "archive" | "restore" | "skip" | "pause" | "resume" | "erase";
 const WORDS: Record<Action, { title: string; button: string; done: string }> = {
   remove: { title: "Remove from queue", button: "Remove", done: "Song removed" },
-  archive: { title: "Archive song", button: "Archive", done: "Song archived" },
+  archive: { title: "Hide this auto song", button: "Hide", done: "Song hidden" },
   restore: { title: "Bring song back", button: "Bring back", done: "Song is back in the auto playlist" },
   skip: { title: "Skip song", button: "Skip", done: "Song skipped" },
   pause: { title: "Pause the queue for everyone", button: "Pause queue", done: "Queue paused for everyone" },
@@ -219,21 +220,14 @@ function deleteDay(iso: string) {
   return d.toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "America/Toronto" });
 }
 
-/** Explains the automatic 30-day clean-up, with the next run time. Nothing to press. */
+/** Old requests are removed automatically, so there is nothing to do; the link explains it. */
 function CleanupCard() {
-  const now = new Date();
-  // Next 4:00 a.m. in Toronto (the server runs it at 9:00 UTC, which is 4 a.m. in winter, 5 a.m. in summer).
-  const next = new Date(now);
-  next.setUTCHours(9, 0, 0, 0);
-  if (next <= now) next.setUTCDate(next.getUTCDate() + 1);
-  const when = next.toLocaleString("en-CA", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Toronto" });
   return (
-    <div className="flex flex-col gap-1 rounded-xl bg-accent-tint px-3 py-2.5">
-      <p className="text-[14px] leading-5 font-semibold text-ink">Automatic clean-up</p>
-      <p className="text-[13px] leading-[18px] text-body">
-        Every day the server deletes requests older than 30 days, with their messages. Nothing to press. Next clean-up: {when}
-      </p>
-      <p className="text-[13px] leading-[18px] text-body">If someone emails to delete their data, tap Delete on their song.</p>
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-accent-tint px-3 py-2.5">
+      <p className="text-[14px] leading-5 font-semibold text-ink">Song history clears after 30 days</p>
+      <Link href="/privacy#retention-and-deletion" className="shrink-0 text-[14px] leading-5 font-medium text-accent underline underline-offset-2">
+        How this works
+      </Link>
     </div>
   );
 }
@@ -244,8 +238,6 @@ export function HistoryContent() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState("");
   const [asking, setAsking] = useState<Row | null>(null);
-  // A guest asked by email to delete their data: Delete data erases that request and its message.
-  const [erasing, setErasing] = useState<Row | null>(null);
   const [round, setRound] = useState(0);
   const reload = () => {
     setRows(null);
@@ -286,7 +278,7 @@ export function HistoryContent() {
                 setTab(t);
               }
             }} className={cn("cursor-pointer rounded-full py-2 text-[14px] leading-5 font-semibold", tab === t ? "bg-white text-ink shadow-sm" : "text-muted")}>
-            {t === "requests" ? "Requests" : "Archived"}
+            {t === "requests" ? "Added songs" : "Hidden auto songs"}
           </button>
         ))}
       </div>
@@ -296,12 +288,12 @@ export function HistoryContent() {
         <p className="text-[14px] text-muted">Loading…</p>
       ) : tab === "requests" ? (
         rows.length === 0 ? (
-          <p className="text-[14px] text-muted">No requests in the last 2 weeks.</p>
+          <p className="text-[14px] text-muted">No songs added in the last 2 weeks.</p>
         ) : (
           groups.map((g) => (
             <section key={g.day} className="flex flex-col gap-2">
               <h3 className="text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-muted uppercase">
-                {g.day} · {g.items.length} {g.items.length === 1 ? "request" : "requests"}
+                {g.day} · {g.items.length} {g.items.length === 1 ? "song" : "songs"}
               </h3>
               <ul className="flex flex-col gap-2">
                 {g.items.map((r) => (
@@ -312,12 +304,8 @@ export function HistoryContent() {
                       <span className="truncate text-[12px] leading-4 text-muted">
                         {r.created_at ? timeLabel(r.created_at) : ""} · {STATUS[r.status || ""] || r.status}
                       </span>
-                      {r.created_at && <span className="truncate text-[12px] leading-4 text-muted">Deletes {deleteDay(r.created_at)}</span>}
+                      {r.created_at && <span className="truncate text-[12px] leading-4 text-muted">Clears {deleteDay(r.created_at)}</span>}
                     </span>
-                    <button type="button" onClick={() => setErasing(r)} aria-label={`Delete the data of ${r.title}`} className="b secondary compact shrink-0 cursor-pointer gap-1.5">
-                      <Trash2 className="size-4" aria-hidden />
-                      Delete
-                    </button>
                   </li>
                 ))}
               </ul>
@@ -325,7 +313,7 @@ export function HistoryContent() {
           ))
         )
       ) : rows.length === 0 ? (
-        <p className="text-[14px] text-muted">No archived songs. Archive an auto song from its ⋮ menu in the queue.</p>
+        <p className="text-[14px] text-muted">No hidden auto songs. To hide one, tap ⋮ on it in the queue.</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {rows.map((r) => (
@@ -344,7 +332,6 @@ export function HistoryContent() {
         </ul>
       )}
       {asking && <PasswordSheet action="restore" id={asking.id} title={asking.title} onClose={() => setAsking(null)} onDone={reload} />}
-      {erasing && <PasswordSheet action="erase" id={erasing.id} title={erasing.title} onClose={() => setErasing(null)} onDone={reload} />}
     </div>
   );
 }
