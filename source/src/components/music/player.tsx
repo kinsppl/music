@@ -7,7 +7,9 @@ import { HistoryContent, SongMenu } from "@/components/music/admin-menu";
 import { noticeMoney, noticeText, useNotices } from "@/components/music/extras-notices";
 
 import Image from "next/image";
-import {liveConfigured,serverNow,useLiveQueue,useMyRequests} from "./live-api";
+import {liveConfigured,serverNow,useGuestAccount,useLiveQueue,useMyRequests} from "./live-api";
+import { useMode } from "@/lib/mode";
+import { RingButton } from "@/components/music/ring-button";
 import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowUpFilled, PauseFilled, PlayFilled } from "@/components/icons";
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
@@ -1053,10 +1055,29 @@ function groupByDay<T extends { song: Song }>(items: T[]): { day: number; items:
 
 /** The queue as tiles, grouped by day: what is on today, then Yesterday, then the other dates. */
 export function UpNext() {useLang();
+ const mode=useMode();
+ if(mode==="mine")return <MyQueue/>;
  if(liveConfigured)return <LiveUpNext/>;
  return <PreviewUpNext/>;
 }
 function ExtrasNotices(){useLang();const {notices}=useNotices();return <>{notices.length>0&&<section className="flex flex-col gap-2" aria-label="Your extras that didn't go ahead"><h2 className="text-xl font-semibold"><T k="mine.notAhead" /></h2>{notices.map(n=>{const t=noticeText(n);return <div key={n.id} className="kp-card flex flex-col gap-1.5"><div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-[15px] leading-5 font-semibold text-ink">{n.title||"Your song"}</span><span className="kp-tag ok shrink-0"><T k="mine.notCharged" /></span></div><p className="text-[13px] leading-[18px] text-muted">{t.title}. {noticeMoney(n)}</p></div>;})}</section>}</>;}
+/**
+ * My queue: the person's own queue, away from the show. Guests see why to sign up (their own queue first, it is why they tapped)
+ * and Get started; signed in, their queue (empty for now: search adds the first song).
+ */
+function MyQueue(){useLang();const {token,signIn}=useGuestAccount();const signedIn=liveConfigured&&Boolean(token);
+ if(!signedIn)return <section aria-label={tr("mode.mine")} className="kp-card kp-fade-in flex flex-col gap-3">
+  <h3 className="text-[20px] leading-[26px] font-semibold text-ink"><T k="mine.makeOwn"/></h3>
+  <div className="flex flex-col gap-2">
+   <p className="text-[13px] leading-[18px] text-muted"><T k="top.signupHead"/></p>
+   {(["mine.ownQueue","top.noAds","top.oneVoice"] as const).map(k=><p key={k} className="flex items-center gap-2 text-[15px] leading-5 text-ink"><Check className="size-4 shrink-0 text-accent" strokeWidth={2.5} aria-hidden/>{tr(k)}</p>)}
+  </div>
+  <RingButton onClick={()=>{if(liveConfigured)signIn();}} className="mt-1 h-[54px]! w-full cursor-pointer text-[17px] font-semibold text-ink"><T k="top.getStarted"/></RingButton>
+ </section>;
+ return <section aria-label={tr("mode.mine")} className="kp-fade-in flex flex-col gap-3.5">
+  <h3 className="-mb-1 text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-muted uppercase"><T k="mode.mine"/></h3>
+  <div className="kp-card flex flex-col gap-1"><p className="text-[17px] leading-6 font-semibold text-ink"><T k="mine.empty"/></p><p className="text-[15px] leading-5 text-muted"><T k="mine.emptyHint"/></p></div>
+ </section>;}
 function LiveUpNext(){useLang();const agreed=useConsent();if(agreed===false)return <LockedUpNext/>;return <LiveUpNextOpen/>;}
 /** Before the guest agrees: the same playlist layout, with only the YouTube parts (song pictures,
  * names, channels) as blurred placeholders. The add-a-song tile stays as it is. */

@@ -338,7 +338,13 @@
 "vm.paid": "${price} 결제됨",
 "vm.placeholderPaid": "메시지를 입력하세요. 곡 전에 소리 내어 읽어 드려요 (${price})",
 "hold.keep": "계속 누르세요… {n}",
-"move.free.item": "순서 올리기"
+"move.free.item": "순서 올리기",
+"mode.label": "재생 모드",
+"mode.mine": "내 대기열",
+"mine.makeOwn": "나만의 대기열 만들기",
+"mine.ownQueue": "나만의 대기열",
+"mine.empty": "대기열이 비어 있어요",
+"mine.emptyHint": "아래에서 검색해 첫 곡을 추가하세요."
 },
 "fa": {
 "top.back": "بازگشت به Kinsppl",
@@ -679,6 +685,12 @@
 "vm.paid": "{price} دلار پرداخت شد",
 "vm.placeholderPaid": "پیامی بنویسید؛ پیش از آهنگتان با صدای بلند خوانده می‌شود ({price} دلار)",
 "hold.keep": "نگه دارید… {n}",
-"move.free.item": "جلو بردن"
+"move.free.item": "جلو بردن",
+"mode.label": "حالت پخش",
+"mode.mine": "صف من",
+"mine.makeOwn": "صف خودتان را بسازید",
+"mine.ownQueue": "صف شخصی شما",
+"mine.empty": "صف شما خالی است",
+"mine.emptyHint": "برای افزودن اولین آهنگ، پایین جستجو کنید."
 }
 }

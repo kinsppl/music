@@ -6,7 +6,7 @@ import Image from "next/image";
 import { type ReactNode } from "react";
 import { useLiveQueue } from "@/components/music/live-api";
 import {
-  LiveStatus,
+  LiveStatus, ModeToggle,
   RadioButton,
   RadioProvider,
   RadioScreen,
@@ -98,7 +98,7 @@ function Card({
       {place}
     </a>
   );
-  const pill = <LiveStatus live={Boolean(queue)} paused={Boolean(queue?.playback?.paused_at)} />;
+  const pill = <ModeToggle live={Boolean(queue)} paused={Boolean(queue?.playback?.paused_at)} />;
   const circle = (c = "") => <RadioButton className={cn("size-12", c)} />;
   // Smaller bunny so the card is shorter. The video below keeps its 200px minimum (YouTube's rule).
   const bunny = <Bunny className={cn("w-[30%] max-w-[124px] shrink-0 self-end", BUNNY_FADE)} />;
