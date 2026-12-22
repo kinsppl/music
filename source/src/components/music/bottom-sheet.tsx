@@ -39,6 +39,7 @@ export function BottomSheetTile({
   sheet,
   children,
   triggerRef,
+  onOpen,
 }: {
   label: string;
   className?: string;
@@ -46,6 +47,8 @@ export function BottomSheetTile({
   children: ReactNode;
   /** Lets other code open the sheet by clicking the button (for example a hidden one). */
   triggerRef?: Ref<HTMLButtonElement>;
+  /** Runs each time the sheet opens. */
+  onOpen?: () => void;
 }) {useLang();
   const dialog = useRef<HTMLDialogElement>(null);
   const [back, setBack] = useState<(() => void) | null>(null);
@@ -84,6 +87,7 @@ export function BottomSheetTile({
   }
 
   function open() {
+    onOpen?.();
     const el = dialog.current;
     if (!el || el.open) return;
     el.showModal();

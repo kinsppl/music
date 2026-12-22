@@ -338,8 +338,7 @@
 "vm.paid": "${price} 결제됨",
 "vm.placeholderPaid": "메시지를 입력하세요. 곡 전에 소리 내어 읽어 드려요 (${price})",
 "hold.keep": "계속 누르세요… {n}",
-"move.free.item": "순서 올리기",
-"noise.banner": "소음 피해를 줄이도록 도와주세요"
+"move.free.item": "순서 올리기"
 },
 "fa": {
 "top.back": "بازگشت به Kinsppl",
@@ -680,7 +679,6 @@
 "vm.paid": "{price} دلار پرداخت شد",
 "vm.placeholderPaid": "پیامی بنویسید؛ پیش از آهنگتان با صدای بلند خوانده می‌شود ({price} دلار)",
 "hold.keep": "نگه دارید… {n}",
-"move.free.item": "جلو بردن",
-"noise.banner": "به کاهش آزار صدا کمک کنید"
+"move.free.item": "جلو بردن"
 }
 }

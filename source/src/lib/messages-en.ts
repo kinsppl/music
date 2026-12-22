@@ -338,7 +338,6 @@ export const EN = {
  "vm.paid": "Paid ${price}",
  "vm.placeholderPaid": "Type a message, read out loud before your song (${price})",
  "hold.keep": "Keep holding… {n}",
- "move.free.item": "move up",
- "noise.banner": "Help us reduce noise harm"
+ "move.free.item": "move up"
 } as const;
 export type MessageId = keyof typeof EN;

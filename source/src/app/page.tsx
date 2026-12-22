@@ -11,7 +11,6 @@ import { AnalyticsTile } from "@/components/music/analytics-tile";
 import { MUSIC_TABS, MusicTabs } from "@/components/music/music-tabs";
 import { TopBar } from "@/components/music/top-bar";
 import { HeroBanner } from "@/components/music/hero-banner";
-import { NoiseBanner } from "@/components/music/noise-banner";
 import { TabsProvider } from "@/components/music/tabs-context";
 import { NoiseTile } from "@/components/music/noise-tile";
 import { LiveLine, PlayerControls, PlayerProvider, UpNext } from "@/components/music/player";
@@ -103,9 +102,7 @@ export default function MusicPage() {
       <TabsProvider initial="request">
       {/* The same top bar as kinsppl.com. The music tabs sit under the bunny card. */}
       <TopBar />
-      {/* The noise banner: thin, edge to edge, square corners, right under the top bar. */}
-      {/* Hidden for now: it was meant for a first visit only, but it never showed in English. Waiting for Jaywhy's call (keep the code). */}
-      {false && <NoiseBanner className="-mx-4 mt-3 md:-mx-6 md:mt-5" text="noise.banner" link="report.open" opens="more" scrollTo="noise-limit" />}
+      {/* Space between the top bar and the bunny card. */}
       <div className="h-3 md:h-5" aria-hidden />
       <div className="mx-auto grid w-full max-w-[430px] items-start gap-3 md:max-w-[1080px] md:grid-cols-[320px_minmax(0,1fr)] md:gap-8 land:max-w-[1080px] land:grid-cols-[320px_minmax(0,1fr)] land:gap-8 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-10">
         {/* The photo and name. Fixed on the left from tablets up while the rest scrolls. */}

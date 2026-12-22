@@ -7,7 +7,7 @@ import { DecibelTracker, type Reading } from "@/components/music/decibel-tracker
 import { Verification, musicApi, sessionSlug } from "@/components/music/live-api";
 import { cn } from "@/lib/format";
 
-/** The event that the noise banner's tr("report.open") link sends to open this sheet. */
+/** An event other code can send to open this sheet. */
 export const OPEN_NOISE_REPORT = "kinsmusic:open-noise-report";
 
 const REASONS = [
