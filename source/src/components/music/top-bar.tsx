@@ -57,14 +57,15 @@ function Account() {
       .then((d) => setLeft({ voice: Number(d.voice_left) || 0, move: Number(d.move_up_left) || 0 }))
       .catch(() => setLeft(null));
   }, [open, signedIn, token]);
-  const row = "flex h-11 cursor-pointer items-center gap-3 rounded-full px-3.5 text-left text-[17px] leading-[22px] tracking-[-0.02em] text-ink hover:bg-black/[0.04] active:opacity-60";
+  const row = "flex h-11 shrink-0 cursor-pointer items-center gap-3 rounded-full px-3.5 text-left text-[17px] leading-[22px] tracking-[-0.02em] text-ink hover:bg-black/[0.04] active:opacity-60";
   return (
     <div ref={ref} className="relative shrink-0">
       <button type="button" aria-label="Menu" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className={cn(GLASS, "grid size-12 shrink-0 cursor-pointer place-items-center rounded-full md:size-[60px]")}>
         <UserRound className="size-[22px] md:size-[26px]" aria-hidden />
       </button>
       {open && (
-        <nav aria-label="Main" className="absolute top-[calc(100%+10px)] right-0 z-50 flex w-[260px] flex-col gap-0.5 rounded-[24px] bg-white p-2 shadow-[0_8px_30px_rgb(0_0_0/0.18)]">
+        <nav aria-label="Main" className="absolute top-[calc(100%+10px)] right-0 z-50 flex max-h-[calc(100dvh-84px)] w-[260px] flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-[24px] bg-white p-2 shadow-[0_8px_30px_rgb(0_0_0/0.18)]">
+          {/* Sideways phones hide the tab rows: the same tabs are on screen in the bottom bar. The menu sits above that bar (layer 45 vs 40) and scrolls if it is ever too tall. */}
           {MENU.map(({ key, label, Icon }) => {
             const on = active === key;
             return (
@@ -76,14 +77,14 @@ function Account() {
                   setActive(key);
                   setOpen(false);
                 }}
-                className={cn("flex h-11 cursor-pointer items-center gap-3 rounded-full px-3.5 text-left text-[17px] leading-[22px] tracking-[-0.02em] active:opacity-60", on ? "bg-black/[0.06] font-semibold text-accent" : "text-ink hover:bg-black/[0.04]")}
+                className={cn("flex h-11 shrink-0 cursor-pointer items-center gap-3 rounded-full px-3.5 text-left text-[17px] leading-[22px] tracking-[-0.02em] active:opacity-60 land:hidden", on ? "bg-black/[0.06] font-semibold text-accent" : "text-ink hover:bg-black/[0.04]")}
               >
                 <Icon className="size-[22px]" strokeWidth={on ? 2.1 : 1.8} aria-hidden />
                 {label}
               </button>
             );
           })}
-          <div aria-hidden className="mx-3 my-1 h-px bg-black/10" />
+          <div aria-hidden className="mx-3 my-1 h-px shrink-0 bg-black/10 land:hidden" />
           {/* The about-and-donation sheet (the one the heart button used to open). */}
           <button type="button" onClick={() => { setOpen(false); window.dispatchEvent(new Event("kinsmusic:open-founder")); }} className={row}>
             <HeartOutline className="size-[22px]" aria-hidden />
@@ -96,7 +97,7 @@ function Account() {
             </p>
           ) : (
             // Why sign up: the condition first, then the perks (NN/g: explain the benefits of registration).
-            <div className="flex flex-col gap-1 px-3.5 pt-1 pb-2">
+            <div className="flex shrink-0 flex-col gap-1 px-3.5 pt-1 pb-2">
               <p className="text-[13px] leading-[18px] text-muted">Sign up to get, every day:</p>
               {["No ads", "1 voice message", "1 move up"].map((perk) => (
                 <p key={perk} className="flex items-center gap-2 text-[15px] leading-5 text-ink">
@@ -112,7 +113,7 @@ function Account() {
               Sign out
             </button>
           ) : (
-            <RingButton onClick={() => { setOpen(false); if (liveConfigured) signIn(); }} className="h-[48px]! w-full cursor-pointer text-[16px] font-semibold text-ink">
+            <RingButton onClick={() => { setOpen(false); if (liveConfigured) signIn(); }} className="h-[48px]! w-full shrink-0 cursor-pointer text-[16px] font-semibold text-ink">
               Get started
             </RingButton>
           )}
@@ -124,7 +125,7 @@ function Account() {
 
 export function TopBar({ tabs }: { tabs?: ReactNode }) {
   return (
-    <header className="sticky top-0 z-30 mx-auto flex w-full max-w-[1080px] items-center gap-2 pt-4 pb-1 max-sm:flex-wrap max-sm:justify-between max-sm:pb-0 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 md:pt-7 md:pb-0.5">
+    <header className="sticky top-0 z-[45] mx-auto flex w-full max-w-[1080px] items-center gap-2 pt-4 pb-1 max-sm:flex-wrap max-sm:justify-between max-sm:pb-0 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 md:pt-7 md:pb-0.5">
       {/* Left: a round raised (neumorphic) back button to kinsppl.com, then the Kinsmusic logo, which goes to the top of this page. */}
       <div className="flex h-12 shrink-0 items-center gap-3 sm:justify-self-start md:h-[60px]">
         {/* 44px: the smallest comfortable tap size, and in scale with the logo beside it. */}
