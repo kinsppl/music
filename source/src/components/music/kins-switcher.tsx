@@ -142,13 +142,13 @@ function Grid({ compact = false }: { compact?: boolean }) {
   );
 }
 
-const PILL = cn(LIGHT_GLASS, "flex h-11 shrink-0 items-center gap-1.5 rounded-full ps-3.5 pe-2.5 active:opacity-70 md:h-12");
+const PILL = cn(LIGHT_GLASS, "flex h-11 shrink-0 items-center gap-1.5 rounded-full ps-3.5 pe-2.5 active:opacity-70 md:h-12 max-[349px]:gap-[3px] max-[349px]:ps-2.5 max-[349px]:pe-1.5");
 
 function Face() {
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- a small static logo */}
-      <img src="/preview/brand/kinsmusic-wordmark-2.png" alt="Kinsmusic" width={115} height={18} className="h-[17px] w-auto max-[349px]:h-[14px] md:h-[19px]" />
+      <img src="/preview/brand/kinsmusic-wordmark-pill.png" alt="Kinsmusic" width={111} height={27} className="h-[27px] w-auto max-[349px]:h-[22px] md:h-[30px]" />
       <ChevronDown aria-hidden className="size-[18px] text-[#000d33]/70" strokeWidth={2.4} />
     </>
   );

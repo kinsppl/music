@@ -117,7 +117,7 @@ function Account() {
 export function TopBar({ tabs }: { tabs?: ReactNode }) {
   useLang();
   return (
-    <header className="sticky top-0 z-[45] mx-auto flex w-full max-w-[1080px] items-center gap-2 pt-4 pb-1 max-sm:flex-wrap max-sm:justify-between max-sm:pb-0 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 md:pt-7 md:pb-0.5">
+    <header className="sticky top-0 z-[45] mx-auto flex w-full max-w-[1080px] items-center gap-2 pt-4 pb-1 max-sm:pt-3.5 max-sm:flex-wrap max-sm:justify-between max-sm:pb-0 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 md:pt-7 md:pb-0.5">
       {/* Left: the Kinsmusic logo in a glass pill with a chevron: opens the Kins products switcher (sheet on phones, dropdown on desktop). */}
       <div className="flex h-12 shrink-0 items-center sm:justify-self-start md:h-[60px]">
         <KinsSwitcher />
