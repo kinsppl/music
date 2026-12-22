@@ -6,6 +6,7 @@ import { ChevronLeft, HeartOutline } from "@/components/icons";
 import { cn } from "@/lib/format";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { QrButton } from "@/components/music/qr-sheet";
 import { RingButton } from "@/components/music/ring-button";
 import { useTabs } from "@/components/music/tabs-context";
 import { GLASS } from "@/components/music/glass";
@@ -145,6 +146,8 @@ export function TopBar({ tabs }: { tabs?: ReactNode }) {
         <div aria-hidden className="hidden sm:block" />
       )}
       <div className="flex items-center justify-end gap-2">
+        {/* The QR code of this site, beside the profile circle, in the same glass circle. */}
+        <QrButton />
         <Account />
       </div>
     </header>
