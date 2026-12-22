@@ -455,22 +455,25 @@ export function LiveStatus({ live = true, paused = false }: { live?: boolean; pa
 }
 
 /**
- * The mode toggle, top left of the player card, in place of the Live pill: two small glass pills from the design system
- * (glass-pill: for anything on top of something). The picked one is solid white with dark text; the other stays glass.
- * The Live pill keeps the status dot and word (Live, Paused or Offline).
+ * The mode toggle, top left of the player card, in place of the Live pill: one glass track (the design system's glass pill,
+ * for anything on top of something) with a white thumb that slides to the picked side, like a switch.
+ * Both halves are the same width, so the thumb moves a fixed distance. The Live half keeps the status dot and word.
  */
 export function ModeToggle({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {useLang();
   const mode = useMode();
   const agreed = useConsent();
   if (agreed !== true) return null;
-  const pill = "glass-pill small cursor-pointer font-semibold! active:scale-95";
+  const mine = mode === "mine";
+  const seg = "relative z-10 flex h-[30px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14px] leading-5 font-semibold transition-colors duration-300";
   return (
-    <div role="group" aria-label={tr("mode.label")} className="flex w-max shrink-0 items-center gap-1.5">
-      <button type="button" aria-pressed={mode === "live"} onClick={() => setMode("live")} className={pill}>
+    <div role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className="glass-pill small relative grid! h-9! w-max shrink-0 cursor-default! grid-cols-2 gap-0! p-[2px]!">
+      {/* The thumb: solid white, slides under the picked half. */}
+      <span aria-hidden className={cn("absolute inset-y-[2px] start-[2px] w-[calc(50%-2px)] rounded-full bg-white shadow-[0_1px_4px_rgb(0_0_0/0.3)] transition-transform duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none", mine && "translate-x-full rtl:-translate-x-full")} />
+      <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, mine ? "text-white/85" : "text-[#000d33]")}>
         <span aria-hidden className={cn("block size-2 rounded-full", paused ? "bg-[#ffb020]" : live ? "bg-[#3d6fff] shadow-[0_0_6px_rgb(91_140_255/0.8)]" : "bg-current opacity-40")} />
         {paused ? tr("hero.paused") : live ? tr("hero.live") : tr("hero.offline")}
       </button>
-      <button type="button" aria-pressed={mode === "mine"} onClick={() => setMode("mine")} className={pill}>
+      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, mine ? "text-[#000d33]" : "text-white/85")}>
         {tr("mode.mine")}
       </button>
     </div>
