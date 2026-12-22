@@ -620,7 +620,7 @@ function AddSongTile({ now = false, paused = false, number }: { now?: boolean; p
   return (
     <li className="flex items-start gap-2">
       {/* Same circle as the songs, with its place in the queue (the rail always counts 1, 2, 3, 4). Without a number (the locked preview) it shows a plus. */}
-      <span aria-hidden data-step className="relative z-10 mt-7 grid size-6 shrink-0 place-items-center rounded-full border-2 border-accent bg-white text-[11px] leading-none font-semibold text-accent tabular-nums">
+      <span aria-hidden data-step className={cn("relative z-10 mt-7 grid size-6 shrink-0 place-items-center rounded-full border-2 border-accent text-[11px] leading-none font-semibold tabular-nums", now ? "bg-accent text-white" : "bg-white text-accent")}>
         {number ?? <Plus className="size-3.5" strokeWidth={3} />}
       </span>
       <button type="button" onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className="card flex min-w-0 flex-1 cursor-pointer items-start gap-3 border-2 border-accent/35 p-3 text-left">
@@ -732,8 +732,8 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
   const showExtras = yours && !history;
   return (
     <li data-your-request={newest && !history ? "" : undefined} data-request={song.uid} data-plays-at={playsAt ?? undefined} className="flex items-start gap-2">
-      {/* The number, like a step: an outlined blue circle with a blue number (a filled blue circle with a white number in the History sheet). StepperList joins the circles with a line. */}
-      <span data-step className={cn("relative z-10 mt-7 grid size-6 shrink-0 place-items-center rounded-full border-2 border-accent text-[11px] leading-none font-semibold tabular-nums", history ? "bg-accent text-white" : "bg-white text-accent")}>
+      {/* The number, like a step: an outlined blue circle with a blue number. The row playing now (and History) gets a filled blue circle with a white number. StepperList joins the circles with a line. */}
+      <span data-step className={cn("relative z-10 mt-7 grid size-6 shrink-0 place-items-center rounded-full border-2 border-accent text-[11px] leading-none font-semibold tabular-nums", history || current ? "bg-accent text-white" : "bg-white text-accent")}>
         {order + 1}
       </span>
       <div className={cn("card relative flex min-w-0 flex-1 flex-col gap-3 p-3", current && "bg-accent! text-white", auto && "bg-accent-soft!")}>
