@@ -95,7 +95,7 @@ const TABS = MUSIC_TABS;
 
 export default function MusicPage() {
   return (
-    <main className="min-h-dvh bg-app px-4 pb-[148px] md:px-6 md:pb-[160px]" style={BLUE}>
+    <main className="min-h-dvh bg-app pr-[max(1rem,env(safe-area-inset-right))] pb-[148px] pl-[max(1rem,env(safe-area-inset-left))] md:pr-[max(1.5rem,env(safe-area-inset-right))] md:pb-[160px] md:pl-[max(1.5rem,env(safe-area-inset-left))] land:pb-[96px]" style={BLUE}>
       <ConsentGate />
       <PlayerProvider>
       <TabsProvider initial="request">
@@ -104,9 +104,9 @@ export default function MusicPage() {
       {/* The noise banner: thin, edge to edge, square corners, right under the top bar. */}
       <NoiseBanner className="-mx-4 mt-3 md:-mx-6 md:mt-5" text="Help us reduce noise harm" link="Send a report" opens="more" scrollTo="noise-limit" />
       <div className="h-3 md:h-5" aria-hidden />
-      <div className="mx-auto grid w-full max-w-[430px] items-start gap-3 md:max-w-[1080px] md:grid-cols-[320px_minmax(0,1fr)] md:gap-8 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-10">
+      <div className="mx-auto grid w-full max-w-[430px] items-start gap-3 md:max-w-[1080px] md:grid-cols-[320px_minmax(0,1fr)] md:gap-8 land:max-w-[1080px] land:grid-cols-[320px_minmax(0,1fr)] land:gap-8 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-10">
         {/* The photo and name. Fixed on the left from tablets up while the rest scrolls. */}
-        <header className="md:sticky md:top-[112px]">
+        <header className="md:sticky md:top-[112px] land:sticky land:top-[88px]">
           {/* The hero: a short navy banner with the DJ bunny, and the Play button that plays the music on this phone. */}
           <h1 className="sr-only">Music player</h1>
           <HeroBanner className={PHOTO_CARD} venue={VENUE} address={VENUE_ADDRESS}>

@@ -89,10 +89,13 @@ export function LiveSearchSheet() {
   return (
     <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-white/60 bg-[rgb(242_242_247/0.72)] pt-2 pb-[max(8px,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgb(0_13_51/0.08)] backdrop-blur-md">
       {/* The page's scroll button, floating above this bar on the right. */}
-      <div className="pointer-events-none absolute right-0 bottom-full left-0 mx-auto flex w-full max-w-[430px] justify-end px-4 pb-3 md:max-w-[1080px]">
+      <div className="pointer-events-none absolute right-0 bottom-full left-0 mx-auto flex w-full max-w-[430px] justify-end pr-[max(1rem,env(safe-area-inset-right))] pb-3 pl-4 md:max-w-[1080px] land:max-w-[calc(1080px+2rem)]">
         <ScrollChevron scope="page" className="pointer-events-auto" />
       </div>
-      <div className="pointer-events-auto mx-auto flex w-full max-w-[430px] items-center gap-2.5 px-4">
+      {/* Upright: search on top, tabs under it. Sideways (land): one row lined up with the columns above,
+          tabs on the left under the live card and search on the right under the queue. Margins clear the Dynamic Island. */}
+      <div className="pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] land:mx-auto land:grid land:max-w-[calc(1080px+2rem)] land:grid-cols-[320px_minmax(0,1fr)] land:items-center land:gap-8 land:px-[max(1rem,env(safe-area-inset-left))]">
+      <div className="pointer-events-auto mx-auto flex w-full max-w-[430px] items-center gap-2.5 px-4 land:order-2 land:max-w-none land:px-0">
         {/* The animated ring button (the same as "Get started") opens the search sheet. The keyboard waits until the search box is tapped. */}
         <RingButton
           label="Search and request a song"
@@ -122,9 +125,10 @@ export function LiveSearchSheet() {
         </BottomSheetTile>
       </div>
       {/* The 3 tabs, under the search bar (search above, tabs below, like Apple Music's player above its tab bar). */}
-      <nav aria-label="Sections" className="pointer-events-auto mx-auto mt-1.5 flex w-full max-w-[430px] px-4">
+      <nav aria-label="Sections" className="pointer-events-auto mx-auto mt-1.5 flex w-full max-w-[430px] px-4 land:order-1 land:mt-0 land:max-w-none land:px-0">
         <MusicTabBar tabs={MUSIC_TABS} />
       </nav>
+      </div>
     </div>
   );
 }
