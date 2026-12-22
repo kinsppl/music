@@ -114,13 +114,15 @@ function Account() {
                   {tr(perk)}
                 </p>
               ))}
-              <RingButton onClick={() => { document.querySelector<HTMLDialogElement>("dialog[open]")?.close(); if (liveConfigured) signIn(); }} className="mt-1 h-[52px]! w-full shrink-0 cursor-pointer text-[17px] font-semibold text-ink">
-                <T k="top.getStarted" />
-              </RingButton>
             </div>
           )}
-          {/* Stays at the bottom of the sheet: closes it, the same as the X at the top. */}
-          <div className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-app via-app to-transparent px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+          {/* Stays at the bottom of the sheet: Get started (guests) and Close, 12px apart, the same gap as the rest of the sheet. Close shuts it, like the X at the top. */}
+          <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 bg-gradient-to-t from-app via-app to-transparent px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+            {!signedIn && (
+                <RingButton onClick={() => { document.querySelector<HTMLDialogElement>("dialog[open]")?.close(); if (liveConfigured) signIn(); }} className="h-[54px]! w-full shrink-0 cursor-pointer text-[17px] font-semibold text-ink">
+                  <T k="top.getStarted" />
+                </RingButton>
+            )}
             <button type="button" onClick={(e) => close(e.currentTarget)} className="b primary big w-full cursor-pointer gap-3">
               <T k="common.close" />
             </button>
