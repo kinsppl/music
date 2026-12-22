@@ -3,7 +3,7 @@
 import { T, tr, useLang } from "@/lib/i18n";
 import { BookOpen, Check, Coins, Ellipsis, LogOut, MessageCircle, Palette, ShoppingBag, UserRound, Users } from "lucide-react"; // no design-system icons for these yet
 import { guestId, liveConfigured, musicApi, useGuestAccount } from "@/components/music/live-api";
-import { ChevronLeft, HeartOutline } from "@/components/icons";
+import { HeartOutline } from "@/components/icons";
 import { cn } from "@/lib/format";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
@@ -20,7 +20,6 @@ import { GLASS } from "@/components/music/glass";
  * no Store button). Kinsmusic is a Kinsppl product, so it wears the same bar.
  */
 
-const SITE = "https://kinsppl.com/";
 
 
 /** The other Kinsppl sites, first in the profile sheet. Brand names stay the same in every language. */
@@ -139,12 +138,8 @@ export function TopBar({ tabs }: { tabs?: ReactNode }) {
   useLang();
   return (
     <header className="sticky top-0 z-[45] mx-auto flex w-full max-w-[1080px] items-center gap-2 pt-4 pb-1 max-sm:flex-wrap max-sm:justify-between max-sm:pb-0 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 md:pt-7 md:pb-0.5">
-      {/* Left: a round raised (neumorphic) back button to kinsppl.com, then the Kinsmusic logo, which goes to the top of this page. */}
-      <div className="flex h-12 shrink-0 items-center gap-2.5 sm:justify-self-start sm:gap-3 md:h-[60px]">
-        {/* 44px: the smallest comfortable tap size, and in scale with the logo beside it. */}
-        <a href={SITE} aria-label={tr("top.back")} className={cn(GLASS, "grid size-11 shrink-0 place-items-center rounded-full md:size-12")}>
-          <ChevronLeft className="size-6 rtl:-scale-x-100" />
-        </a>
+      {/* Left: the Kinsmusic logo, which goes to the top of this page. The way to kinsppl.com is the Kinsppl tile in the profile sheet. */}
+      <div className="flex h-12 shrink-0 items-center sm:justify-self-start md:h-[60px]">
         <Link href="/" aria-label={tr("top.home")} className="shrink-0 rounded-md">
           {/* eslint-disable-next-line @next/next/no-img-element -- a small static logo */}
           <img src="/preview/brand/kinsmusic-wordmark-2.png" alt="Kinsmusic" width={115} height={18} className="h-[18px] w-auto max-[349px]:h-[15px] md:h-[21px]" />
