@@ -768,19 +768,7 @@ dialog.kp-dialog::backdrop {
 }
 .ws-cta::before { display: none; }
 
-/* A song title too long for one line slides slowly to its end and back, twice, then rests at the start
-   (WCAG 2.2.2: moving text should not run on and on). With reduced motion it stays still and fades out at the edge. */
-@keyframes kp-marquee {
-  0%, 18% { transform: translateX(0); }
-  82%, 100% { transform: translateX(var(--kp-shift, 0px)); }
-}
+/* A song title too long for one line: fades out at the edge. MarqueeTitle slides one title at a time (see player.tsx). */
 .kp-marquee {
   mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent);
-}
-.kp-marquee > span {
-  display: inline-block;
-  animation: kp-marquee var(--kp-time, 8s) ease-in-out 1s 4 alternate;
-}
-@media (prefers-reduced-motion: reduce) {
-  .kp-marquee > span { animation: none; }
 }

@@ -727,9 +727,79 @@ function SongDetails({ song, playsAt, label, status }: { song: Song; playsAt: nu
 }
 
 /**
- * One line, never "…": a title that is too long slides slowly to its end and back (twice), then rests.
- * It only moves when it does not fit; the full title is also in the song's details sheet.
+ * Long titles take turns, like eyes reading: only a title that is fully on screen, after scrolling
+ * has stopped for 1 second, one at a time from the top. Each plays once while it stays in view.
  */
+const marquee = (() => {
+  type Entry = { el: HTMLElement; shift: number; seen: boolean; played: boolean };
+  const items = new Set<Entry>();
+  let busy = false;
+  let idle: number | undefined;
+  const reduce = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const next = () => {
+    if (busy || reduce()) return;
+    const ready = [...items].filter((x) => x.seen && !x.played && x.shift > 0).sort((p, q) => p.el.getBoundingClientRect().top - q.el.getBoundingClientRect().top);
+    const pick = ready[0];
+    if (!pick) return;
+    busy = true;
+    pick.played = true;
+    const inner = pick.el.firstElementChild as HTMLElement;
+    const move = (pick.shift / 45) * 1000; // 45 px a second
+    const hold = 500;
+    const total = move * 2 + hold * 3;
+    const at = (ms: number) => ms / total;
+    const anim = inner.animate(
+      [
+        { transform: "translateX(0)", offset: 0 },
+        { transform: "translateX(0)", offset: at(hold) },
+        { transform: `translateX(-${pick.shift}px)`, offset: at(hold + move) },
+        { transform: `translateX(-${pick.shift}px)`, offset: at(hold * 2 + move) },
+        { transform: "translateX(0)", offset: at(hold * 2 + move * 2) },
+        { transform: "translateX(0)", offset: 1 },
+      ],
+      { duration: total, easing: "ease-in-out" },
+    );
+    const done = () => {
+      busy = false;
+      next();
+    };
+    anim.onfinish = done;
+    anim.oncancel = done;
+  };
+  const kick = () => {
+    window.clearTimeout(idle);
+    idle = window.setTimeout(next, 1000);
+  };
+  const io =
+    typeof window === "undefined"
+      ? null
+      : new IntersectionObserver(
+          (list) => {
+            for (const e of list) {
+              const item = [...items].find((x) => x.el === e.target);
+              if (!item) continue;
+              item.seen = e.intersectionRatio >= 0.99;
+              if (!e.isIntersecting) item.played = false; // scrolled away: it gets another turn when it comes back
+            }
+            kick();
+          },
+          { threshold: [0, 0.99] },
+        );
+  if (typeof window !== "undefined") window.addEventListener("scroll", kick, { passive: true, capture: true });
+  return {
+    add(el: HTMLElement, shift: number) {
+      const item: Entry = { el, shift, seen: false, played: false };
+      items.add(item);
+      io?.observe(el);
+      return () => {
+        io?.unobserve(el);
+        items.delete(item);
+      };
+    },
+  };
+})();
+
+/** One line, never "…": a long title fades at the edge and slides when it is its turn (see `marquee`). */
 function MarqueeTitle({ children, className }: { children: string; className?: string }) {
   const box = useRef<HTMLSpanElement>(null);
   const [shift, setShift] = useState(0);
@@ -745,9 +815,13 @@ function MarqueeTitle({ children, className }: { children: string; className?: s
     ro.observe(el);
     return () => ro.disconnect();
   }, [children]);
-  const style = shift > 0 ? ({ "--kp-shift": `-${shift}px`, "--kp-time": `${Math.max(6, shift / 25 + 3)}s` } as CSSProperties) : undefined;
+  useEffect(() => {
+    const el = box.current;
+    if (!el || shift <= 0) return;
+    return marquee.add(el, shift);
+  }, [shift]);
   return (
-    <span ref={box} title={children} className={cn("block overflow-hidden whitespace-nowrap", shift > 0 && "kp-marquee", className)} style={style}>
+    <span ref={box} title={children} className={cn("block overflow-hidden whitespace-nowrap", shift > 0 && "kp-marquee", className)}>
       <span className="inline-block">{children}</span>
     </span>
   );
