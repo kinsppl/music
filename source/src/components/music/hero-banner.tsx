@@ -1,13 +1,13 @@
 "use client";
 import { tr , useLang } from "@/lib/i18n";
 
-import { HeroControl, useHostPin } from "@/components/music/admin-menu";
+import { HeroControl } from "@/components/music/admin-menu";
 import { useMode } from "@/lib/mode";
 import Image from "next/image";
 import { type ReactNode } from "react";
 import { useLiveQueue } from "@/components/music/live-api";
 import {
-  LiveStatus, ModeToggle, VolumeSlider,
+  LiveStatus, ModeToggle,
   RadioButton,
   RadioProvider,
   RadioScreen,
@@ -76,9 +76,7 @@ function Card({
   children: ReactNode;
 }) {useLang();
   const mode = useMode();
-  const { available, canSetVolume } = useRadio();
-  const hostPin = useHostPin();
-  const hostVolume = Boolean(hostPin) && canSetVolume && mode !== "mine";
+  const { available } = useRadio();
   const { queue } = useLiveQueue();
   const place = queue?.session.venue || venue;
   // Preview build (no server): the banner as it was, with the song and the sound wave.
@@ -114,10 +112,9 @@ function Card({
       <div className="flex items-stretch">
         <div className="flex min-w-0 flex-1 items-center gap-3 py-3 ps-4 text-white">
           {circle()}
-          <div className={cn("flex flex-col gap-2", hostVolume ? "w-max shrink-0 items-stretch" : "min-w-0 items-start")}>
+          <div className="flex min-w-0 flex-col items-start gap-2">
             {pill}
-            {/* The host (PIN on this phone) gets the speaker volume here; everyone else sees the venue. */}
-            {hostVolume ? <VolumeSlider /> : name("decoration-white/30")}
+            {name("decoration-white/30")}
           </div>
         </div>
         {bunny}

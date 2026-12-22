@@ -1,5 +1,5 @@
 "use client";
-import { Headphones, Volume1, Volume2, VolumeX } from "lucide-react"; // no design-system icons for these yet
+import { Headphones } from "lucide-react"; // no design-system headphones icon yet
 import { setMode, useMode } from "@/lib/mode";
 import { tr , useLang } from "@/lib/i18n";
 
@@ -42,7 +42,6 @@ const API = process.env.NEXT_PUBLIC_MUSIC_API_URL || "";
 const NOTE_SECONDS = 8;
 
 type YTPlayer = {
-  setVolume: (v: number) => void;
   loadVideoById: (o: { videoId: string; startSeconds?: number }) => void;
   pauseVideo: () => void;
   stopVideo: () => void;
@@ -94,26 +93,8 @@ type Radio = {
   hint: string;
   /** Where the YouTube player goes. */
   mount: React.RefObject<HTMLDivElement | null>;
-  /** This phone's music volume, 0 to 100 (the host sets it for the speaker). */
-  volume: number;
-  setVolume: (v: number) => void;
-  /** False on iPhones and iPads: Apple lets only the phone's own buttons change the volume. */
-  canSetVolume: boolean;
 };
 
-const VOLUME = "kinsmusic_volume";
-function savedVolume() {
-  try {
-    const v = Number(localStorage.getItem(VOLUME));
-    return Number.isFinite(v) && localStorage.getItem(VOLUME) !== null ? Math.min(100, Math.max(0, v)) : 100;
-  } catch {
-    return 100;
-  }
-}
-function isApplePhone() {
-  if (typeof navigator === "undefined") return false;
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-}
 
 const RadioContext = createContext<Radio>({
   available: false,
@@ -122,9 +103,6 @@ const RadioContext = createContext<Radio>({
   showVideo: false,
   hint: "",
   mount: { current: null },
-  volume: 100,
-  setVolume() {},
-  canSetVolume: false,
 });
 export const useRadio = () => useContext(RadioContext);
 
@@ -138,7 +116,6 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
   const [ready, setReady] = useState(false);
   const [hint, setHint] = useState("");
   const mount = useRef<HTMLDivElement | null>(null);
-  const volumeRef = useRef(100);
   const player = useRef<YTPlayer | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
   const loaded = useRef<string | null>(null);
@@ -246,12 +223,7 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
           origin: location.origin,
         },
         events: {
-          onReady: () => {
-            try {
-              player.current?.setVolume(volumeRef.current);
-            } catch {}
-            setReady(true);
-          },
+          onReady: () => setReady(true),
           onStateChange: (e: { data: number }) => {
             if (e.data === 1) setHint("");
             if (e.data === 0) {
@@ -462,30 +434,9 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
     },
     [listening, start, stop],
   );
-  const [volume, setVolumeState] = useState(100);
-  const [canSetVolume, setCanSetVolume] = useState(false);
-  useEffect(() => {
-    // Read after the first render, so it matches the page built on the server.
-    const v = savedVolume();
-    volumeRef.current = v;
-    setVolumeState(v);
-    setCanSetVolume(!isApplePhone());
-  }, []);
-  const setVolume = useCallback((v: number) => {
-    const n = Math.round(Math.min(100, Math.max(0, v)));
-    volumeRef.current = n;
-    setVolumeState(n);
-    try {
-      localStorage.setItem(VOLUME, String(n));
-    } catch {}
-    try {
-      player.current?.setVolume(n);
-    } catch {}
-    if (audio.current) audio.current.volume = n / 100;
-  }, []);
   const value = useMemo<Radio>(
-    () => ({ available: true, listening, toggle, showVideo, hint, mount, volume, setVolume, canSetVolume }),
-    [listening, toggle, showVideo, hint, volume, setVolume, canSetVolume],
+    () => ({ available: true, listening, toggle, showVideo, hint, mount }),
+    [listening, toggle, showVideo, hint],
   );
   return (
     <RadioContext.Provider value={value}>{children}</RadioContext.Provider>
@@ -608,33 +559,6 @@ export function ListenButton({ className, onHold }: { className?: string; onHold
     >
       <Headphones aria-hidden className="size-[46%]" strokeWidth={2.2} />
     </button>
-  );
-}
-
-/**
- * The host's speaker volume, in place of the venue name: a filled slider, the same height (30px), width, pill shape and glass as the Live | Mine toggle above it.
- * The white fill grows from the start to the level; one speaker icon at the start changes with the level (off, low, high).
- * A real range input sits on top, invisible, so dragging, tapping, arrow keys and screen readers all work.
- */
-export function VolumeSlider() {useLang();
-  const { volume, setVolume } = useRadio();
-  const Icon = volume === 0 ? VolumeX : volume < 50 ? Volume1 : Volume2;
-  return (
-    <div className="glass-pill small relative block! h-[30px]! w-full cursor-pointer! overflow-hidden p-0!">
-      <span aria-hidden className="absolute inset-y-0 start-0 rounded-full bg-white" style={{ width: `max(30px, ${volume}%)` }} />
-      <Icon aria-hidden className={cn("pointer-events-none absolute start-[7px] top-1/2 size-4 -translate-y-1/2", "text-[#000d33]")} strokeWidth={2.2} />
-      <input
-        type="range"
-        min={0}
-        max={100}
-        step={1}
-        value={volume}
-        aria-label={tr("vol.label")}
-        aria-valuetext={`${volume}%`}
-        onChange={(e) => setVolume(Number(e.target.value))}
-        className="kp-vol-hit absolute inset-0 size-full cursor-pointer opacity-0"
-      />
-    </div>
   );
 }
 
