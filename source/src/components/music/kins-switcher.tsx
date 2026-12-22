@@ -19,13 +19,13 @@ const PRODUCTS: Product[] = [
   { name: "Kinsppl", href: "https://kinsppl.com/" },
   { name: "Kinshop", href: "https://shop.kinsppl.com/" },
   { name: "Kinsocial", href: "https://social.kinsppl.com/" },
-  { name: "Kinsdesign", href: "https://design.kinsppl.com/" },
+  { name: "Kinspuzzle", href: "https://puzzle.kinsppl.com/" },
   { name: "Kinscoin", href: "https://coin.kinsppl.com/" },
 ];
 
 /*
  * Stand-in shapes until the real 3D logos arrive: soft, lit shapes that hint at each product.
- * Kinsppl: two people (spheres). Kinshop: a bag. Kinsocial: a chat bubble. Kinsdesign: a shape set. Kinscoin: a coin.
+ * Kinsppl: two people (spheres). Kinshop: a bag. Kinsocial: a chat bubble. Kinspuzzle: a puzzle piece. Kinscoin: a coin.
  * Each is a 60x60 SVG with its own light and shadow, so it reads as 3D on the glass.
  */
 function Shape({ name }: { name: string }) {
@@ -80,14 +80,13 @@ function Shape({ name }: { name: string }) {
           <ellipse cx="24" cy="16" rx="9" ry="3.5" fill="#fff" opacity=".35" />
         </svg>
       );
-    case "Kinsdesign":
+    case "Kinspuzzle":
       return (
         <svg viewBox="0 0 60 60" className="size-full">
           {grad("a", "#b3adff", "#4a40b0")}
-          {grad("b", "#ffd27a", "#d8891a")}
-          <rect x="8" y="26" width="26" height="26" rx="6" fill={`url(#${id}-a)`} />
-          <path d="M40 8l15 26H25z" fill={`url(#${id}-b)`} strokeLinejoin="round" />
-          {ball(44, 44, 10, "#ff9fc3", "#c2386b", "c")}
+          {/* A puzzle piece: a square with a knob on top and on the right. */}
+          <path d="M10 18h12a6 6 0 1 1 12 0h12v12a6 6 0 1 1 0 12v12H10z" fill={`url(#${id}-a)`} stroke="#3c3489" strokeWidth="1" strokeLinejoin="round" />
+          <path d="M14 22h8" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".45" />
         </svg>
       );
     default:
