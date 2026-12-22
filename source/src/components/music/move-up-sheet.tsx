@@ -1,5 +1,6 @@
 "use client";
 
+import { T, tr , useLang } from "@/lib/i18n";
 import { useState } from "react";
 import { ArrowUpFilled } from "@/components/icons";
 
@@ -8,10 +9,10 @@ export const MOVE_UP_PRICE = 1;
 
 /**
  * The inside of the sheet for moving your own song up the queue: what happens, then one action.
- * Signed in with today's free move up left: "Move up (free)". Otherwise: pay $1 through Stripe.
+ * Signed in with today's free move up left: tr("move.free"). Otherwise: pay $1 through Stripe.
  * Not signed in: a card that offers 1 free move up a day with a free account.
  */
-export function MoveUpSheet({ title, signedIn, freeLeft, onMove, onPay, onSignUp }: { title: string; signedIn: boolean; freeLeft: number | null; onMove: () => Promise<void>; onPay: () => Promise<void>; onSignUp: () => void }) {
+export function MoveUpSheet({ title, signedIn, freeLeft, onMove, onPay, onSignUp }: { title: string; signedIn: boolean; freeLeft: number | null; onMove: () => Promise<void>; onPay: () => Promise<void>; onSignUp: () => void }) {useLang();
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const free = signedIn && (freeLeft ?? 0) > 0;
@@ -26,7 +27,7 @@ export function MoveUpSheet({ title, signedIn, freeLeft, onMove, onPay, onSignUp
         dialog?.close();
       } else await onPay();
     } catch (e) {
-      setStatus(e instanceof Error ? e.message : "That didn't work. Try again.");
+      setStatus(e instanceof Error ? e.message : tr("common.tryAgain"));
     } finally {
       setBusy(false);
     }
@@ -34,31 +35,31 @@ export function MoveUpSheet({ title, signedIn, freeLeft, onMove, onPay, onSignUp
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <p className="text-[20px] leading-[26px] font-semibold text-ink">Move your song up</p>
+        <p className="text-[20px] leading-[26px] font-semibold text-ink"><T k="move.title" /></p>
         <p className="mt-1 truncate text-[14px] leading-5 text-muted">{title}</p>
       </div>
       <div className="kp-card flex flex-col gap-2">
-        <p className="text-[14px] leading-5 text-ink">Your song moves ahead of every song that wasn&rsquo;t moved up, so it plays sooner.</p>
-        <p className="text-[13px] leading-[18px] text-muted">One move up per song. You&rsquo;re only charged once your song plays. If it doesn&rsquo;t, the hold is dropped.</p>
+        <p className="text-[14px] leading-5 text-ink"><T k="move.body" /></p>
+        <p className="text-[13px] leading-[18px] text-muted"><T k="move.rule" /></p>
         <div className="mt-1 flex items-center justify-between border-t border-line pt-3">
           <span className="text-[14px] leading-5 font-semibold text-ink">{free ? "Today" : "Total"}</span>
-          <span className="text-[17px] leading-6 font-semibold text-ink tabular-nums">{free ? "Free" : `$${MOVE_UP_PRICE}.00 CAD`}</span>
+          <span className="text-[17px] leading-6 font-semibold text-ink tabular-nums">{free ? tr("common.free") : `$${MOVE_UP_PRICE}.00 CAD`}</span>
         </div>
       </div>
       {signedIn && <p className="kp-help m-0!">{free ? "1 free move up left today." : "Today's free move up is used. This one is $1."}</p>}
       <button type="button" disabled={busy} onClick={(e) => void go(e)} className="b primary big w-full gap-2">
         <ArrowUpFilled className="size-5" />
-        {free ? "Move up (free)" : `Pay $${MOVE_UP_PRICE} with Stripe`}
+        {free ? tr("move.free") : tr("pay.withStripe", { price: MOVE_UP_PRICE })}
       </button>
       <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>
       {!signedIn && (
         <div className="kp-card flex flex-col gap-3">
           <div>
-            <p className="text-[15px] leading-5 font-semibold text-ink">Get 1 free move up a day</p>
-            <p className="mt-0.5 text-[14px] leading-5 text-muted">Sign up free: no ads, 1 free move up and 1 free voice message every day.</p>
+            <p className="text-[15px] leading-5 font-semibold text-ink"><T k="move.getFree" /></p>
+            <p className="mt-0.5 text-[14px] leading-5 text-muted"><T k="move.signupBody" /></p>
           </div>
           <button type="button" onClick={onSignUp} className="b secondary w-full cursor-pointer">
-            Sign up with Google
+            <T k="move.google" />
           </button>
         </div>
       )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { digits, getLang, T, tr, useLang } from "@/lib/i18n";
 import { Check, Clock, EllipsisVertical, Info, Plus } from "lucide-react"; // no design-system icons for these yet
 import { MoveUpSheet } from "@/components/music/move-up-sheet";
 import { HistoryContent, SongMenu } from "@/components/music/admin-menu";
@@ -80,6 +81,9 @@ const MORE_SONGS: Song[] = [
 const ALL_SONGS = [...QUEUE, ...MORE_SONGS];
 
 /** How each status pill looks. */
+/** The words each tag shows (the tags themselves stay English: they are names in the code). */
+const TAG_TEXT = { Playing: "tag.playing", "Your Request": "tag.yourSong", "New request": "tag.newRequest", Requested: "tag.added", Auto: "tag.auto", Played: "st.played" } as const;
+
 /** Songs the public added: the bunny's pink (light while waiting, filled while playing). Our auto songs and the ad spot stay blue. White on it: 4.9:1. */
 const PUBLIC = "#c2416e";
 const PUBLIC_SOFT = "#fbeaf0";
@@ -166,7 +170,7 @@ const WAVE_BARS = 24;
  * a loop, and the sound bars dance. There is no sound yet and no
  * controls: nobody can pause or skip a live show.
  */
-export function PlayerProvider({ children }: { children: ReactNode }) {
+export function PlayerProvider({ children }: { children: ReactNode }) {useLang();
   const [position, setPosition] = useState({ index: 0, elapsed: 0 });
   // The time on the viewer's own clock. Empty until the page has loaded so the server and the browser never disagree.
   const [now, setNow] = useState<number | null>(null);
@@ -189,7 +193,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // Moving up and moving back down both say so in the snackbar.
   const setPriority = (next: boolean) => {
     setPriorityRaw(next);
-    showSnack(next ? "Song moved up" : "Song moved down");
+    showSnack(next ? tr("toast.movedUp") : tr("toast.movedDown"));
   };
   const [requests, setRequests] = useState<SongRequest[]>([SAMPLE_REQUEST]);
   useEffect(() => {
@@ -222,7 +226,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setRequestIsNew(true);
     setRequestEvent((count) => count + 1);
     setHistory((list) => [{ ...next, at: Date.now() }, ...list]);
-    showSnack("Song requested");
+    showSnack(tr("toast.requested"));
   };
 
   const index = position.index;
@@ -242,7 +246,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 }
 
 /** The 4 small sound bars on the playing tile. Only this piece follows the fast clock. */
-function MiniBars() {
+function MiniBars() {useLang();
   return (
     <span aria-hidden className="flex h-4 items-end gap-[2px]">
       {[0, 1, 2, 3].map((bar) => (
@@ -270,65 +274,65 @@ function danceStyle(i: number): CSSProperties {
 }
 
 /** The quiet version for the hero card: a glowing dot, "Live" and the place, with the address under it. Plain text, no pill. */
-export function LiveLine({ venue, address }: { venue: string; address: string }) {
+export function LiveLine({ venue, address }: { venue: string; address: string }) {useLang();
   return liveConfigured ? <LiveLineLive venue={venue} address={address} /> : <LiveLineView venue={venue} address={address} live />;
 }
-function LiveLineLive({ venue, address }: { venue: string; address: string }) {
+function LiveLineLive({ venue, address }: { venue: string; address: string }) {useLang();
   const { queue } = useLiveQueue();
   return <LiveLineView venue={queue?.session.venue || venue} address={address} live={Boolean(queue)} />;
 }
-function LiveLineView({ venue, address, live }: { venue: string; address: string; live: boolean }) {
+function LiveLineView({ venue, address, live }: { venue: string; address: string; live: boolean }) {useLang();
   return (
     // The place opens in maps, so the address is one tap away without taking up room.
     <a
       href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${live ? "Live" : "Offline"} at ${venue}, ${address}. Opens in maps`}
-      className="relative z-10 flex items-start gap-2 text-left text-[13px] leading-[18px] font-semibold text-white/90"
+      aria-label={tr("hero.mapLabel", { status: tr(live ? "hero.live" : "hero.offline"), venue, address })}
+      className="relative z-10 flex items-start gap-2 text-start text-[13px] leading-[18px] font-semibold text-white/90"
     >
       <span aria-hidden className={cn("mt-[5px] block size-2 shrink-0 rounded-full", live ? "bg-[#5b8cff] shadow-[0_0_8px_rgb(127_168_255/0.9)]" : "bg-white/40")} />
       <span>
-        {live ? "Live" : "Offline"} · <span className="underline decoration-white/30 underline-offset-2">{venue}</span>
+        {tr(live ? "hero.live" : "hero.offline")} · <span className="underline decoration-white/30 underline-offset-2">{venue}</span>
       </span>
     </a>
   );
 }
 
 /** The Live pill: the same dark liquid glass pill the Kinspeople cards use over photos. Put it in a corner of the card. */
-export function LivePill({ className, venue }: { className?: string; venue: string }) {
+export function LivePill({ className, venue }: { className?: string; venue: string }) {useLang();
   return liveConfigured?<LiveVenue className={className} venue={venue}/>:<PreviewLivePill className={className} venue={venue}/>;
 }
-function LiveVenue({className,venue}:{className?:string;venue:string}){const {queue}=useLiveQueue();return <PreviewLivePill className={className} venue={queue?.session.venue||venue} live={Boolean(queue)}/>;}
-function PreviewLivePill({ className, venue, live=true }: { className?: string; venue: string; live?:boolean }) {
+function LiveVenue({className,venue}:{className?:string;venue:string}){useLang();const {queue}=useLiveQueue();return <PreviewLivePill className={className} venue={queue?.session.venue||venue} live={Boolean(queue)}/>;}
+function PreviewLivePill({ className, venue, live=true }: { className?: string; venue: string; live?:boolean }) {useLang();
   return (
     <span
       className={cn(
-        GLASS, "flex max-w-full items-center gap-1.5 rounded-[18px] px-3.5 py-1.5 text-left text-[13px] leading-[18px] font-medium [overflow-wrap:anywhere]",
+        GLASS, "flex max-w-full items-center gap-1.5 rounded-[18px] px-3.5 py-1.5 text-start text-[13px] leading-[18px] font-medium [overflow-wrap:anywhere]",
         className,
       )}
     >
       <span aria-hidden className="block size-3 shrink-0 rounded-full border-2 border-white bg-[#5b8cff] shadow-[0_0_8px_rgb(127_168_255/0.9)]" />
-      {live?"Live":"Offline"} @ {venue}
+      {tr(live ? "hero.live" : "hero.offline")} @ {venue}
     </span>
   );
 }
 
 /** The song name and dancing sound bars. Sits on the picture card, over its dark fade. */
-export function PlayerControls() {
+export function PlayerControls() {useLang();
   if(liveConfigured) return <LiveControls/>;
   return <PreviewControls/>;
 }
-function LiveControls(){const {queue,error}=useLiveQueue();const {now}=useTick();const song=queue?.songs.find(s=>s.id===queue.playback?.current_request_id);if(!song)return <div className="flex w-full items-center gap-2.5 text-left"><RadioButton/><div><p className="text-sm text-white/75">{error?"Unavailable":"Waiting for requests"}</p><p className="text-lg font-semibold">Kinsmusic</p></div></div>;const seconds=Math.max(1,song.duration_seconds||1);const playing=queue?.playback?.status==="playing";const elapsed=playing&&now&&song.started_at?Math.min(seconds,Math.max(0,(now-Date.parse(song.started_at))/1000)):0;return <ControlsView song={{title:song.title,artist:song.channel_title,seconds,cover:"",tag:"Playing"}} elapsed={elapsed} dancing={playing} label={playing?"Playing now":queue?.playback?.status}/>;}
-function PreviewControls(){const {index}=usePlayer();const {elapsed}=useTick();return <ControlsView song={QUEUE[index]} elapsed={elapsed}/>;}
-function ControlsView({song,elapsed,dancing=true,label}:{song:Song;elapsed:number;dancing?:boolean;label?:string}) {
+function LiveControls(){useLang();const {queue,error}=useLiveQueue();const {now}=useTick();const song=queue?.songs.find(s=>s.id===queue.playback?.current_request_id);if(!song)return <div className="flex w-full items-center gap-2.5 text-start"><RadioButton/><div><p className="text-sm text-white/75">{error?"Unavailable":"Waiting for requests"}</p><p className="text-lg font-semibold">Kinsmusic</p></div></div>;const seconds=Math.max(1,song.duration_seconds||1);const playing=queue?.playback?.status==="playing";const elapsed=playing&&now&&song.started_at?Math.min(seconds,Math.max(0,(now-Date.parse(song.started_at))/1000)):0;return <ControlsView song={{title:song.title,artist:song.channel_title,seconds,cover:"",tag:"Playing"}} elapsed={elapsed} dancing={playing} label={playing?"Playing now":queue?.playback?.status}/>;}
+function PreviewControls(){useLang();const {index}=usePlayer();const {elapsed}=useTick();return <ControlsView song={QUEUE[index]} elapsed={elapsed}/>;}
+function ControlsView({song,elapsed,dancing=true,label}:{song:Song;elapsed:number;dancing?:boolean;label?:string}) {useLang();
   // A sound shape of its own for each song.
   const shapes = waveShape(song.title, WAVE_BARS);
   const radio = useRadio();
   // In the last 10 seconds the next song is almost up: the whole wave fills and pulses.
   const almostUp = song.seconds - elapsed <= 10;
   return (
-    <div className="flex w-full flex-col gap-2 text-left">
+    <div className="flex w-full flex-col gap-2 text-start">
       <div className="flex items-center gap-4">
         <div className="min-w-0 flex-1">
           {/* A play icon says "playing now" without words; a pause icon shows when the music is stopped. */}
@@ -339,7 +343,7 @@ function ControlsView({song,elapsed,dancing=true,label}:{song:Song;elapsed:numbe
               {song.title}
             </span>
           </p>
-          <p className={cn("text-[14px] leading-5 text-white/75 [overflow-wrap:anywhere]", radio.available ? "pl-[42px]" : "pl-6")}>{song.artist}</p>
+          <p className={cn("text-[14px] leading-5 text-white/75 [overflow-wrap:anywhere]", radio.available ? "ps-[42px]" : "ps-6")}>{song.artist}</p>
         </div>
       </div>
       <div className="flex items-center gap-2.5 text-[12px] leading-4 text-white/85 tabular-nums">
@@ -420,7 +424,7 @@ function useSpeech(text: string, seconds: number) {
  * A comment on a song tile: a play button, the comment, and a small sound wave
  * that moves while it is read aloud.
  */
-function CommentPlayer({ note }: { note: string }) {
+function CommentPlayer({ note }: { note: string }) {useLang();
   const seconds = commentSeconds(note);
   const { played, toggle } = useSpeech(note, seconds);
   const shape = waveShape(note, 6);
@@ -459,10 +463,10 @@ function commentSeconds(note: string) {
 
 /** The heading for a group of songs: Song Queue for what is coming today (Today in the history), Yesterday, then the date (on the viewer's own calendar). */
 function dayLabel(day: number, now: number | null, queue = false) {
-  if (day === 0) return queue ? "Song Queue" : "Today";
-  if (day === 1) return "Yesterday";
-  if (now === null) return "Earlier";
-  return new Date(now - day * 86_400_000).toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" });
+  if (day === 0) return queue ? tr("queue.label") : tr("hist.today");
+  if (day === 1) return tr("hist.yesterday");
+  if (now === null) return tr("hist.earlier");
+  return new Date(now - day * 86_400_000).toLocaleDateString(getLang() === "en" ? "en-CA" : getLang(), { weekday: "short", month: "short", day: "numeric" });
 }
 
 /** The same list with all of your requests moved to just after the song that is playing (in the same order). */
@@ -480,7 +484,7 @@ function moveYoursUp(songs: Song[]): Song[] {
  * queue, a solid line in the History sheet). With `progress` (0 to 1) a filled
  * line grows from the first circle towards the second, like a progress bar.
  */
-function StepperList({ children, solid = false, progress, className }: { children: ReactNode; solid?: boolean; progress?: number; className?: string }) {
+function StepperList({ children, solid = false, progress, className }: { children: ReactNode; solid?: boolean; progress?: number; className?: string }) {useLang();
   const list = useRef<HTMLUListElement>(null);
   // Each circle's centre and colour (its row's tone): the line between two circles takes the upper row's colour.
   const [points, setPoints] = useState<{ y: number; tone: string }[]>([]);
@@ -505,7 +509,7 @@ function StepperList({ children, solid = false, progress, className }: { childre
   return (
     <ul ref={list} className={cn("relative flex flex-col gap-2.5", className)}>
       {points.length > 1 && (
-        <svg aria-hidden className="pointer-events-none absolute left-[11px] overflow-visible" width="2" height={height} style={{ top }}>
+        <svg aria-hidden className="pointer-events-none absolute start-[11px] overflow-visible" width="2" height={height} style={{ top }}>
           {points.slice(0, -1).map((pt, i) => (
             <line key={i} x1="1" y1={pt.y - top} x2="1" y2={points[i + 1].y - top} stroke={pt.tone} strokeOpacity={0.55} strokeWidth="2" strokeLinecap="round" strokeDasharray={solid ? undefined : "0.01 7"} />
           ))}
@@ -522,13 +526,13 @@ function StepperList({ children, solid = false, progress, className }: { childre
 
 /** The song's YouTube picture in 16:9 (the shape videos are made in), with its length in the corner.
  *  The song playing now gets a thin progress bar. If the picture fails, the Kinsppl K shows in its place. */
-function VideoThumb({ cover, seconds, progress, dim = false }: { cover: string; seconds: number; progress?: number; dim?: boolean }) {
+function VideoThumb({ cover, seconds, progress, dim = false }: { cover: string; seconds: number; progress?: number; dim?: boolean }) {useLang();
   const [broken, setBroken] = useState(false);
   const src = broken || !cover ? "/preview/kinspeople-k.png" : cover;
   return (
-    <span className={cn("relative aspect-video w-[112px] shrink-0 overflow-hidden rounded-lg bg-accent-tint", dim && "opacity-90")}>
+    <span dir="ltr" className={cn("relative aspect-video w-[112px] shrink-0 overflow-hidden rounded-lg bg-accent-tint", dim && "opacity-90")}>
       <Image src={src} alt="" fill sizes="112px" onError={() => setBroken(true)} className={src === cover ? "object-cover" : "object-contain p-2"} />
-      {seconds > 0 && <span className="absolute right-1 bottom-1 rounded bg-black/75 px-1 text-[11px] leading-4 font-medium text-white tabular-nums">{mmss(seconds)}</span>}
+      {seconds > 0 && <span className="absolute end-1 bottom-1 rounded bg-black/75 px-1 text-[11px] leading-4 font-medium text-white tabular-nums">{mmss(seconds)}</span>}
       {progress !== undefined && (
         <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-white/30">
           <span className="block h-full bg-[#ff3b30]" style={{ width: `${Math.min(100, Math.max(0, progress * 100))}%` }} />
@@ -550,6 +554,7 @@ function VideoThumb({ cover, seconds, progress, dim = false }: { cover: string; 
  */
 /** The sheet the AUTO pill opens: one line on what auto songs are, and the button to add a song. */
 function AutoInfo() {
+  useLang();
   const opener = useRef<HTMLButtonElement>(null);
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -558,10 +563,10 @@ function AutoInfo() {
     return () => window.removeEventListener("kinsmusic:open-auto", open);
   }, []);
   return (
-    <BottomSheetTile triggerRef={opener} label="Auto songs" className="hidden" sheet={
+    <BottomSheetTile triggerRef={opener} label={tr("auto.title")} className="hidden" sheet={
       <div ref={body} className="flex flex-col gap-4">
-        <p className="text-[15px] leading-[22px] font-semibold text-ink">Our picks play until someone adds a song.</p>
-        <button type="button" onClick={() => { body.current?.closest("dialog")?.close(); window.dispatchEvent(new Event("kinsmusic:open-search")); }} className="b primary big w-full cursor-pointer">Add your song</button>
+        <p className="text-[15px] leading-[22px] font-semibold text-ink"><T k="auto.body" /></p>
+        <button type="button" onClick={() => { body.current?.closest("dialog")?.close(); window.dispatchEvent(new Event("kinsmusic:open-search")); }} className="b primary big w-full cursor-pointer"><T k="auto.add" /></button>
       </div>
     }>
       <span />
@@ -569,7 +574,7 @@ function AutoInfo() {
   );
 }
 
-function LiveAddedSnack() {
+function LiveAddedSnack() {useLang();
   const [snack, setSnack] = useState<{ id: string; canMove: boolean; mins: number | null } | null>(null);
   useEffect(() => {
     let hide: number | undefined;
@@ -608,8 +613,8 @@ function LiveAddedSnack() {
   if (!snack) return null;
   return (
     <div className="fixed inset-x-0 bottom-[calc(134px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
-      <div role="status" className="flex items-center gap-4 rounded-full bg-ink py-2 pr-2 pl-5 text-[15px] leading-5 font-medium text-white shadow-[0_8px_24px_rgb(0_0_0/0.28)]">
-        <span className="whitespace-nowrap">{snack.mins ? `Added · plays in ${snack.mins} min` : "Added"}</span>
+      <div role="status" className="flex items-center gap-4 rounded-full bg-ink py-2 pe-2 ps-5 text-[15px] leading-5 font-medium text-white shadow-[0_8px_24px_rgb(0_0_0/0.28)]">
+        <span className="whitespace-nowrap">{snack.mins ? tr("snack.playsIn", { n: snack.mins }) : tr("tag.added")}</span>
         <button
           type="button"
           onClick={() => {
@@ -618,7 +623,7 @@ function LiveAddedSnack() {
           }}
           className="cursor-pointer rounded-full bg-white/15 px-3.5 py-1.5 text-[14px] font-semibold whitespace-nowrap text-white"
         >
-          Support us
+          <T k="top.supportUs" />
         </button>
       </div>
     </div>
@@ -628,7 +633,7 @@ function LiveAddedSnack() {
 /** Always in the queue, after the second song: a tile with a plus that opens the same search sheet as the bottom bar. */
 /** The "add your song" tile. It sits where the voice ad will play; while the ad plays it is the item playing now. */
 /** paused: the host paused the room, so the ad spot waits: it says Paused, never Playing. */
-function AddSongTile({ now = false, paused = false, number }: { now?: boolean; paused?: boolean; number?: number }) {
+function AddSongTile({ now = false, paused = false, number }: { now?: boolean; paused?: boolean; number?: number }) {useLang();
   return (
     <li className="flex items-start gap-2">
       {/* Same circle as the songs, with its place in the queue (the rail always counts 1, 2, 3, 4). Without a number (the locked preview) it shows a plus. */}
@@ -636,17 +641,17 @@ function AddSongTile({ now = false, paused = false, number }: { now?: boolean; p
         {number ?? <Plus className="size-3.5" strokeWidth={3} />}
       </span>
       {/* While the voice ad plays here, this is number 1: a filled tile, like the song playing now. */}
-      <button type="button" onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className={cn("card flex min-w-0 flex-1 cursor-pointer items-start gap-3 border-2 p-3 text-left", now ? "border-accent bg-accent! text-white" : "border-accent/35")}>
+      <button type="button" onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className={cn("card flex min-w-0 flex-1 cursor-pointer items-start gap-3 border-2 p-3 text-start", now ? "border-accent bg-accent! text-white" : "border-accent/35")}>
         {/* Same size as a song tile: the 16:9 picture spot. While it plays, the moving bars sit at the bottom right. */}
         <span className="grid aspect-video w-[112px] shrink-0 place-items-center rounded-xl bg-accent-tint text-accent">
           <Plus className="size-8" aria-hidden />
         </span>
         {/* Each line fits on one line on a 360 px phone, with no "…". */}
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className={cn("text-[15px] leading-5 font-semibold whitespace-nowrap", now ? "text-white" : "text-ink")}>Request a song</span>
-          <span className={cn("text-[13px] leading-4 whitespace-nowrap", now ? "text-white/75" : "text-muted")}>Join the queue</span>
+          <span className={cn("text-[15px] leading-5 font-semibold whitespace-nowrap", now ? "text-white" : "text-ink")}><T k="add.request" /></span>
+          <span className={cn("text-[13px] leading-4 whitespace-nowrap", now ? "text-white/75" : "text-muted")}><T k="add.join" /></span>
           <span className="mt-0.5 flex items-center justify-between gap-2">
-            <span className="rounded-full bg-[#e3f5e8] px-2 py-0.5 text-[11px] leading-4 font-semibold tracking-[0.04em] text-[#1d6b34] uppercase">Free</span>
+            <span className="rounded-full bg-[#e3f5e8] px-2 py-0.5 text-[11px] leading-4 font-semibold tracking-[0.04em] text-[#1d6b34] uppercase"><T k="common.free" /></span>
             {now && !paused && <span className="shrink-0 text-white"><MiniBars /></span>}
           </span>
         </span>
@@ -656,7 +661,7 @@ function AddSongTile({ now = false, paused = false, number }: { now?: boolean; p
 }
 
 /** A live timer to when a song starts ("in 3:12"), ticking every second. While the host has paused the room it stands still. */
-function Countdown({ at, bare = false }: { at: number; bare?: boolean }) {
+function Countdown({ at, bare = false }: { at: number; bare?: boolean }) {useLang();
   const { queue } = useLiveQueue();
   const pausedAt = queue?.playback?.paused_at ? Date.parse(queue.playback.paused_at) : null;
   const [t, setT] = useState<number | null>(null);
@@ -670,19 +675,19 @@ function Countdown({ at, bare = false }: { at: number; bare?: boolean }) {
   const base = pausedAt ?? t;
   if (base === null) return <>{"\u00a0"}</>;
   const left = (at - base) / 1000;
-  return <>{left < 1 ? "Starting now" : bare ? mmss(left) : `in ${mmss(left)}`}</>;
+  return <>{left < 1 ? tr("time.startingNow") : bare ? digits(mmss(left)) : tr("time.in", { t: digits(mmss(left)) })}</>;
 }
 
 /** The song details sheet: the big video picture, title and channel, how long it is, when it plays,
  * the guest's voice message if there is one, and a link to watch it on YouTube. Built from the page's
  * pieces: the photo card shell, the H2 heading, the white Card and the pill buttons. */
-function SongDetails({ song, playsAt, label, status }: { song: Song; playsAt: number | null; label: string; status: Song["tag"] }) {
+function SongDetails({ song, playsAt, label, status }: { song: Song; playsAt: number | null; label: string; status: Song["tag"] }) {useLang();
   const rows: [string, ReactNode][] = [
-    ["Channel", song.artist],
-    ["Length", mmss(song.seconds)],
-    ["Status", label],
+    [tr("details.channel"), song.artist],
+    [tr("details.length"), mmss(song.seconds)],
+    [tr("details.status"), label],
   ];
-  if (playsAt !== null && status !== "Playing") rows.push(["Plays", <>around {clock(playsAt)} · <Countdown at={playsAt} /></>]);
+  if (playsAt !== null && status !== "Playing") rows.push([tr("details.plays"), <>{tr("details.around", { time: clock(playsAt) })} · <Countdown at={playsAt} /></>]);
   return (
     <div className="flex flex-col gap-3.5">
       <div className="@container relative aspect-video overflow-hidden rounded-[26px] border-[3px] border-white bg-portrait shadow-[0_2px_12px_rgb(0_0_0/0.1)]">
@@ -694,9 +699,9 @@ function SongDetails({ song, playsAt, label, status }: { song: Song; playsAt: nu
             href={`https://www.youtube.com/watch?v=${song.videoId}`}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn(GLASS, "absolute bottom-3 left-3 rounded-full px-3.5 py-1.5 text-[14px] leading-5 font-medium whitespace-nowrap")}
+            className={cn(GLASS, "absolute bottom-3 start-3 rounded-full px-3.5 py-1.5 text-[14px] leading-5 font-medium whitespace-nowrap")}
           >
-            Watch on YouTube
+            <T k="details.watch" />
           </a>
         )}
       </div>
@@ -711,15 +716,15 @@ function SongDetails({ song, playsAt, label, status }: { song: Song; playsAt: nu
       </div>
       {(song.note || song.voiceText) && (
         <div className="card flex flex-col gap-2 p-4">
-          <p className="text-[16px] leading-[22px] font-semibold text-ink">Voice message</p>
+          <p className="text-[16px] leading-[22px] font-semibold text-ink"><T k="voice.title" /></p>
           {song.note ? <CommentPlayer note={song.note} /> : <p className="text-[15px] leading-[22px] text-body italic">&ldquo;{song.voiceText}&rdquo;</p>}
-          {song.voiceStatus === "review" && <p className="text-[13px] leading-[18px] text-muted">It plays before the song once it&rsquo;s approved.</p>}
+          {song.voiceStatus === "review" && <p className="text-[13px] leading-[18px] text-muted"><T k="voice.playsAfter" /></p>}
         </div>
       )}
       {/* Stays at the bottom of the sheet: closes it, the same as the X at the top. */}
       <div className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-app via-app to-transparent px-4 pt-6 pb-[max(12px,env(safe-area-inset-bottom))]">
         <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} className="b primary big w-full cursor-pointer gap-3">
-          Close
+          <T k="common.close" />
         </button>
       </div>
     </div>
@@ -735,6 +740,8 @@ function SongDetails({ song, playsAt, label, status }: { song: Song; playsAt: nu
  */
 const marquee = (() => {
   type Entry = { el: HTMLElement; shift: number; anim: Animation | null; wait?: number };
+  // A right-to-left title (Persian or Arabic) slides the other way.
+  const end = (x: Entry) => (getComputedStyle(x.el).direction === "rtl" ? x.shift : -x.shift);
   const items = new Set<Entry>();
   const SPEED = 34; // px a second
   const STAY = 2000; // still at the end of the name, from the moment that title gets there
@@ -769,10 +776,10 @@ const marquee = (() => {
       x.wait = window.setTimeout(done, STAY);
     });
   async function one(x: Entry, id: object) {
-    if (!(await go(x, 0, -x.shift)) || round !== id) return;
+    if (!(await go(x, 0, end(x))) || round !== id) return;
     await stay(x);
     if (round !== id) return;
-    if (!(await go(x, -x.shift, 0)) || round !== id) return;
+    if (!(await go(x, end(x), 0)) || round !== id) return;
     x.anim?.cancel(); // back at the start: drop the held end state
     x.anim = null;
   }
@@ -834,7 +841,7 @@ const marquee = (() => {
  * and can be dragged left and right with a finger. Up and down still scrolls the page, and a drag
  * never opens the song details; a plain tap still does.
  */
-function MarqueeTitle({ children, className }: { children: string; className?: string }) {
+function MarqueeTitle({ children, className }: { children: string; className?: string }) {useLang();
   const box = useRef<HTMLSpanElement>(null);
   const [shift, setShift] = useState(0);
   useLayoutEffect(() => {
@@ -877,7 +884,8 @@ function MarqueeTitle({ children, className }: { children: string; className?: s
         turn.grab();
         el.setPointerCapture(e.pointerId);
       }
-      text.style.transform = `translateX(${Math.max(-shift, Math.min(0, start.from + dx))}px)`;
+      const rtl = getComputedStyle(el).direction === "rtl";
+      text.style.transform = `translateX(${rtl ? Math.min(shift, Math.max(0, start.from + dx)) : Math.max(-shift, Math.min(0, start.from + dx))}px)`;
     };
     const up = () => {
       start = null;
@@ -906,13 +914,14 @@ function MarqueeTitle({ children, className }: { children: string; className?: s
     };
   }, [shift]);
   return (
-    <span ref={box} title={children} className={cn("block overflow-hidden whitespace-nowrap", shift > 0 && "kp-marquee touch-pan-y", className)}>
-      <span className="inline-block pr-[18px]">{children}</span>
+    <span ref={box} title={children} dir="auto" className={cn("block overflow-hidden whitespace-nowrap rtl:text-right", shift > 0 && "kp-marquee touch-pan-y", className)}>
+      <span className="inline-block pe-[18px]">{children}</span>
     </span>
   );
 }
 
 function SongTile({ song, order, current = false, playsAt = null, history = false }: { song: Song; order: number; current?: boolean; playsAt?: number | null; history?: boolean }) {
+  useLang();
   const { priority, setPriority, requestIsNew, requests } = usePlayer();
   const yours = song.tag === "Your Request";
   const played = song.tag === "Played";
@@ -922,7 +931,7 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
   const newest = yours && song.reqNumber === requests.length;
   const status: Song["tag"] = yours && newest && requestIsNew ? "New request" : song.tag;
   // Paused: the top song is waiting, so it says Paused, never Playing.
-  const label = song.paused ? "Paused" : yours ? `Your song #${song.reqNumber}` : song.tag === "Requested" ? "Added" : song.tag;
+  const label = song.paused ? tr("tag.paused") : yours ? tr("tag.yourSong", { n: song.reqNumber ?? 1 }) : tr(TAG_TEXT[song.tag]);
   // The time on the right: when it was played (or asked for), or the estimated start for what is still to come.
   const time = song.playedAt ?? (!yours && !current && playsAt !== null ? <Countdown at={playsAt} /> : null);
   const showExtras = yours && !history;
@@ -935,10 +944,10 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
       <div className={cn("card relative flex min-w-0 flex-1 flex-col gap-3 p-3", current && (pub ? "bg-[#c2416e]! text-white" : "bg-accent! text-white"), !current && pub && "bg-[#fbeaf0]!", auto && "bg-accent-soft!")}>
       {song.admin && <SongMenu kind={song.admin.kind} id={song.admin.id} title={song.title} onDark={current} />}
       {/* YouTube's own "Up next" layout: the wide video picture on the left, the title (up to 2 lines) and channel beside it. Tapping it opens the song's details. */}
-      <BottomSheetTile label={`${song.title}. Opens the song details`} className="flex w-full cursor-pointer items-start gap-3 text-left" sheet={<SongDetails song={song} playsAt={playsAt} label={label} status={status} />}>
+      <BottomSheetTile label={`${song.title}. Opens the song details`} className="flex w-full cursor-pointer items-start gap-3 text-start" sheet={<SongDetails song={song} playsAt={playsAt} label={label} status={status} />}>
         <VideoThumb cover={song.cover} seconds={song.seconds} progress={current ? song.progress : undefined} dim={auto} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <MarqueeTitle className={cn("mr-7 text-[15px] leading-5 font-semibold", current && "text-white")}>{song.title}</MarqueeTitle>
+          <MarqueeTitle className={cn("mr-7 rtl:mr-0 rtl:ml-7 text-[15px] leading-5 font-semibold", current && "text-white")}>{song.title}</MarqueeTitle>
           <span className={cn("block truncate text-[13px] leading-4", current ? "text-white/75" : "text-muted")}>{song.artist}</span>
           <span className="mt-0.5 flex items-center justify-between gap-2">
             {/* The status as a pill: Playing and a new request stand out, the rest are quieter. */}
@@ -958,10 +967,10 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
         <div className="flex flex-col gap-1.5 rounded-xl bg-accent-tint px-3 py-2.5">
           <span className="kp-tag wait self-start">
             <Clock className="size-3.5" aria-hidden />
-            Message in review
+            <T k="voice.inReview" />
           </span>
           <p className="text-[14px] leading-5 text-body italic">&ldquo;{song.voiceText}&rdquo;</p>
-          <p className="text-[12px] leading-4 text-muted">It plays before your song once it&rsquo;s approved.</p>
+          <p className="text-[12px] leading-4 text-muted"><T k="voice.inReviewBody" /></p>
         </div>
       ) : (
         song.note && (
@@ -971,7 +980,7 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
             {song.voiceStatus === "approved" && (
               <span className="kp-tag ok self-start">
                 <Check className="size-3.5" aria-hidden />
-                Message approved
+                <T k="voice.approved" />
               </span>
             )}
           </div>
@@ -980,11 +989,11 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
       {showExtras && (
         <div className="flex items-center justify-between gap-3 rounded-xl bg-accent-tint px-3 py-2">
           <div className="min-w-0">
-            <p className="text-[13px] leading-4 font-semibold text-ink">Your song plays</p>
+            <p className="text-[13px] leading-4 font-semibold text-ink"><T k="mine.plays" /></p>
             <p className="text-[14px] leading-5 text-muted tabular-nums">{playsAt === null ? "\u00a0" : `around ${clock(playsAt)}`}</p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="text-[12px] leading-4 text-muted">Starts in</p>
+            <p className="text-[12px] leading-4 text-muted"><T k="mine.startsIn" /></p>
             <p className="text-[18px] leading-6 font-semibold text-accent tabular-nums">{playsAt === null ? "\u00a0" : <Countdown at={playsAt} bare />}</p>
           </div>
         </div>
@@ -995,23 +1004,23 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
           <button
             type="button"
             onClick={() => setPriority(false)}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 self-start rounded-full bg-accent-soft pr-4 pl-3 text-[14px] leading-5 font-semibold whitespace-nowrap text-accent active:scale-95"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 self-start rounded-full bg-accent-soft pe-4 ps-3 text-[14px] leading-5 font-semibold whitespace-nowrap text-accent active:scale-95"
           >
             {/* The up arrow turned upside down: it points down. */}
             <ArrowUpFilled className="size-4 shrink-0 rotate-180" />
-            Move song down
+            <T k="mine.moveDown" />
           </button>
         ) : song.moveUp && song.onMoveUp ? (
           song.moveUp.moved ? (
             <span className="kp-tag ok self-start">
               <ArrowUpFilled className="size-3.5" />
-              Moved up
+              <T k="mine.movedUp" />
             </span>
           ) : (
             // Live: one bottom sheet step, free once a day when signed in, otherwise $1.
-            <BottomSheetTile label="Move your song further up" className="b secondary compact cursor-pointer gap-1.5 self-start" sheet={<MoveUpSheet title={song.title} signedIn={song.moveUp.signedIn} freeLeft={song.moveUp.freeLeft} onMove={song.onMoveUp} onPay={song.moveUp.onPay} onSignUp={song.moveUp.onSignUp} />}>
+            <BottomSheetTile label={tr("mine.moveUp")} className="b secondary compact cursor-pointer gap-1.5 self-start" sheet={<MoveUpSheet title={song.title} signedIn={song.moveUp.signedIn} freeLeft={song.moveUp.freeLeft} onMove={song.onMoveUp} onPay={song.moveUp.onPay} onSignUp={song.moveUp.onSignUp} />}>
               <ArrowUpFilled className="size-4 shrink-0" />
-              Move your song further up
+              <T k="mine.moveUp" />
             </BottomSheetTile>
           )
         ) : (
@@ -1022,7 +1031,7 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
             sheet={<PrioritySheetContent onUnlock={() => (song.onMoveUp ? void song.onMoveUp() : setPriority(true))} />}
           >
             <ArrowUpFilled className="size-4 shrink-0" />
-            Move your song further up
+            <T k="mine.moveUp" />
           </BottomSheetTile>
         ))}
       </div>
@@ -1043,15 +1052,16 @@ function groupByDay<T extends { song: Song }>(items: T[]): { day: number; items:
 }
 
 /** The queue as tiles, grouped by day: what is on today, then Yesterday, then the other dates. */
-export function UpNext() {
+export function UpNext() {useLang();
  if(liveConfigured)return <LiveUpNext/>;
  return <PreviewUpNext/>;
 }
-function ExtrasNotices(){const {notices}=useNotices();return <>{notices.length>0&&<section className="flex flex-col gap-2" aria-label="Your extras that didn't go ahead"><h2 className="text-xl font-semibold">Didn&rsquo;t go ahead</h2>{notices.map(n=>{const t=noticeText(n);return <div key={n.id} className="kp-card flex flex-col gap-1.5"><div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-[15px] leading-5 font-semibold text-ink">{n.title||"Your song"}</span><span className="kp-tag ok shrink-0">Not charged</span></div><p className="text-[13px] leading-[18px] text-muted">{t.title}. {noticeMoney(n)}</p></div>;})}</section>}</>;}
-function LiveUpNext(){const agreed=useConsent();if(agreed===false)return <LockedUpNext/>;return <LiveUpNextOpen/>;}
+function ExtrasNotices(){useLang();const {notices}=useNotices();return <>{notices.length>0&&<section className="flex flex-col gap-2" aria-label="Your extras that didn't go ahead"><h2 className="text-xl font-semibold"><T k="mine.notAhead" /></h2>{notices.map(n=>{const t=noticeText(n);return <div key={n.id} className="kp-card flex flex-col gap-1.5"><div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-[15px] leading-5 font-semibold text-ink">{n.title||"Your song"}</span><span className="kp-tag ok shrink-0"><T k="mine.notCharged" /></span></div><p className="text-[13px] leading-[18px] text-muted">{t.title}. {noticeMoney(n)}</p></div>;})}</section>}</>;}
+function LiveUpNext(){useLang();const agreed=useConsent();if(agreed===false)return <LockedUpNext/>;return <LiveUpNextOpen/>;}
 /** Before the guest agrees: the same playlist layout, with only the YouTube parts (song pictures,
  * names, channels) as blurred placeholders. The add-a-song tile stays as it is. */
 function LockedUpNext() {
+  useLang();
   const placeholder = (i: number) => (
     <li key={i} aria-hidden className="flex items-start gap-2">
       <span data-step className="relative z-10 mt-7 grid size-6 shrink-0 place-items-center rounded-full border-2 border-accent bg-white text-[11px] leading-none font-semibold text-accent tabular-nums">{i + 1}</span>
@@ -1066,9 +1076,9 @@ function LockedUpNext() {
     </li>
   );
   return (
-    <section className="flex flex-col gap-3.5" aria-label="Song queue">
+    <section className="flex flex-col gap-3.5" aria-label={tr("queue.label")}>
       <ConsentBanner />
-      <h3 className="-mb-1 text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-muted uppercase">Up next</h3>
+      <h3 className="-mb-1 text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-muted uppercase"><T k="queue.upNext" /></h3>
       <StepperList>
         {placeholder(0)}
         {placeholder(1)}
@@ -1086,18 +1096,19 @@ function LockedUpNext() {
  * The light starts on row 1 and each row starts 0.15 s later, so it runs down the list.
  */
 function QueueGhost() {
+  useLang();
   const widths = [["92%", "58%"], ["78%", "48%"], ["86%", "54%"], ["70%", "44%"]];
   return (
-    <div role="status" aria-label="Loading the song queue">
+    <div role="status" aria-label={tr("queue.loading")}>
       <StepperList>
         {widths.map(([title, channel], i) => (
           <li key={i} aria-hidden className="flex items-start gap-2" style={{ "--d": `${i * 0.15}s` } as CSSProperties}>
             <span data-step className="relative z-10 mt-7 grid size-6 shrink-0 place-items-center rounded-full border-2 border-accent bg-white text-[11px] leading-none font-semibold text-accent tabular-nums">{i + 1}</span>
             <div className="card relative flex min-w-0 flex-1 gap-3 p-3">
-              <span className="absolute top-1.5 right-1.5 grid size-8 place-items-center text-muted"><EllipsisVertical className="size-5" /></span>
+              <span className="absolute top-1.5 end-1.5 grid size-8 place-items-center text-muted"><EllipsisVertical className="size-5" /></span>
               <span className="kp-ghost aspect-video w-[112px] shrink-0 rounded-lg!" />
               {/* As tall as a real tile's text (title, channel and the pill row), so nothing moves when the songs arrive. */}
-              <span className="mr-7 flex min-h-[66px] min-w-0 flex-1 flex-col gap-2 pt-1">
+              <span className="me-7 flex min-h-[66px] min-w-0 flex-1 flex-col gap-2 pt-1">
                 <span className="kp-ghost h-3.5" style={{ width: title }} />
                 <span className="kp-ghost h-[11px]" style={{ width: channel }} />
               </span>
@@ -1109,8 +1120,10 @@ function QueueGhost() {
   );
 }
 
-function LiveUpNextOpen(){const {queue,error}=useLiveQueue();/* Fade the songs in only if this tile opened before they had loaded. */const [loadedLate]=useState(()=>!queue);const {now:clockNow}=usePlayer();const {now:tickNow}=useTick();const pausedAt=queue?.playback?.paused_at?Date.parse(queue.playback.paused_at):null;const now=pausedAt??clockNow;const {mine,voices,moved,moveUp,payMoveUp,moveUpLeft,signedIn,signIn,verification}=useMyRequests();const songs=queue?.songs||[];const ordered=[...[...songs].sort((a,b)=>Number(b.status==="playing")-Number(a.status==="playing")),...(queue?.defaults||[]).map(d=>({...d,started_at:null,public_note:null}))];/* The voice ad plays after every 4 songs: put the tile where it will play, and count its 16 seconds in the start times. */const adNow=ordered[0]?.status==="playing"&&!ordered[0]?.video_id;const sinceAd=Math.min(4,queue?.songs_since_ad??0);const hasCurrent=ordered[0]?.status==="playing";const adAt=adNow?-1:Math.min(ordered.length,(hasCurrent?1:0)+Math.max(0,4-sinceAd));const starts:Record<string,number>={};{let t:number|null=null;for(const [i,x] of ordered.entries()){if(i===adAt&&t!==null)t+=16000;if(x.status==="playing"){t=(x.started_at?Date.parse(x.started_at):(now??0))+(x.duration_seconds||0)*1000;continue;}if(t!==null){starts[x.id]=t;t+=(x.duration_seconds||0)*1000;}}}return <section className="flex flex-col gap-3.5" aria-label="Song queue">{verification}<ExtrasNotices/><LiveAddedSnack/><AutoInfo/><div className="-mb-1 flex items-center justify-between"><h3 className="text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-muted uppercase">Up next{ordered.length>0&&<span className="font-medium tracking-normal normal-case"> · {ordered.length} {ordered.length===1?"song":"songs"}</span>}</h3><BottomSheetTile label="History" className="cursor-pointer rounded-full bg-black/5 px-3 py-1 text-[13px] leading-[18px] font-semibold text-ink" sheet={<HistoryContent/>}>History</BottomSheetTile></div>{error?<p role="status">{error}</p>:!queue?<QueueGhost/>:!ordered.length?<p>No requests yet.</p>:<StepperList className={loadedLate?"kp-fade-in":undefined} progress={hasCurrent&&ordered[0]?.started_at&&tickNow?Math.max(0,((pausedAt??serverNow())-Date.parse(ordered[0].started_at))/((adNow?16:ordered[0].duration_seconds||0)*1000||Infinity)):undefined}>{ordered.map((s,i)=>i===0&&adNow?<AddSongTile key={s.id} now number={1} paused={Boolean(pausedAt)}/>:<Fragment key={s.id}>{i===adAt&&<AddSongTile number={adAt+1}/>}<SongTile key={s.id} song={{uid:s.id,progress:s.status==="playing"&&s.started_at&&now&&s.duration_seconds?(now-Date.parse(s.started_at))/(s.duration_seconds*1000):undefined,videoId:s.video_id||undefined,title:s.title,artist:s.channel_title,cover:s.thumbnail_url||"/preview/kinspeople-k.png",seconds:s.duration_seconds||0,paused:Boolean(pausedAt)&&s.status==="playing",fromPublic:Boolean(s.video_id)&&s.status!=="default"&&!(s as {is_default?:boolean}).is_default,tag:s.status==="playing"?"Playing":s.status==="default"?"Auto":mine.includes(s.id)?"Your Request":"Requested",reqNumber:mine.includes(s.id)?mine.indexOf(s.id)+1:undefined,onMoveUp:mine.includes(s.id)&&s.status!=="playing"?()=>moveUp(s.id):undefined,moveUp:mine.includes(s.id)&&s.status!=="playing"?{signedIn,freeLeft:moveUpLeft,moved:moved.includes(s.id),onPay:()=>payMoveUp(s.id),onSignUp:signIn}:undefined,voiceStatus:mine.includes(s.id)&&voices[s.id]?(s.public_note?"approved":"review"):undefined,voiceText:voices[s.id],note:s.public_note||undefined,admin:{kind:s.status==="playing"?"playing":s.status==="default"?"auto":"request",id:s.id}}} order={adAt>=0&&i>=adAt?i+1:i} current={s.status==="playing"} playsAt={pausedAt?null:starts[s.id]??null}/></Fragment>)}{adAt===ordered.length&&<AddSongTile/>}</StepperList>}</section>}
+function LiveUpNextOpen(){
+  useLang();const {queue,error}=useLiveQueue();/* Fade the songs in only if this tile opened before they had loaded. */const [loadedLate]=useState(()=>!queue);const {now:clockNow}=usePlayer();const {now:tickNow}=useTick();const pausedAt=queue?.playback?.paused_at?Date.parse(queue.playback.paused_at):null;const now=pausedAt??clockNow;const {mine,voices,moved,moveUp,payMoveUp,moveUpLeft,signedIn,signIn,verification}=useMyRequests();const songs=queue?.songs||[];const ordered=[...[...songs].sort((a,b)=>Number(b.status==="playing")-Number(a.status==="playing")),...(queue?.defaults||[]).map(d=>({...d,started_at:null,public_note:null}))];/* The voice ad plays after every 4 songs: put the tile where it will play, and count its 16 seconds in the start times. */const adNow=ordered[0]?.status==="playing"&&!ordered[0]?.video_id;const sinceAd=Math.min(4,queue?.songs_since_ad??0);const hasCurrent=ordered[0]?.status==="playing";const adAt=adNow?-1:Math.min(ordered.length,(hasCurrent?1:0)+Math.max(0,4-sinceAd));const starts:Record<string,number>={};{let t:number|null=null;for(const [i,x] of ordered.entries()){if(i===adAt&&t!==null)t+=16000;if(x.status==="playing"){t=(x.started_at?Date.parse(x.started_at):(now??0))+(x.duration_seconds||0)*1000;continue;}if(t!==null){starts[x.id]=t;t+=(x.duration_seconds||0)*1000;}}}return <section className="flex flex-col gap-3.5" aria-label={tr("queue.label")}>{verification}<ExtrasNotices/><LiveAddedSnack/><AutoInfo/><div className="-mb-1 flex items-center justify-between"><h3 className="text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-muted uppercase"><T k="queue.upNext" />{ordered.length>0&&<span className="font-medium tracking-normal normal-case"> · {ordered.length===1?tr("queue.count1"):tr("queue.count",{n:ordered.length})}</span>}</h3><BottomSheetTile label={tr("queue.history")} className="cursor-pointer rounded-full bg-black/5 px-3 py-1 text-[13px] leading-[18px] font-semibold text-ink" sheet={<HistoryContent/>}><T k="queue.history" /></BottomSheetTile></div>{error?<p role="status">{error}</p>:!queue?<QueueGhost/>:!ordered.length?<p><T k="queue.empty" /></p>:<StepperList className={loadedLate?"kp-fade-in":undefined} progress={hasCurrent&&ordered[0]?.started_at&&tickNow?Math.max(0,((pausedAt??serverNow())-Date.parse(ordered[0].started_at))/((adNow?16:ordered[0].duration_seconds||0)*1000||Infinity)):undefined}>{ordered.map((s,i)=>i===0&&adNow?<AddSongTile key={s.id} now number={1} paused={Boolean(pausedAt)}/>:<Fragment key={s.id}>{i===adAt&&<AddSongTile number={adAt+1}/>}<SongTile key={s.id} song={{uid:s.id,progress:s.status==="playing"&&s.started_at&&now&&s.duration_seconds?(now-Date.parse(s.started_at))/(s.duration_seconds*1000):undefined,videoId:s.video_id||undefined,title:s.title,artist:s.channel_title,cover:s.thumbnail_url||"/preview/kinspeople-k.png",seconds:s.duration_seconds||0,paused:Boolean(pausedAt)&&s.status==="playing",fromPublic:Boolean(s.video_id)&&s.status!=="default"&&!(s as {is_default?:boolean}).is_default,tag:s.status==="playing"?"Playing":s.status==="default"?"Auto":mine.includes(s.id)?"Your Request":"Requested",reqNumber:mine.includes(s.id)?mine.indexOf(s.id)+1:undefined,onMoveUp:mine.includes(s.id)&&s.status!=="playing"?()=>moveUp(s.id):undefined,moveUp:mine.includes(s.id)&&s.status!=="playing"?{signedIn,freeLeft:moveUpLeft,moved:moved.includes(s.id),onPay:()=>payMoveUp(s.id),onSignUp:signIn}:undefined,voiceStatus:mine.includes(s.id)&&voices[s.id]?(s.public_note?"approved":"review"):undefined,voiceText:voices[s.id],note:s.public_note||undefined,admin:{kind:s.status==="playing"?"playing":s.status==="default"?"auto":"request",id:s.id}}} order={adAt>=0&&i>=adAt?i+1:i} current={s.status==="playing"} playsAt={pausedAt?null:starts[s.id]??null}/></Fragment>)}{adAt===ordered.length&&<AddSongTile/>}</StepperList>}</section>}
 function PreviewUpNext() {
+  useLang();
   const { index, now, requests, priority, requestEvent } = usePlayer();
   const { elapsed } = useTick();
   // When a request is sent: the new tile waits a moment (the snackbar shows first), then the page scrolls to it and it slides in.
@@ -1155,7 +1168,7 @@ function PreviewUpNext() {
   });
   const groups = groupByDay(ordered.filter((song) => (song.day ?? 0) === 0).map((song, order) => ({ song, order })));
   return (
-    <section className="flex flex-col gap-3.5" aria-label="Song queue">
+    <section className="flex flex-col gap-3.5" aria-label={tr("queue.label")}>
       {groups.map((group) => (
         <div key={group.day} className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between gap-3">

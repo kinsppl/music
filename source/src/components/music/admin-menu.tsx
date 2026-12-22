@@ -1,5 +1,6 @@
 "use client";
 
+import { T, tr, useLang } from "@/lib/i18n";
 // Owner controls on the website: a 3-dot menu on each waiting song, the History sheet (guest
 // requests by day, and archived auto songs). Every change asks for the admin password, which only
 // the server knows (Worker secret ADMIN_PASSWORD); the page never stores it.
@@ -13,22 +14,22 @@ import { cn } from "@/lib/format";
 import { musicApi, refreshQueue, sessionSlug, useLiveQueue } from "./live-api";
 
 type Action = "remove" | "archive" | "restore" | "skip" | "pause" | "resume" | "erase";
-const WORDS: Record<Action, { title: string; button: string; done: string }> = {
-  remove: { title: "Remove from queue", button: "Remove", done: "Song removed" },
-  archive: { title: "Hide this auto song", button: "Hide", done: "Song hidden" },
-  restore: { title: "Bring song back", button: "Bring back", done: "Song is back in the auto playlist" },
-  skip: { title: "Skip song", button: "Skip", done: "Song skipped" },
-  pause: { title: "Pause the queue for everyone", button: "Pause queue", done: "Queue paused for everyone" },
-  resume: { title: "Start the queue for everyone", button: "Start queue", done: "Queue started for everyone" },
-  erase: { title: "Delete this request's data", button: "Delete data", done: "Request and its message deleted" },
-};
+const words = (): Record<Action, { title: string; button: string; done: string }> => ({
+  remove: { title: tr("admin.remove"), button: "Remove", done: "Song removed" },
+  archive: { title: tr("admin.hide"), button: "Hide", done: "Song hidden" },
+  restore: { title: tr("admin.bringBack"), button: "Bring back", done: "Song is back in the auto playlist" },
+  skip: { title: tr("admin.skip"), button: "Skip", done: "Song skipped" },
+  pause: { title: tr("admin.pause"), button: "Pause queue", done: "Queue paused for everyone" },
+  resume: { title: tr("admin.start"), button: "Start queue", done: "Queue started for everyone" },
+  erase: { title: tr("admin.delete"), button: "Delete data", done: "Request and its message deleted" },
+});
 
 async function adminAction(password: string, action: Action, id: string) {
   return musicApi("/api/admin/action", { password, action, id, slug: sessionSlug() });
 }
 
 /** A bottom sheet that asks for the admin password, then does the action. */
-function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action; title: string; id: string; onClose: () => void; onDone: () => void }) {
+function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action; title: string; id: string; onClose: () => void; onDone: () => void }) {useLang();
   const dialog = useRef<HTMLDialogElement>(null);
   const [password, setPassword] = useState("");
   const pin = useRef("");
@@ -55,14 +56,14 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
       onDone();
       dialog.current?.close();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "That didn't work, try again");
+      setError(err instanceof Error ? err.message : tr("admin.failed"));
       pin.current = "";
       setPassword("");
     } finally {
       setBusy(false);
     }
   }
-  const w = WORDS[action];
+  const w = words()[action];
   return (
     <dialog
       ref={dialog}
@@ -81,7 +82,7 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
           <p className="text-[20px] leading-[26px] font-semibold">{w.title}</p>
           <p className="mt-1 line-clamp-2 text-[14px] leading-5 text-muted">{title}</p>
         </div>
-        <p className="kp-label text-center">Enter your 4-digit PIN</p>
+        <p className="kp-label text-center"><T k="admin.pin" /></p>
         {/* The number pad is already on screen, so the phone keyboard never opens. */}
         <div role="status" aria-label={`PIN, ${password.length} of 4 digits`} className="flex justify-center gap-4 py-1">
           {[0, 1, 2, 3].map((i) => (
@@ -130,7 +131,7 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
 }
 
 /** The 3-dot button on a waiting song, with its one-item menu. */
-export function SongMenu({ kind, id, title, onDark = false }: { kind: "request" | "auto" | "playing"; id: string; title: string; onDark?: boolean }) {
+export function SongMenu({ kind, id, title, onDark = false }: { kind: "request" | "auto" | "playing"; id: string; title: string; onDark?: boolean }) {useLang();
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
   const [done, setDone] = useState("");
@@ -156,12 +157,12 @@ export function SongMenu({ kind, id, title, onDark = false }: { kind: "request" 
     return () => window.clearTimeout(t);
   }, [done]);
   return (
-    <div ref={root} className="absolute top-1.5 right-1.5 z-20">
+    <div ref={root} className="absolute top-1.5 end-1.5 z-20">
       <button type="button" aria-label={`More options for ${title}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={cn("grid size-8 cursor-pointer place-items-center rounded-full active:opacity-60", onDark ? "text-white/80" : "text-muted")}>
         <EllipsisVertical className="size-5" aria-hidden />
       </button>
       {open && (
-        <div role="menu" className="absolute top-9 right-0 min-w-[190px] overflow-hidden rounded-2xl bg-white py-1 shadow-[0_10px_30px_rgb(0_13_51/0.18)] ring-1 ring-black/5">
+        <div role="menu" className="absolute top-9 end-0 min-w-[190px] overflow-hidden rounded-2xl bg-white py-1 shadow-[0_10px_30px_rgb(0_13_51/0.18)] ring-1 ring-black/5">
           <button
             type="button"
             role="menuitem"
@@ -169,14 +170,14 @@ export function SongMenu({ kind, id, title, onDark = false }: { kind: "request" 
               setOpen(false);
               setAsking(true);
             }}
-            className={cn("flex w-full cursor-pointer items-center gap-2.5 px-4 py-3 text-left text-[15px] leading-5 font-medium whitespace-nowrap", action === "remove" ? "text-bad" : "text-ink")}
+            className={cn("flex w-full cursor-pointer items-center gap-2.5 px-4 py-3 text-start text-[15px] leading-5 font-medium whitespace-nowrap", action === "remove" ? "text-bad" : "text-ink")}
           >
             {action === "remove" ? <Trash2 className="size-4" aria-hidden /> : action === "skip" ? <SkipForward className="size-4" aria-hidden /> : <Archive className="size-4" aria-hidden />}
-            {WORDS[action].title}
+            {words()[action].title}
           </button>
         </div>
       )}
-      {asking && <PasswordSheet action={action} id={id} title={title} onClose={() => setAsking(false)} onDone={() => setDone(WORDS[action].done)} />}
+      {asking && <PasswordSheet action={action} id={id} title={title} onClose={() => setAsking(false)} onDone={() => setDone(words()[action].done)} />}
       {done && (
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(134px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
           <p role="status" className="rounded-full bg-ink px-5 py-3 text-[15px] leading-5 font-medium text-white shadow-[0_8px_24px_rgb(0_0_0/0.28)]">
@@ -189,20 +190,20 @@ export function SongMenu({ kind, id, title, onDark = false }: { kind: "request" 
 }
 
 type Row = { id: string; video_id: string | null; title: string; channel_title: string; thumbnail_url: string | null; duration_seconds: number | null; status?: string; created_at?: string; archived_at?: string };
-const STATUS: Record<string, string> = { queued: "Waiting", playing: "Playing", played: "Played", removed: "Removed", skipped: "Skipped", failed: "Didn't play" };
+const status = (): Record<string, string> => ({ queued: tr("st.waiting"), playing: tr("st.playing"), played: tr("st.played"), removed: tr("st.removed"), skipped: tr("st.skipped"), failed: tr("st.didntPlay") });
 const dayLabel = (iso: string) => {
   const zone = "America/Toronto";
   const key = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: zone });
   const d = new Date(iso);
   const today = new Date();
   const yesterday = new Date(Date.now() - 864e5);
-  if (key(d) === key(today)) return "Today";
-  if (key(d) === key(yesterday)) return "Yesterday";
+  if (key(d) === key(today)) return tr("hist.today");
+  if (key(d) === key(yesterday)) return tr("hist.yesterday");
   return d.toLocaleDateString("en-CA", { timeZone: zone, weekday: "long", month: "long", day: "numeric" });
 };
 const timeLabel = (iso: string) => new Date(iso).toLocaleTimeString("en-CA", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit" });
 
-function Thumb({ row }: { row: Row }) {
+function Thumb({ row }: { row: Row }) {useLang();
   return (
     <span className="relative block aspect-video w-[88px] shrink-0 overflow-hidden rounded-xl bg-accent-tint">
       {row.video_id || row.thumbnail_url ? (
@@ -220,12 +221,12 @@ function deleteDay(iso: string) {
 }
 
 /** Old requests are removed automatically, so there is nothing to do; the link explains it. */
-function CleanupCard() {
+function CleanupCard() {useLang();
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl bg-accent-tint px-3 py-2.5">
-      <p className="text-[14px] leading-5 font-semibold text-ink">Song history clears after 30 days</p>
+      <p className="text-[14px] leading-5 font-semibold text-ink"><T k="hist.clears" /></p>
       <Link href="/privacy#retention-and-deletion" className="shrink-0 text-[14px] leading-5 font-medium text-accent underline underline-offset-2">
-        How this works
+        <T k="hist.how" />
       </Link>
     </div>
   );
@@ -233,6 +234,7 @@ function CleanupCard() {
 
 /** History: guest requests by day (no auto songs), and the archived auto songs with Bring back. */
 export function HistoryContent() {
+  useLang();
   const [tab, setTab] = useState<"requests" | "archived">("requests");
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState("");
@@ -250,7 +252,7 @@ export function HistoryContent() {
       .then((d) => alive && setRows(Array.isArray(d?.songs) ? d.songs : []))
       .catch((e) => {
         if (!alive) return;
-        setError(e instanceof Error ? e.message : "Couldn't load this list");
+        setError(e instanceof Error ? e.message : tr("hist.loadFail"));
         setRows([]);
       });
     return () => {
@@ -260,15 +262,15 @@ export function HistoryContent() {
   const groups: { day: string; items: Row[] }[] = [];
   if (tab === "requests")
     for (const r of rows || []) {
-      const day = r.created_at ? dayLabel(r.created_at) : "Earlier";
+      const day = r.created_at ? dayLabel(r.created_at) : tr("hist.earlier");
       const g = groups.find((x) => x.day === day);
       if (g) g.items.push(r);
       else groups.push({ day, items: [r] });
     }
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[20px] leading-[26px] font-semibold">History</p>
-      <div role="tablist" aria-label="History" className="grid grid-cols-2 gap-1 rounded-full bg-black/5 p-1">
+      <p className="text-[20px] leading-[26px] font-semibold"><T k="queue.history" /></p>
+      <div role="tablist" aria-label={tr("queue.history")} className="grid grid-cols-2 gap-1 rounded-full bg-black/5 p-1">
         {(["requests", "archived"] as const).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => {
               if (t !== tab) {
@@ -287,7 +289,7 @@ export function HistoryContent() {
         <ListGhost thumb="w-[88px] rounded-xl!" tile="card p-2.5" />
       ) : tab === "requests" ? (
         rows.length === 0 ? (
-          <p className="text-[14px] text-muted">No songs added in the last 2 weeks.</p>
+          <p className="text-[14px] text-muted"><T k="hist.none" /></p>
         ) : (
           groups.map((g) => (
             <section key={g.day} className="flex flex-col gap-2">
@@ -301,7 +303,7 @@ export function HistoryContent() {
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="line-clamp-2 text-[14px] leading-[18px] font-semibold">{r.title}</span>
                       <span className="truncate text-[12px] leading-4 text-muted">
-                        {r.created_at ? timeLabel(r.created_at) : ""} · {STATUS[r.status || ""] || r.status}
+                        {r.created_at ? timeLabel(r.created_at) : ""} · {status()[r.status || ""] || r.status}
                       </span>
                       {r.created_at && <span className="truncate text-[12px] leading-4 text-muted">Clears {deleteDay(r.created_at)}</span>}
                     </span>
@@ -312,7 +314,7 @@ export function HistoryContent() {
           ))
         )
       ) : rows.length === 0 ? (
-        <p className="text-[14px] text-muted">No hidden auto songs. To hide one, tap ⋮ on it in the queue.</p>
+        <p className="text-[14px] text-muted"><T k="hist.noneHidden" /></p>
       ) : (
         <ul className="flex flex-col gap-2">
           {rows.map((r) => (
@@ -339,7 +341,7 @@ export function HistoryContent() {
  * The ⋮ on the bunny card: start or pause the official queue for everyone (password). This is not
  * the round play button, which only turns the sound on or off on that one phone.
  */
-export function RoomMenu() {
+export function RoomMenu() {useLang();
   const { queue } = useLiveQueue();
   const paused = Boolean(queue?.playback?.paused_at);
   const [open, setOpen] = useState(false);
@@ -375,15 +377,15 @@ export function RoomMenu() {
         setOpen(false);
         setAsking(action);
       }}
-      className="flex w-full cursor-pointer items-center gap-2.5 px-4 py-3 text-left text-[15px] leading-5 font-medium whitespace-nowrap text-ink active:bg-black/5"
+      className="flex w-full cursor-pointer items-center gap-2.5 px-4 py-3 text-start text-[15px] leading-5 font-medium whitespace-nowrap text-ink active:bg-black/5"
     >
       {action === "resume" ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
-      {WORDS[action].title}
-      {now && <span className="ml-auto text-[12px] font-semibold text-accent">Now</span>}
+      {words()[action].title}
+      {now && <span className="ms-auto text-[12px] font-semibold text-accent">Now</span>}
     </button>
   );
   return (
-    <div ref={root} className="absolute top-2 right-2 z-20">
+    <div ref={root} className="absolute top-2 end-2 z-20">
       <button type="button" aria-label="Queue controls for the host" aria-haspopup="menu" aria-expanded={open} onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
           setPos({ top: r.bottom + 4, right: Math.max(8, window.innerWidth - r.right) });
@@ -401,7 +403,7 @@ export function RoomMenu() {
           ,
           document.body,
         )}
-      {asking && <PasswordSheet action={asking} id="" title="Everyone's queue and speakers follow this." onClose={() => setAsking(null)} onDone={() => setDone(WORDS[asking].done)} />}
+      {asking && <PasswordSheet action={asking} id="" title="Everyone's queue and speakers follow this." onClose={() => setAsking(null)} onDone={() => setDone(words()[asking].done)} />}
       {done && (
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(134px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
           <p role="status" className="rounded-full bg-ink px-5 py-3 text-[15px] leading-5 font-medium text-white shadow-[0_8px_24px_rgb(0_0_0/0.28)]">
@@ -417,7 +419,7 @@ export function RoomMenu() {
  * A list of songs while it loads: grey ghosts for each picture, title and line under it, in the same sizes as the real rows.
  * The light starts on the top row and each row starts 0.15 s later.
  */
-export function ListGhost({ thumb, tile, rows = 4 }: { thumb: string; tile: string; rows?: number }) {
+export function ListGhost({ thumb, tile, rows = 4 }: { thumb: string; tile: string; rows?: number }) {useLang();
   const widths = [["90%", "55%"], ["75%", "45%"], ["84%", "52%"], ["68%", "40%"]];
   return (
     <ul role="status" aria-label="Loading songs" className="flex flex-col gap-2">

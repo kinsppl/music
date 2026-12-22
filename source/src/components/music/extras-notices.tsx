@@ -1,5 +1,6 @@
 "use client";
 
+import { getLang, T, tr, useLang } from "@/lib/i18n";
 import { CircleCheck } from "lucide-react"; // no design-system icon for this yet
 import { useEffect, useRef, useState } from "react";
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
@@ -10,15 +11,16 @@ export type Notice = { id: string; kind: "voice" | "move_up"; method: "paid" | "
 
 /** What happened, in plain words. */
 export function noticeText(n: Notice) {
-  const song = n.title ? `“${n.title}”` : "Your song";
-  if (n.reason === "not_approved") return { title: "Your message wasn’t approved", body: `${song} still plays, without the message.` };
-  if (n.reason === "removed") return { title: "Your song was removed", body: `${song} was taken out of the queue before it played.` };
-  if (n.reason === "expired") return { title: "Your song didn’t play in time", body: `${song} didn’t play within the time we can hold a payment.` };
-  return { title: "Your song didn’t play", body: `${song} didn’t get to play.` };
+  // Korean: the title always ends in 곡 (song), so the grammar after it is always right.
+  const song = n.title ? (getLang() === "ko" ? `“${n.title}” 곡` : `“${n.title}”`) : tr("notice.yourSong");
+  if (n.reason === "not_approved") return { title: tr("notice.notApproved"), body: tr("notice.notApprovedBody", { song }) };
+  if (n.reason === "removed") return { title: tr("notice.removed"), body: tr("notice.removedBody", { song }) };
+  if (n.reason === "expired") return { title: tr("notice.expired"), body: tr("notice.expiredBody", { song }) };
+  return { title: tr("notice.didnt"), body: tr("notice.didntBody", { song }) };
 }
 export function noticeMoney(n: Notice) {
-  if (n.method === "free") return `You get today’s free ${n.kind === "voice" ? "voice message" : "move up"} back.`;
-  return "You weren’t charged. The $1 hold on your card is gone.";
+  if (n.method === "free") return tr("notice.freeBack", { item: tr(n.kind === "voice" ? "voice.title" : "move.free.item") });
+  return tr("notice.notCharged");
 }
 
 /** Notices for this phone (and account), checked on load and every 20 seconds while the page is open. */
@@ -72,6 +74,7 @@ export function useNotices(onNew?: (fresh: Notice[]) => void) {
  * what happened, and that the guest wasn't charged. Shown once per notice.
  */
 export function ExtrasNoticeSheet() {
+  useLang();
   const opener = useRef<HTMLButtonElement>(null);
   const [shown, setShown] = useState<Notice[]>([]);
   const showing = useRef(false);
@@ -85,7 +88,7 @@ export function ExtrasNoticeSheet() {
   return (
     <BottomSheetTile
       triggerRef={opener}
-      label="What happened to your song"
+      label={tr("notice.label")}
       className="hidden"
       sheet={
         <div className="flex flex-col gap-4">
@@ -116,12 +119,12 @@ export function ExtrasNoticeSheet() {
             }}
             className="b primary big w-full"
           >
-            Got it
+            <T k="notice.gotIt" />
           </button>
         </div>
       }
     >
-      What happened to your song
+      <T k="notice.label" />
     </BottomSheetTile>
   );
 }

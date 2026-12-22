@@ -1,5 +1,6 @@
 "use client";
 
+import { T, tr, useLang } from "@/lib/i18n";
 import {liveConfigured,musicApi,Verification} from "./live-api";
 import { useState } from "react";
 import { HeartOutline } from "@/components/icons";
@@ -12,21 +13,22 @@ import { cn } from "@/lib/format";
  */
 const DONATE_URL = "";
 
-/** Quick amounts, smallest first. "Other" lets the guest type their own amount; the server accepts $1 to $1,000. */
+/** Quick amounts, smallest first. tr("donate.other") lets the guest type their own amount; the server accepts $1 to $1,000. */
 const AMOUNTS = [1, 5, 10] as const;
 const MIN = 1;
 const MAX = 1000;
 
 /** The inside of the donation bottom sheet: a short thank you, amounts to pick, and the Donate button. */
 export function DonateSheetContent() {
+  useLang();
   const [choice, setChoice] = useState<number | "custom">(5);
   const [custom, setCustom] = useState("");
   const typed = Math.round(Number(custom.replace(/[^0-9.]/g, "")) * 100) / 100;
   const amount = choice === "custom" ? typed : choice;
   const valid = Number.isFinite(amount) && amount >= MIN && amount <= MAX;
-  const label = "Donate";
+  const label = tr("donate.button");
   const [token,setToken]=useState(""),[round,setRound]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(""),[amountError,setAmountError]=useState("");
-  async function donate(){setBusy(true);setError("");setAmountError("");try{if(!valid){setAmountError(amount > MAX ? `That’s more than we can take at once. Try $${MAX.toLocaleString()} or less.` : `The smallest gift is $${MIN}.`);setBusy(false);return;}const d=await musicApi("/api/donations/checkout",{amount_cents:Math.round(amount*100),token});location.assign(d.url);}catch(e){setError(e instanceof Error?e.message:"Checkout unavailable");setToken("");setRound(v=>v+1);}finally{setBusy(false);}}
+  async function donate(){setBusy(true);setError("");setAmountError("");try{if(!valid){setAmountError(amount > MAX ? `That’s more than we can take at once. Try $${MAX.toLocaleString()} or less.` : `The smallest gift is $${MIN}.`);setBusy(false);return;}const d=await musicApi("/api/donations/checkout",{amount_cents:Math.round(amount*100),token});location.assign(d.url);}catch(e){setError(e instanceof Error?e.message:tr("donate.na"));setToken("");setRound(v=>v+1);}finally{setBusy(false);}}
   const button =
     "b primary big w-full";
   return (
@@ -35,10 +37,10 @@ export function DonateSheetContent() {
         <HeartOutline className="size-9" />
       </span>
       <div>
-        <h2 className="text-[24px] leading-8 font-semibold tracking-[-0.02em] text-ink">Support Kinsmusic</h2>
-        <p className="mt-1.5 text-[16px] leading-[22px] text-body">Every gift helps us keep the music playing for our neighbours. Thank you.</p>
+        <h2 className="text-[24px] leading-8 font-semibold tracking-[-0.02em] text-ink"><T k="donate.title" /></h2>
+        <p className="mt-1.5 text-[16px] leading-[22px] text-body"><T k="donate.body" /></p>
       </div>
-      <div className="grid w-full grid-cols-4 gap-2" role="radiogroup" aria-label="Donation amount">
+      <div className="grid w-full grid-cols-4 gap-2" role="radiogroup" aria-label={tr("donate.amount")}>
         {[...AMOUNTS, "custom" as const].map((value) => (
           <button
             key={value}
@@ -63,7 +65,7 @@ export function DonateSheetContent() {
       {choice === "custom" && (
         <div className="flex w-full flex-col gap-1.5 text-left">
           <label className="kp-label" htmlFor="donate-custom">
-            Your amount
+            <T k="donate.yours" />
           </label>
           <div className="relative">
             <span aria-hidden className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[16px] text-muted">
@@ -95,7 +97,7 @@ export function DonateSheetContent() {
           {label}
         </a>
       ) : (
-        <button type="button" title="Link coming soon" className={button}>
+        <button type="button" title={tr("res.soon")} className={button}>
           {label}
         </button>
       )}

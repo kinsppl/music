@@ -1,5 +1,6 @@
 "use client";
 
+import { T, TR, tr, useLang } from "@/lib/i18n";
 // Privacy and Terms acceptance for guests who scan a QR code. On a first visit a window covers the
 // page; "Accept and continue" records the yes and unlocks everything (the queue only loads after it).
 // The record lives in this browser only (localStorage on this site), so it carries across every
@@ -65,33 +66,40 @@ export function useConsent(): boolean | null {
 const LINK = "underline underline-offset-2 font-medium text-ink";
 
 /** The one-line notice above the request button. The policy links open in a new tab, so the page and its music keep going. */
-export function ConsentLine({ className }: { className?: string }) {
+export function ConsentLine({ className }: { className?: string }) {useLang();
   return (
     <p className={className}>
-      By continuing, you agree to our{" "}
-      <Link href="/privacy" target="_blank" className={LINK}>
-        Privacy Policy
-      </Link>
-      ,{" "}
-      <Link href="/terms" target="_blank" className={LINK}>
-        Terms of Service
-      </Link>{" "}
-      and{" "}
-      <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className={LINK}>
-        YouTube Terms of Service
-      </a>
-      .
+      <TR
+        k="consent.agreeTo"
+        parts={{
+          privacy: (
+            <Link href="/privacy" target="_blank" className={LINK}>
+              <T k="consent.privacy" />
+            </Link>
+          ),
+          terms: (
+            <Link href="/terms" target="_blank" className={LINK}>
+              <T k="consent.terms" />
+            </Link>
+          ),
+          youtube: (
+            <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className={LINK}>
+              <T k="consent.youtube" />
+            </a>
+          ),
+        }}
+      />
     </p>
   );
 }
 
 /** For the privacy page: shows whether this browser has agreed, and lets the guest withdraw. */
-export function PrivacyChoices() {
+export function PrivacyChoices() {useLang();
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[15px] leading-[22px] text-body">To withdraw your agreement, stop using Kinsmusic and email us to delete your information. Without agreeing, you can&rsquo;t use the music features.</p>
+      <p className="text-[15px] leading-[22px] text-body"><T k="consent.withdraw" /></p>
       <a href="mailto:jaywhyk@gmail.com?subject=Kinsmusic%20privacy%20request" className="b secondary big w-full cursor-pointer gap-3">
-        Ask to see or delete my information
+        <T k="consent.ask" />
       </a>
     </div>
   );
@@ -109,6 +117,7 @@ const OPEN = "kinsmusic:open-consent";
  * closed with the X or by dragging it down; the page then stays visible, with the YouTube parts
  * locked (blurred placeholders), and any of them opens this sheet again. */
 export function ConsentGate() {
+  useLang();
   const agreed = useConsent();
   const opener = useRef<HTMLButtonElement>(null);
   const show = () => {
@@ -126,13 +135,14 @@ export function ConsentGate() {
     return () => window.removeEventListener(OPEN, onAsk);
   }, []);
   return (
-    <BottomSheetTile triggerRef={opener} label="Free $0.00 live song requests" className="hidden" sheet={<ConsentSheetBody />}>
+    <BottomSheetTile triggerRef={opener} label={tr("consent.freeLabel")} className="hidden" sheet={<ConsentSheetBody />}>
       <span />
     </BottomSheetTile>
   );
 }
 
 function ConsentSheetBody() {
+  useLang();
   const root = useRef<HTMLDivElement>(null);
   const link = "underline underline-offset-2";
   return (
@@ -140,21 +150,19 @@ function ConsentSheetBody() {
       {/* Airbnb's proven consent pattern: the button "Agree and continue", and directly below it, in smaller
           type, a sentence that names the button and links the documents (as on Airbnb's sign-up screen). */}
       <Image src="/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="-mt-2 h-auto w-[150px]" />
-      <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em] whitespace-nowrap text-ink">Free $0.00 live song requests</h2>
+      <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em] whitespace-nowrap text-ink"><T k="consent.freeLabel" /></h2>
       <RingButton
-        label="Agree and continue"
+        label={tr("consent.agree")}
         onClick={() => {
           acceptConsent();
           root.current?.closest("dialog")?.close();
         }}
         className="h-[53px]! w-full cursor-pointer text-[16px] font-semibold text-ink"
       >
-        Agree and continue
+        <T k="consent.agree" />
       </RingButton>
       <p className="text-[13px] leading-[18px] text-muted">
-        By selecting Agree and continue, you agree to our
-        <br />
-        <Link href="/terms" className={link}>Terms of Service</Link> and <Link href="/privacy" className={link}>Privacy Policy</Link>.
+        <TR k="consent.bySelecting" parts={{ terms: <><br /><Link href="/terms" className={link}><T k="consent.terms" /></Link></>, privacy: <Link href="/privacy" className={link}><T k="consent.privacy" /></Link> }} />
       </p>
     </div>
   );
@@ -162,12 +170,12 @@ function ConsentSheetBody() {
 
 /** The banner above the playlist before the guest agrees: what is hidden, why, and a button that
  * opens the Privacy and Terms sheet (it does not agree by itself). */
-export function ConsentBanner() {
+export function ConsentBanner() {useLang();
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-accent-tint py-2 pr-2 pl-3">
-      <p className="truncate text-[14px] leading-5 font-semibold text-ink">Song names are hidden</p>
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-accent-tint py-2 pe-2 ps-3">
+      <p className="truncate text-[14px] leading-5 font-semibold text-ink"><T k="banner.hidden" /></p>
       <button type="button" onClick={() => askForConsent()} className="b primary compact shrink-0 cursor-pointer whitespace-nowrap">
-        Review and agree
+        <T k="banner.review" />
       </button>
     </div>
   );

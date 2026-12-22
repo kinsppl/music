@@ -1,4 +1,5 @@
 "use client";
+import { tr , useLang } from "@/lib/i18n";
 
 import { askForConsent, hasConsent, useConsent } from "@/components/music/consent";
 import {
@@ -102,11 +103,11 @@ const RadioContext = createContext<Radio>({
 });
 export const useRadio = () => useContext(RadioContext);
 
-export function RadioProvider({ children }: { children: ReactNode }) {
+export function RadioProvider({ children }: { children: ReactNode }) {useLang();
   return liveConfigured ? <LiveRadio>{children}</LiveRadio> : <>{children}</>;
 }
 
-function LiveRadio({ children }: { children: ReactNode }) {
+function LiveRadio({ children }: { children: ReactNode }) {useLang();
   const { queue } = useLiveQueue();
   const [listening, setListening] = useState(false);
   const [ready, setReady] = useState(false);
@@ -238,7 +239,7 @@ function LiveRadio({ children }: { children: ReactNode }) {
             }
           },
           onAutoplayBlocked: () =>
-            setHint("Tap the video once to turn the sound on."),
+            setHint(tr("radio.tapSound")),
           onError: () => refreshQueue(),
         },
       });
@@ -257,7 +258,7 @@ function LiveRadio({ children }: { children: ReactNode }) {
       audio.current?.pause();
       loaded.current = null; // on resume, start again from the shared second
       early.current = null;
-      setHint("Paused by the host. The music carries on here when they press play.");
+      setHint(tr("radio.pausedHost"));
       return;
     }
     if (!current) {
@@ -311,7 +312,7 @@ function LiveRadio({ children }: { children: ReactNode }) {
         bed.currentTime = Math.max(0, offset);
         void bed.play().catch(() => {});
       }
-      void voice.play().catch(() => setHint("Tap Play again to hear the music."));
+      void voice.play().catch(() => setHint(tr("radio.tapAgain")));
       timers.push(setTimeout(fadeOut, Math.max(0, (15 - offset) * 1000)));
       timers.push(setTimeout(() => bed.pause(), Math.max(0, (17 - offset) * 1000)));
       return;
@@ -330,7 +331,7 @@ function LiveRadio({ children }: { children: ReactNode }) {
       a.onended = () => refreshQueue();
       void a
         .play()
-        .catch(() => setHint("Tap Play again to hear the announcement."));
+        .catch(() => setHint(tr("radio.tapAgainAnn")));
       return;
     }
 
@@ -366,7 +367,7 @@ function LiveRadio({ children }: { children: ReactNode }) {
         () => {
           try {
             if (p.getPlayerState() !== 1)
-              setHint("Tap the video once to turn the sound on.");
+              setHint(tr("radio.tapSound"));
           } catch {}
         },
         Math.max(0, (pad - offset) * 1000) + 3500,
@@ -440,20 +441,20 @@ function LiveRadio({ children }: { children: ReactNode }) {
 }
 
 /** The Live pill: status only, the same glass pill as before. */
-export function LiveStatus({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {
-  // Before the guest accepts, the status is unknown (it comes with the locked playlist): show nothing rather than "Offline".
+export function LiveStatus({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {useLang();
+  // Before the guest accepts, the status is unknown (it comes with the locked playlist): show nothing rather than tr("hero.offline").
   const agreed = useConsent();
   if (agreed !== true) return null;
   return (
     <span className="liquid-glass-clear flex w-fit items-center gap-1.5 rounded-full border-white/40! bg-[rgb(0_0_0/0.3)]! [background-image:linear-gradient(180deg,rgb(255_255_255/0.16),rgb(255_255_255/0.02)_50%,rgb(255_255_255/0.08))]! px-3 py-1 text-[13px] leading-[18px] font-semibold text-white shadow-[inset_0_0.5px_0.5px_rgb(255_255_255/0.55),0_2px_8px_rgb(0_0_0/0.18)]!">
       <span aria-hidden className={cn("block size-2 rounded-full", paused ? "bg-[#ffb020]" : live ? "bg-[#5b8cff] shadow-[0_0_8px_rgb(127_168_255/0.9)]" : "bg-white/40")} />
-      {paused ? "Paused" : live ? "Live" : "Offline"}
+      {paused ? tr("hero.paused") : live ? tr("hero.live") : tr("hero.offline")}
     </span>
   );
 }
 
 /** The Live pill, as a button: tap it to listen on this phone, tap again to stop. Same glass pill as before. */
-export function LiveButton({ live = true }: { live?: boolean }) {
+export function LiveButton({ live = true }: { live?: boolean }) {useLang();
   const { available, listening, toggle } = useRadio();
   if (!available) return null;
   return (
@@ -464,7 +465,7 @@ export function LiveButton({ live = true }: { live?: boolean }) {
       aria-label={
         listening ? "Stop listening on this phone" : "Listen live on this phone"
       }
-      className="liquid-glass-clear flex w-fit cursor-pointer items-center gap-2 rounded-full border-white/40! bg-[rgb(0_0_0/0.3)]! [background-image:linear-gradient(180deg,rgb(255_255_255/0.16),rgb(255_255_255/0.02)_50%,rgb(255_255_255/0.08))]! py-1.5 pr-4 pl-1.5 text-[14px] leading-5 font-semibold text-white shadow-[inset_0_0.5px_0.5px_rgb(255_255_255/0.55),0_2px_8px_rgb(0_0_0/0.18)]! active:scale-95"
+      className="liquid-glass-clear flex w-fit cursor-pointer items-center gap-2 rounded-full border-white/40! bg-[rgb(0_0_0/0.3)]! [background-image:linear-gradient(180deg,rgb(255_255_255/0.16),rgb(255_255_255/0.02)_50%,rgb(255_255_255/0.08))]! py-1.5 pe-4 ps-1.5 text-[14px] leading-5 font-semibold text-white shadow-[inset_0_0.5px_0.5px_rgb(255_255_255/0.55),0_2px_8px_rgb(0_0_0/0.18)]! active:scale-95"
     >
       <span
         aria-hidden
@@ -485,13 +486,13 @@ export function LiveButton({ live = true }: { live?: boolean }) {
             : "bg-white/40",
         )}
       />
-      {live ? "Live" : "Offline"}
+      {live ? tr("hero.live") : tr("hero.offline")}
     </button>
   );
 }
 
 /** The round Play button in front of the song name. Pause when this phone is playing. */
-export function RadioButton({ className }: { className?: string }) {
+export function RadioButton({ className }: { className?: string }) {useLang();
   const { available, listening, toggle } = useRadio();
   if (!available) return null;
   return (
@@ -523,7 +524,7 @@ export function RadioButton({ className }: { className?: string }) {
  * Before Play, the bunny stands at the bottom of it. While this phone plays, the video fills it.
  * Nothing ever sits on top of the video (YouTube's rule), so the bunny and the video take turns.
  */
-export function RadioScreen({ placeholder, className, frameClassName, hintClassName }: { placeholder: ReactNode; className?: string; frameClassName?: string; hintClassName?: string }) {
+export function RadioScreen({ placeholder, className, frameClassName, hintClassName }: { placeholder: ReactNode; className?: string; frameClassName?: string; hintClassName?: string }) {useLang();
   const { available, showVideo, hint, mount, listening } = useRadio();
   if (!available) return null;
   // Closed until Play is tapped: a first visit sees only the bunny card. Tapping Play opens the

@@ -1,12 +1,13 @@
 "use client";
 
+import { T, tr , useLang } from "@/lib/i18n";
 import Image from "next/image";
 import { useRef } from "react";
 import { ArrowUpFilled } from "@/components/icons";
 
 /**
  * The inside of the sheet shown before a song moves up or a voice message is
- * added: one square ad banner ("Become a Kinsperson"), then the button that
+ * added: one square ad banner (tr("prio.become")), then the button that
  * does the thing. `onUnlock` runs when the button is tapped. `unlocks` and
  * `cta` say what is being unlocked, so the same sheet is used for moving a song
  * up, for adding a voice message and for asking for a song again too soon.
@@ -14,7 +15,7 @@ import { ArrowUpFilled } from "@/components/icons";
 export function PrioritySheetContent({
   onUnlock,
   unlocks = "song request priority",
-  cta = "Move my song up",
+  cta = tr("prio.title"),
   intro,
 }: {
   onUnlock: () => void;
@@ -22,7 +23,7 @@ export function PrioritySheetContent({
   cta?: string;
   /** An extra line under the title, to say why the banner is being shown. */
   intro?: string;
-}) {
+}) {useLang();
   const ctaButton = useRef<HTMLButtonElement>(null);
 
   function move() {
@@ -33,7 +34,7 @@ export function PrioritySheetContent({
   return (
     <div className="flex flex-col gap-4 pt-1">
       <div>
-        <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em] text-ink">View 1 banner to unlock {unlocks}</h2>
+        <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em] text-ink"><T k="prio.view" /> {unlocks}</h2>
         {intro && <p className="mt-1.5 text-[15px] leading-[22px] text-muted">{intro}</p>}
       </div>
       {/* The banner: a square, the dark Kinspeople look with the silver k. Tapping it opens kinsppl.ca in a new tab. */}
@@ -46,7 +47,7 @@ export function PrioritySheetContent({
       >
         <span className="self-start rounded-full bg-white px-2.5 py-1 text-[12px] leading-4 font-semibold tracking-[0.04em] text-[#1c1c1c] uppercase">Kinspeople</span>
         <Image src="/preview/kinspeople-k.png" alt="" width={720} height={680} sizes="160px" className="h-auto w-[44%]" />
-        <span className="text-center text-[max(24px,9cqw)] leading-[1.1] font-semibold tracking-[-0.02em]">Become a Kinsperson</span>
+        <span className="text-center text-[max(24px,9cqw)] leading-[1.1] font-semibold tracking-[-0.02em]"><T k="prio.become" /></span>
       </a>
       <button ref={ctaButton} type="button" onClick={move} className="b primary big w-full">
         <ArrowUpFilled className="size-5" />

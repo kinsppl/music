@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import Link from "next/link";
 import { LogoMark } from "@/components/brand/logo";
 
@@ -11,7 +12,7 @@ export default function NotFound() {
       <span className="splash-logo mb-6 !size-24 !animate-none">
         <LogoMark className="h-9 w-auto text-black" />
       </span>
-      <h1 className="text-section font-bold">Nothing here</h1>
+      <h1 className="text-section font-bold"><T k="nf.title" /></h1>
       <p className="mt-1 text-label text-ink/60">This page or Kinsperson may have moved.</p>
       <div className="mt-8 flex w-full max-w-xs flex-col gap-3">
         <Link
@@ -24,7 +25,7 @@ export default function NotFound() {
           href="/"
           className="button-light pressable flex h-[54px] items-center justify-center text-label font-medium text-black"
         >
-          Go to the home page
+          <T k="nf.home" />
         </Link>
       </div>
     </main>

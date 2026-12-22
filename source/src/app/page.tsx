@@ -1,3 +1,5 @@
+import { T, Term } from "@/lib/i18n";
+import type { MessageId } from "@/lib/messages-en";
 import { BriefcaseBusiness, DollarSign, Download, Mail } from "lucide-react"; // no design-system icons for these yet
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
@@ -9,7 +11,6 @@ import { AnalyticsTile } from "@/components/music/analytics-tile";
 import { MUSIC_TABS, MusicTabs } from "@/components/music/music-tabs";
 import { TopBar } from "@/components/music/top-bar";
 import { HeroBanner } from "@/components/music/hero-banner";
-import { NoiseBanner } from "@/components/music/noise-banner";
 import { TabsProvider } from "@/components/music/tabs-context";
 import { NoiseTile } from "@/components/music/noise-tile";
 import { LiveLine, PlayerControls, PlayerProvider, UpNext } from "@/components/music/player";
@@ -82,13 +83,13 @@ const PILL = "b secondary big w-full cursor-pointer gap-3";
 /** The main action: the app's solid filled purple button (ios-filled), white label. */
 const PILL_FILLED = "b primary big w-full cursor-pointer gap-3";
 
-const TILES: { heading: string; body?: string }[] = [
-  { heading: "Examples of what I can give you" },
-  { heading: "Examples of what you can give me" },
-  { heading: "Spirit-Led Ideation", body: "I listen for the heart of your idea and shape it into clear concepts you can build." },
-  { heading: "Network Expansion", body: "You introduce me to people you know who could help bring my ideas to life." },
-  { heading: "Key Concepts", body: "I design a few app screens that show how your idea works, so people can see it before it is built." },
-  { heading: "Equity stake", body: "You give me a share of ownership in your project, at an amount we agree on together." },
+const TILES: { heading: MessageId; body?: MessageId }[] = [
+  { heading: "res.giveYou" },
+  { heading: "res.giveMe" },
+  { heading: "res.ideation", body: "res.ideationBody" },
+  { heading: "res.network", body: "res.networkBody" },
+  { heading: "res.concepts", body: "res.conceptsBody" },
+  { heading: "res.equity", body: "res.equityBody" },
 ];
 
 const TABS = MUSIC_TABS;
@@ -101,8 +102,7 @@ export default function MusicPage() {
       <TabsProvider initial="request">
       {/* The same top bar as kinsppl.com. The music tabs sit under the bunny card. */}
       <TopBar />
-      {/* The noise banner: thin, edge to edge, square corners, right under the top bar. */}
-      <NoiseBanner className="-mx-4 mt-3 md:-mx-6 md:mt-5" text="Help us reduce noise harm" link="Send a report" opens="more" scrollTo="noise-limit" />
+      {/* Space between the top bar and the bunny card. */}
       <div className="h-3 md:h-5" aria-hidden />
       <div className="mx-auto grid w-full max-w-[430px] items-start gap-3 md:max-w-[1080px] md:grid-cols-[320px_minmax(0,1fr)] md:gap-8 land:max-w-[1080px] land:grid-cols-[320px_minmax(0,1fr)] land:gap-8 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-10">
         {/* The photo and name. Fixed on the left from tablets up while the rest scrolls. */}
@@ -142,29 +142,29 @@ export default function MusicPage() {
                     <>
               <section className="flex flex-col gap-3.5" aria-labelledby="principles">
                 <h2 id="principles" className={H2}>
-                  Why partner with me
+                  <T k="res.why" />
                 </h2>
-                <a href="/advertise/" className={PILL_FILLED}>Submit a business banner</a>
+                <a href="/advertise/" className={PILL_FILLED}><T k="res.submitBanner" /></a>
                 <Card>
                   <div className="grid grid-cols-2 gap-5">
                     <div>
                       <Image src="/preview/bartering.png" alt="" width={192} height={192} className="size-16 object-contain" />
                       <p className="mt-3 text-[15px] leading-[22px] text-body">
-                        <strong className="text-ink">Bartering:</strong> is the direct exchange of goods or services for other goods or services without using money
+                        <Term k="res.barter" />
                       </p>
                     </div>
                     <div>
                       <Image src="/preview/mutual-agreement.png" alt="" width={192} height={192} className="size-16 object-contain" />
                       <p className="mt-3 text-[15px] leading-[22px] text-body">
-                        <strong className="text-ink">Mutual agreement:</strong> Both parties must agree that the items or services being swapped have equal or fair value.
+                        <Term k="res.mutual" />
                       </p>
                     </div>
                   </div>
                   <div className="mt-5 grid grid-cols-2 gap-1 overflow-hidden rounded-[14px]">
                     {TILES.map((tile) => (
                       <div key={tile.heading} className="bg-accent-tint p-4">
-                        <h3 className="text-[16px] leading-[22px] font-semibold text-accent">{tile.heading}</h3>
-                        {tile.body ? <p className="mt-1.5 text-[15px] leading-[22px] text-body">{tile.body}</p> : null}
+                        <h3 className="text-[16px] leading-[22px] font-semibold text-accent"><T k={tile.heading} /></h3>
+                        {tile.body ? <p className="mt-1.5 text-[15px] leading-[22px] text-body"><T k={tile.body} /></p> : null}
                       </div>
                     ))}
                   </div>
@@ -173,7 +173,7 @@ export default function MusicPage() {
 
               <section className="flex flex-col gap-3.5" aria-labelledby="contact">
                 <h2 id="contact" className={H2}>
-                  Let&apos;s connect
+                  <T k="res.connect" />
                 </h2>
                 {/* Booking: Koalendar's own booking page, embedded under the title. */}
                 <div id="booking" className="scroll-mt-4 overflow-hidden rounded-[26px] border-[3px] border-white bg-white shadow-[0_2px_12px_rgb(0_0_0/0.1)]">
@@ -205,10 +205,10 @@ export default function MusicPage() {
                     </>
                   }
                   >
-                    <p className="text-[17px] leading-[1.2] font-semibold tracking-[-0.02em]">Share your brand with your neighbours</p>
+                    <p className="text-[17px] leading-[1.2] font-semibold tracking-[-0.02em]"><T k="res.shareBrand" /></p>
                     {/* The same dark liquid glass pill as on the Kinspeople cards. It is a look-alike button: the whole card opens the sheet. */}
                     <span className="liquid-glass-clear bg-[rgb(0_0_0/0.3)]! [background-image:linear-gradient(180deg,rgb(255_255_255/0.16),rgb(255_255_255/0.02)_50%,rgb(255_255_255/0.08))]! border-white/40! shadow-[inset_0_0.5px_0.5px_rgb(255_255_255/0.55),0_2px_8px_rgb(0_0_0/0.18)]! self-start rounded-full px-3.5 py-1.5 text-[14px] leading-5 font-medium whitespace-nowrap">
-                      Partner with us
+                      <T k="res.partner" />
                     </span>
                   </BottomSheetTile>
                 </div>
@@ -227,7 +227,7 @@ export default function MusicPage() {
                   </div>
                   <a href="/music/busker-permit.pdf" download="busker-permit.pdf" className="b secondary w-full cursor-pointer gap-2">
                     <Download className="size-5" aria-hidden />
-                    Download permit (PDF)
+                    <T k="res.downloadPermit" />
                   </a>
                 </section>
 
@@ -240,12 +240,11 @@ export default function MusicPage() {
                       <h2 id="why" className="text-[17px] leading-6 font-semibold tracking-[-0.01em] text-ink">
                         Kinsmusic
                       </h2>
-                      <p className="text-[14px] leading-5 text-muted">Local outdoor healing parties</p>
+                      <p className="text-[14px] leading-5 text-muted"><T k="res.healing" /></p>
                     </div>
                   </div>
                   <p className="mt-4 text-[17px] leading-6 text-body">
-                    Live worship music in a public square, open to everyone nearby. Bring a blanket, meet your neighbours and let the music do the
-                    healing. Request a song, move it up the queue and hear it played live, all in the open air.
+                    <T k="res.aboutBody" />
                   </p>
                   {/* Opens the about-and-donation sheet (about Jaywhy, then Buy me a coffee slides to the donation step). */}
                   <SupportButton />

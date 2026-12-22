@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ADDRESS, EFFECTIVE, EMAIL, LegalPage, OPERATOR } from "@/components/music/legal-page";
@@ -17,8 +18,8 @@ export default function TermsPage() {
         "Ontario law applies. Your consumer rights stay in place.",
       ]}
       intro={[
-        <>These terms govern use of Kinsmusic, a service of {OPERATOR} By accepting these terms and using the service, you agree to these terms and to be bound by the <a className="text-accent underline underline-offset-2" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a>.</>,
-        <>Our <Link className="text-accent underline underline-offset-2" href="/privacy">Privacy Policy</Link> explains how we handle information and your choices.</>,
+        <>These terms govern use of Kinsmusic, a service of {OPERATOR} By accepting these terms and using the service, you agree to these terms and to be bound by the <a className="text-accent underline underline-offset-2" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer"><T k="consent.youtube" /></a>.</>,
+        <>Our <Link className="text-accent underline underline-offset-2" href="/privacy"><T k="consent.privacy" /></Link> explains how we handle information and your choices.</>,
       ]}
       sections={[
         { heading: "1. Service and eligibility", body: ["Kinsmusic provides music discovery, song requests and related community experience tools. The proposed public street music network, host onboarding and host payments are not offered until enabled and applicable permissions are obtained. You must have legal capacity to agree to these terms or appropriate guardian consent. Host eligibility is governed separately by applicable law, permit conditions and the host agreement."] },
