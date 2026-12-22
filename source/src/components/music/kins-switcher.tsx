@@ -22,6 +22,7 @@ const PRODUCTS: Product[] = [
   { name: "Kinsocial", href: "https://social.kinsppl.com/" },
   { name: "Kinspuzzle", href: "https://puzzle.kinsppl.com/" },
   { name: "Kinscoin", href: "https://coin.kinsppl.com/" },
+  { name: "Affiliate", href: "https://affiliate.kinsppl.com/" },
 ];
 
 /*
@@ -88,6 +89,12 @@ function Shape({ name }: { name: string }) {
           {/* A puzzle piece: a square with a knob on top and on the right. */}
           <path d="M10 18h12a6 6 0 1 1 12 0h12v12a6 6 0 1 1 0 12v12H10z" fill={`url(#${id}-a)`} stroke="#3c3489" strokeWidth="1" strokeLinejoin="round" />
           <path d="M14 22h8" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".45" />
+        </svg>
+      );
+    case "Affiliate": // two linked rings: one person brings the next
+      return (
+        <svg viewBox="0 0 60 60" className="size-full">
+          <defs><linearGradient id={`${id}-a`} gradientUnits="userSpaceOnUse" x1="30" y1="13" x2="30" y2="47"><stop offset="0" stopColor="#ffc98a"/><stop offset="1" stopColor="#e8720c"/></linearGradient><linearGradient id={`${id}-b`} gradientUnits="userSpaceOnUse" x1="30" y1="13" x2="30" y2="47"><stop offset="0" stopColor="#ff9d52"/><stop offset="1" stopColor="#b34700"/></linearGradient></defs><circle cx="21" cy="30" r="13" fill="none" stroke={`url(#${id}-a)`} strokeWidth="8"/><circle cx="39" cy="30" r="13" fill="none" stroke={`url(#${id}-b)`} strokeWidth="8"/><path d="M22.1 17.05A13 13 0 0 1 33.9 28.4" fill="none" stroke={`url(#${id}-a)`} strokeWidth="8"/><path d="M11.500 25a10.500 10.500 0 0 1 7-5.500" fill="none" stroke="#fff" strokeWidth="2.500" strokeLinecap="round" opacity=".5"/>
         </svg>
       );
     default:
