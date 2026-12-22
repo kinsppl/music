@@ -1,7 +1,7 @@
 "use client";
 
 import { T, tr, useLang } from "@/lib/i18n";
-import { ArrowUpRight, BookOpen, Check, Ellipsis, LogOut, UserRound } from "lucide-react"; // no design-system icons for these yet
+import { BookOpen, ChevronRight, Check, Ellipsis, LogOut, UserRound } from "lucide-react"; // no design-system icons for these yet
 import { guestId, liveConfigured, musicApi, useGuestAccount } from "@/components/music/live-api";
 import { ChevronLeft, HeartOutline } from "@/components/icons";
 import { cn } from "@/lib/format";
@@ -39,8 +39,8 @@ const MENU = [
 ] as const;
 
 /**
- * The profile circle opens a bottom sheet, like every other menu on the page: the Kinsppl sites,
- * then Support us and the tabs, then Get started (the animated ring button) for guests, or
+ * The profile circle opens a bottom sheet, like every other menu on the page: Support us and the
+ * tabs first, then one small tile of the Kinsppl websites, then Get started (the animated ring button) for guests, or
  * Sign out once signed in, and the black Close last.
  */
 function Account() {
@@ -57,8 +57,8 @@ function Account() {
       .catch(() => setLeft(null));
   };
   const close = (el: HTMLElement) => el.closest("dialog")?.close();
-  const row = "flex h-[52px] w-full cursor-pointer items-center gap-3 px-4 text-start text-[17px] leading-6 font-semibold text-ink active:opacity-60";
-  const line = <div aria-hidden className="mx-4 h-px bg-black/10" />;
+  const row = "flex h-[52px] w-full cursor-pointer items-center gap-3 rounded-full px-1 text-start text-[17px] leading-6 font-semibold text-ink active:opacity-60";
+  const site = "flex h-11 items-center justify-between gap-1 rounded-[14px] px-3 text-[16px] leading-5 font-semibold text-ink hover:bg-black/[0.04] active:opacity-60";
   return (
     <BottomSheetTile
       label={tr("top.menu")}
@@ -67,20 +67,8 @@ function Account() {
       sheet={
         <div className="flex flex-col gap-3">
           <p className="text-[20px] leading-[26px] font-semibold"><T k="top.menu" /></p>
-          {/* The Kinsppl sites. The arrow shows each one opens another website. */}
-          <nav aria-label="Kinsppl" className="card flex flex-col overflow-hidden py-1">
-            {SITES.map(({ name, href }, i) => (
-              <div key={name}>
-                {i > 0 && line}
-                <a href={href} className={row}>
-                  <span className="flex-1">{name}</span>
-                  <ArrowUpRight className="size-5 text-muted rtl:-scale-x-100" aria-hidden />
-                </a>
-              </div>
-            ))}
-          </nav>
-          {/* This site: Support us opens the about-and-donation sheet; the tabs switch the page. */}
-          <div className="card flex flex-col overflow-hidden py-1">
+          {/* This site first: Support us opens the about-and-donation sheet; the tabs switch the page. Plain rows, no tile: they are the main actions. */}
+          <div className="flex flex-col gap-1">
             <button type="button" onClick={(e) => { close(e.currentTarget); window.dispatchEvent(new Event("kinsmusic:open-founder")); }} className={row}>
               <HeartOutline className="size-[22px]" aria-hidden />
               <T k="top.supportUs" />
@@ -88,16 +76,28 @@ function Account() {
             {MENU.map(({ key, label, Icon }) => {
               const on = active === key;
               return (
-                <div key={key}>
-                  {line}
-                  <button type="button" aria-current={on ? "page" : undefined} onClick={(e) => { setActive(key); close(e.currentTarget); }} className={cn(row, on && "text-accent")}>
-                    <Icon className="size-[22px]" strokeWidth={on ? 2.1 : 1.8} aria-hidden />
-                    {tr(label)}
-                  </button>
-                </div>
+                <button key={key} type="button" aria-current={on ? "page" : undefined} onClick={(e) => { setActive(key); close(e.currentTarget); }} className={cn(row, on && "text-accent")}>
+                  <Icon className="size-[22px]" strokeWidth={on ? 2.1 : 1.8} aria-hidden />
+                  {tr(label)}
+                </button>
               );
             })}
           </div>
+          {/* The other Kinsppl websites, grouped in one small tile: Kinsppl on top, the four products two by two. A chevron (Apple: a disclosure indicator means the row goes somewhere) points the reading way. */}
+          <nav aria-label="Kinsppl" className="card flex flex-col gap-1 p-2">
+            <a href={SITES[0].href} className={site}>
+              {SITES[0].name}
+              <ChevronRight className="size-[18px] text-muted rtl:-scale-x-100" aria-hidden />
+            </a>
+            <div className="grid grid-cols-2 gap-1">
+              {SITES.slice(1).map(({ name, href }) => (
+                <a key={name} href={href} className={cn(site, "font-medium")}>
+                  {name}
+                  <ChevronRight className="size-[18px] text-muted rtl:-scale-x-100" aria-hidden />
+                </a>
+              ))}
+            </div>
+          </nav>
           {signedIn ? (
             <>
               <p className="px-1 text-[13px] leading-[18px] text-muted">
