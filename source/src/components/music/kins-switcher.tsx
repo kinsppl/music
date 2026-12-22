@@ -16,20 +16,101 @@ import { T, tr, useLang } from "@/lib/i18n";
 // Kinsmusic is left out: you are already on it.
 type Product = { name: string; href: string; logo?: string };
 const PRODUCTS: Product[] = [
-  { name: "Kinsppl", href: "https://kinsppl.com/", logo: "/preview/logos/kinsppl-3d.webp" },
+  { name: "Kinsppl", href: "https://kinsppl.com/" },
   { name: "Kinshop", href: "https://shop.kinsppl.com/" },
   { name: "Kinsocial", href: "https://social.kinsppl.com/" },
-  { name: "Kinsdesign", href: "https://design.kinsppl.com/", logo: "/preview/logos/kinsdesign.png" },
-  { name: "Kinscoin", href: "https://coin.kinsppl.com/", logo: "/preview/logos/kinscoin-3d.png" },
+  { name: "Kinsdesign", href: "https://design.kinsppl.com/" },
+  { name: "Kinscoin", href: "https://coin.kinsppl.com/" },
 ];
+
+/*
+ * Stand-in shapes until the real 3D logos arrive: soft, lit shapes that hint at each product.
+ * Kinsppl: two people (spheres). Kinshop: a bag. Kinsocial: a chat bubble. Kinsdesign: a shape set. Kinscoin: a coin.
+ * Each is a 60x60 SVG with its own light and shadow, so it reads as 3D on the glass.
+ */
+function Shape({ name }: { name: string }) {
+  const id = name.toLowerCase();
+  const ball = (cx: number, cy: number, r: number, a: string, b: string, k: string) => (
+    <>
+      <defs>
+        <radialGradient id={`${id}-${k}`} cx="35%" cy="30%" r="75%">
+          <stop offset="0" stopColor={a} />
+          <stop offset="1" stopColor={b} />
+        </radialGradient>
+      </defs>
+      <circle cx={cx} cy={cy} r={r} fill={`url(#${id}-${k})`} />
+    </>
+  );
+  const grad = (k: string, a: string, b: string) => (
+    <defs>
+      <linearGradient id={`${id}-${k}`} x1="0" y1="0" x2="0.4" y2="1">
+        <stop offset="0" stopColor={a} />
+        <stop offset="1" stopColor={b} />
+      </linearGradient>
+    </defs>
+  );
+  switch (name) {
+    case "Kinsppl":
+      return (
+        <svg viewBox="0 0 60 60" className="size-full">
+          {ball(22, 24, 11, "#8fb2ff", "#1d3f9a", "a")}
+          {ball(40, 27, 9, "#c3d4ff", "#3b62c4", "b")}
+          {grad("c", "#4f77e0", "#14307e")}
+          <path d="M6 54c0-10 7.5-17 16-17s16 7 16 17z" fill={`url(#${id}-c)`} />
+          <path d="M30 54c1-8 5.5-13.5 10-13.5S53 46 54 54z" fill="#5b80dc" opacity=".9" />
+        </svg>
+      );
+    case "Kinshop":
+      return (
+        <svg viewBox="0 0 60 60" className="size-full">
+          {grad("a", "#ff9fc3", "#b8285c")}
+          <path d="M21 22v-4a9 9 0 0 1 18 0v4" fill="none" stroke="#8f1f49" strokeWidth="3.5" strokeLinecap="round" />
+          <rect x="10" y="20" width="40" height="34" rx="9" fill={`url(#${id}-a)`} />
+          <rect x="15" y="24" width="30" height="7" rx="3.5" fill="#fff" opacity=".35" />
+        </svg>
+      );
+    case "Kinsocial":
+      return (
+        <svg viewBox="0 0 60 60" className="size-full">
+          {grad("a", "#7fe0be", "#0f6e56")}
+          <path d="M30 8c13.8 0 24 8.7 24 20s-10.2 20-24 20c-2.6 0-5-.3-7.3-.9L12 53l2.6-10.2C9.4 39.2 6 34 6 28 6 16.7 16.2 8 30 8z" fill={`url(#${id}-a)`} />
+          <circle cx="20" cy="28" r="3.2" fill="#fff" />
+          <circle cx="30" cy="28" r="3.2" fill="#fff" />
+          <circle cx="40" cy="28" r="3.2" fill="#fff" />
+          <ellipse cx="24" cy="16" rx="9" ry="3.5" fill="#fff" opacity=".35" />
+        </svg>
+      );
+    case "Kinsdesign":
+      return (
+        <svg viewBox="0 0 60 60" className="size-full">
+          {grad("a", "#b3adff", "#4a40b0")}
+          {grad("b", "#ffd27a", "#d8891a")}
+          <rect x="8" y="26" width="26" height="26" rx="6" fill={`url(#${id}-a)`} />
+          <path d="M40 8l15 26H25z" fill={`url(#${id}-b)`} strokeLinejoin="round" />
+          {ball(44, 44, 10, "#ff9fc3", "#c2386b", "c")}
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 60 60" className="size-full">
+          {grad("a", "#b8730e", "#7a4806")}
+          <ellipse cx="30" cy="33" rx="23" ry="23" fill={`url(#${id}-a)`} />
+          {ball(30, 30, 23, "#ffe39a", "#d99a1e", "b")}
+          <circle cx="30" cy="30" r="16.5" fill="none" stroke="#b9800f" strokeWidth="2" opacity=".7" />
+          <text x="30" y="37" textAnchor="middle" fontSize="20" fontWeight="700" fill="#a46a08" fontFamily="Georgia, serif">k</text>
+        </svg>
+      );
+  }
+}
 
 function Logo({ p, size }: { p: Product; size: string }) {
   return p.logo ? (
     // eslint-disable-next-line @next/next/no-img-element -- small static logos
     <img src={p.logo} alt="" className={cn(size, "object-contain drop-shadow-[0_6px_8px_rgb(0_0_0/0.22)]")} />
   ) : (
-    // Placeholder until the 3D logo exists: same size, so the spacing is final.
-    <span aria-hidden className={cn(size, "block rounded-[22%] bg-[linear-gradient(145deg,#e9e9ef,#cfd0d8)] text-[13px] font-semibold text-black/35 shadow-[0_4px_12px_rgb(0_0_0/0.12)]")} />
+    <span aria-hidden className={cn(size, "block drop-shadow-[0_6px_8px_rgb(0_0_0/0.22)]")}>
+      <Shape name={p.name} />
+    </span>
   );
 }
 
