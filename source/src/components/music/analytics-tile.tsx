@@ -21,7 +21,7 @@ export function AnalyticsTile() {useLang();
       <h3 id="analytics" className="text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-accent uppercase">
         <T k="dash.title" />
       </h3>
-      <p className="mt-1 text-[14px] leading-5 text-muted">{liveConfigured?'Recorded totals':'Preview data'}</p>
+      <p className="mt-1 text-[14px] leading-5 text-muted">{liveConfigured?tr('dash.recorded'):tr('dash.preview')}</p>
       <dl className="mt-4 grid grid-cols-2 gap-3">
         {totals.map(({ label, value, light, grey }) => (
           // Light blue with blue text, or (grey) light grey with dark grey text.
@@ -35,7 +35,7 @@ export function AnalyticsTile() {useLang();
           <dd className="shrink-0 text-[34px] leading-none font-semibold tracking-[-0.03em] tabular-nums">{liveConfigured?"—":"~10"}</dd>
           <dt className="text-[14px] leading-5 text-white">
             <T k="dash.viewers" />
-            <span className="block text-[12px] leading-4 text-white/75">{liveConfigured?'Not measured':'Illustrative estimate'}</span>
+            <span className="block text-[12px] leading-4 text-white/75">{liveConfigured?tr('dash.notMeasured'):tr('dash.estimate')}</span>
           </dt>
         </div>
       </dl>

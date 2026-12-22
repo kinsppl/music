@@ -1,6 +1,6 @@
 "use client";
 
-import { T , useLang } from "@/lib/i18n";
+import { T, tr , useLang } from "@/lib/i18n";
 import { useState } from "react";
 import { Card } from "@/components/dashboard/ui";
 import { DecibelTracker } from "@/components/music/decibel-tracker";
@@ -28,7 +28,7 @@ export function NoiseTile() {useLang();
       <p className="mt-2 text-[14px] leading-5 text-body"><T k="noise.limitBody" /></p>
       <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-accent-tint px-3 py-2.5">
         <p className="text-[14px] leading-5 text-body"><T k="noise.night" /></p>
-        <p className="text-[20px] leading-6 font-semibold text-accent tabular-nums">50 dB</p>
+        <p className="text-[20px] leading-6 font-semibold text-accent tabular-nums"><bdi dir="ltr">50 dB</bdi></p>
       </div>
       <p className="mt-3 text-[12px] leading-4 text-muted"><T k="noise.source" /></p>
       {/* Opens the report sheet: measure the sound, say what's wrong, and the host gets it on Telegram. */}
@@ -40,7 +40,7 @@ export function NoiseTile() {useLang();
         aria-controls="sound-tracker"
         className="b secondary mt-3 w-full cursor-pointer gap-2"
       >
-        {open ? "Hide the sound tracker" : "Check our sound level"}
+        {open ? tr("noise.hide") : tr("noise.check")}
       </button>
       {open && (
         <div id="sound-tracker" className="mt-4 border-t border-line pt-4">
