@@ -13,7 +13,7 @@ import { Archive, EllipsisVertical, Pause, Play, RotateCcw, SkipForward, Trash2 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/format";
-import { musicApi, refreshQueue, sessionSlug, useLiveQueue } from "./live-api";
+import { musicApi, refreshQueue, sessionSlug, useGuestAccount, useLiveQueue } from "./live-api";
 
 type Action = "remove" | "archive" | "restore" | "skip" | "pause" | "resume" | "erase";
 const words = (): Record<Action, { title: string; button: string; done: string }> => ({
@@ -92,7 +92,7 @@ function metres(a1: number, o1: number, a2: number, o2: number) {
  * The round button on the bunny card.
  * Host (PIN entered on this phone): play and pause the show for everyone; hold it to go back to the guest view.
  * Everyone else in Live: headphones, to hear the show on this phone. Holding it for a moment opens the host PIN,
- * so the host has a way in without a button that guests would see. In Mine: nothing yet (the personal player comes next).
+ * so the host has a way in without a button that guests would see. In Mine: the play button; a guest's tap opens sign-up.
  */
 export function HeroControl({ mine }: { mine: boolean }) {useLang();
   const pin = useHostPin();
@@ -104,7 +104,21 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
   const hold = useRef<number | null>(null);
   const held = useRef(false);
   useShareSpot(pin);
-  if (mine) return null;
+  const { token, signIn } = useGuestAccount();
+  // Mine: the same round play button. A guest's tap opens sign-up, the same as Get started; signed in, it will play their own queue.
+  if (mine)
+    return (
+      <button
+        type="button"
+        aria-label={token ? tr("mine.play") : tr("top.getStarted")}
+        onClick={() => {
+          if (!token) signIn();
+        }}
+        className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[#000d33] shadow-[0_2px_8px_rgb(0_0_0/0.35)] active:scale-95"
+      >
+        <PlayFilled aria-hidden className="size-[45%] translate-x-[6%]" />
+      </button>
+    );
   if (pin)
     return (
       <button

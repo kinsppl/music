@@ -37,6 +37,7 @@ export default function PrivacyPage() {
           body: [
             "Kinsmusic uses YouTube API Services to support music discovery and playback. YouTube may supply public video identifiers, titles, channel information, thumbnails and other public metadata. When the embedded player is loaded, Google and YouTube may receive device and network information, playback interactions and cookies in accordance with their own policies. Third parties, including YouTube, may serve content and advertisements and may access or store information on your device through cookies or similar technologies.",
             <>Google Privacy Policy: {a("https://www.google.com/policies/privacy")}</>,
+            "When you tap the place name to see where the music is playing, a Google map opens inside the page. The map is loaded from Google Maps only when you open it, and Google may then receive device and network information and set cookies under its own policies.",
             <>YouTube Terms of Service: {a("https://www.youtube.com/t/terms")}</>,
             <>We never ask for your YouTube password. You may revoke Google access at {a("https://security.google.com/settings/security/permissions")} and ask us separately to delete your information.</>,
           ],
