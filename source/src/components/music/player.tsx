@@ -727,23 +727,24 @@ function SongDetails({ song, playsAt, label, status }: { song: Song; playsAt: nu
 }
 
 /**
- * Long titles pass the turn like a relay: only titles fully between the top bar and the search bar
- * take part. A title slides to its end; the moment it gets there the next long title starts, while
- * the first one pauses 0.6 s and slides back. After the last title on screen it starts again from
- * the top. Scrolling stops everything; 0.3 s after scrolling stops the relay starts from the top
- * title on screen. A guest can also drag a title left and right with a finger: that title leaves
- * the relay until it scrolls away and comes back.
+ * A hint that long titles can be dragged. The long titles fully between the top bar and the search
+ * bar all start sliding left together (0.3 s after scrolling stops), each to the end of its name at
+ * 34 px a second. Each one stays still for 2 s after it reaches its own end, then slides back, so
+ * short names go back first. 3 s after the last one is back, the next round starts together.
+ * Scrolling stops the round. Once the guest drags a title, the hints stop for the rest of the visit.
  */
 const marquee = (() => {
-  type Entry = { el: HTMLElement; shift: number; touched: boolean; anim: Animation | null };
+  type Entry = { el: HTMLElement; shift: number; anim: Animation | null; wait?: number };
   const items = new Set<Entry>();
   const SPEED = 34; // px a second
-  const HOLD = 600; // pause at the end, so the end of the name can be read
-  let last: Entry | null = null;
-  let handoff: number | undefined;
+  const STAY = 2000; // still at the end of the name, from the moment that title gets there
+  const AGAIN = 3000; // after the last title is back
+  let learned = false; // the guest has dragged a title: no more hints this visit
+  let round: object | null = null;
+  let timer: number | undefined;
   let idle: number | undefined;
   const reduce = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const inner = (x: Entry) => x.el.firstElementChild as HTMLElement;
+  const text = (x: Entry) => x.el.firstElementChild as HTMLElement;
   // Really visible: fully below the top bar and fully above the search bar and tabs.
   const inView = (el: HTMLElement) => {
     const r = el.getBoundingClientRect();
@@ -751,61 +752,57 @@ const marquee = (() => {
     const bottom = document.querySelector("[data-bottom-bar]")?.getBoundingClientRect().top ?? window.innerHeight;
     return r.height > 0 && r.top >= top && r.bottom <= Math.min(bottom, window.innerHeight);
   };
-  // The titles taking part, top to bottom.
-  const live = () => [...items].filter((x) => x.shift > 0 && !x.touched && inView(x.el)).sort((p, q) => p.el.getBoundingClientRect().top - q.el.getBoundingClientRect().top);
-  const slide = (x: Entry) => {
-    const move = (x.shift / SPEED) * 1000;
-    const total = move * 2 + HOLD;
-    const at = (ms: number) => ms / total;
-    const anim = inner(x).animate(
-      [
-        { transform: "translateX(0)", offset: 0 },
-        { transform: `translateX(-${x.shift}px)`, offset: at(move) },
-        { transform: `translateX(-${x.shift}px)`, offset: at(move + HOLD) },
-        { transform: "translateX(0)", offset: 1 },
-      ],
-      { duration: total, easing: "ease-in-out" },
-    );
-    x.anim = anim;
-    anim.oncancel = () => {
-      if (x.anim === anim) x.anim = null;
-    };
-    anim.onfinish = () => {
-      if (x.anim === anim) x.anim = null;
-      // The next one was still sliding back when its turn came (only 1 or 2 long titles): go on now.
-      if (live().every((y) => !y.anim)) pass();
-    };
-    last = x;
-    window.clearTimeout(handoff);
-    handoff = window.setTimeout(pass, move); // it reached its end: the next title starts
-  };
-  function pass() {
-    if (reduce()) return;
-    const list = live();
-    if (!list.length) return;
-    const i = last ? list.indexOf(last) : -1;
-    const next = list[(i + 1) % list.length];
-    if (next.anim) return; // still sliding back: it starts again when it finishes
-    slide(next);
+  // One slide at a steady speed, with its own easing (so the 2 s stay in between stays exactly 2 s).
+  const go = (x: Entry, from: number, to: number) =>
+    new Promise<boolean>((done) => {
+      const anim = text(x).animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], {
+        duration: (Math.abs(to - from) / SPEED) * 1000,
+        easing: "ease-in-out",
+        fill: "forwards",
+      });
+      x.anim = anim;
+      anim.onfinish = () => done(true);
+      anim.oncancel = () => done(false);
+    });
+  const stay = (x: Entry) =>
+    new Promise<void>((done) => {
+      x.wait = window.setTimeout(done, STAY);
+    });
+  async function one(x: Entry, id: object) {
+    if (!(await go(x, 0, -x.shift)) || round !== id) return;
+    await stay(x);
+    if (round !== id) return;
+    if (!(await go(x, -x.shift, 0)) || round !== id) return;
+    x.anim?.cancel(); // back at the start: drop the held end state
+    x.anim = null;
   }
-  const restart = () => {
-    window.clearTimeout(handoff);
-    for (const x of items)
-      if (!inView(x.el)) {
-        // Scrolled away: back to the start, and it takes part again when it comes back.
-        x.anim?.cancel();
-        x.touched = false;
-        inner(x).style.transform = "";
-      }
-    if (live().every((y) => !y.anim)) {
-      last = null;
-      pass();
+  const stop = () => {
+    window.clearTimeout(timer);
+    round = null;
+    for (const x of items) {
+      window.clearTimeout(x.wait);
+      x.anim?.cancel();
+      x.anim = null;
     }
   };
+  async function start() {
+    window.clearTimeout(timer);
+    if (learned || reduce() || round) return;
+    const list = [...items].filter((x) => x.shift > 0 && inView(x.el));
+    if (!list.length) return;
+    const id = {};
+    round = id;
+    await Promise.all(list.map((x) => one(x, id)));
+    if (round !== id) return;
+    round = null;
+    timer = window.setTimeout(start, AGAIN);
+  }
   const scrolled = () => {
-    for (const x of items) if (x.anim && !inView(x.el)) x.anim.cancel();
+    stop();
+    // A title the guest dragged goes back to its start once it is off screen.
+    for (const x of items) if (!inView(x.el)) text(x).style.transform = "";
     window.clearTimeout(idle);
-    idle = window.setTimeout(restart, 300);
+    idle = window.setTimeout(start, 300);
   };
   if (typeof window !== "undefined") {
     window.addEventListener("scroll", scrolled, { passive: true, capture: true });
@@ -813,24 +810,19 @@ const marquee = (() => {
   }
   return {
     add(el: HTMLElement, shift: number) {
-      const item: Entry = { el, shift, touched: false, anim: null };
+      const item: Entry = { el, shift, anim: null };
       items.add(item);
       scrolled();
       return {
-        // A finger takes the title: it leaves the relay, and the relay goes on to the next title.
+        // The guest is dragging a title: the hint has done its job.
         grab() {
-          item.touched = true;
-          item.anim?.cancel();
-          inner(item).style.transform = "";
-          if (last === item) {
-            window.clearTimeout(handoff);
-            pass();
-          }
+          learned = true;
+          stop();
         },
         remove() {
+          window.clearTimeout(item.wait);
           item.anim?.cancel();
           items.delete(item);
-          if (last === item) last = null;
         },
       };
     },
@@ -838,7 +830,7 @@ const marquee = (() => {
 })();
 
 /**
- * One line, never "…": a long title fades at the edge, takes its turn in the relay (see `marquee`)
+ * One line, never "…": a long title fades at the edge, takes part in the drag hint (see `marquee`)
  * and can be dragged left and right with a finger. Up and down still scrolls the page, and a drag
  * never opens the song details; a plain tap still does.
  */
