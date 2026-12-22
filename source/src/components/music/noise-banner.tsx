@@ -1,5 +1,7 @@
 "use client";
 
+import type { MessageId } from "@/lib/messages-en";
+import { tr, useLang } from "@/lib/i18n";
 import { X } from "lucide-react"; // no design-system icon for a close cross yet
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
@@ -15,6 +17,7 @@ const SEEN = "kinsmusic_noise_banner_seen";
 
 /** Shown on the first visit only, and the X hides it right away. The report stays in the More tab. */
 export function NoiseBanner({ text, link, opens, scrollTo, className }: { text: string; link: string; opens: string; scrollTo?: string; className?: string }) {
+  useLang();
   const { setActive } = useTabs();
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -32,7 +35,7 @@ export function NoiseBanner({ text, link, opens, scrollTo, className }: { text: 
     <div className={className}>
     <div className="bg-accent-soft py-2.5 pr-2 pl-4 md:px-6">
     <div className="mx-auto flex w-full max-w-[430px] items-center gap-3 md:max-w-[1080px]">
-      <p className="min-w-0 flex-1 text-[14px] leading-5 font-semibold text-ink">{text}</p>
+      <p className="min-w-0 flex-1 text-[14px] leading-5 font-semibold text-ink">{tr(text as MessageId)}</p>
       <button
         type="button"
         onClick={() => {
@@ -46,9 +49,9 @@ export function NoiseBanner({ text, link, opens, scrollTo, className }: { text: 
         }}
         className="shrink-0 cursor-pointer text-[14px] leading-5 font-semibold whitespace-nowrap text-accent underline decoration-accent/40 underline-offset-[3px] hover:decoration-accent"
       >
-        {link}
+        {tr(link as MessageId)}
       </button>
-      <button type="button" onClick={() => setShow(false)} aria-label="Close" className="-ml-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-ink/70 hover:text-ink">
+      <button type="button" onClick={() => setShow(false)} aria-label={tr("common.close")} className="-ml-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-ink/70 hover:text-ink">
         <X className="size-[18px]" aria-hidden />
       </button>
     </div>

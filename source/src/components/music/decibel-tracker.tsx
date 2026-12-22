@@ -1,5 +1,6 @@
 "use client";
 
+import { T, tr, useLang } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/format";
 
@@ -7,14 +8,14 @@ import { cn } from "@/lib/format";
 const MAX_DB = 110;
 
 function describe(db: number) {
-  if (db < 50) return "Quiet";
-  if (db < 70) return "Conversation";
-  if (db < 85) return "Loud";
-  return "Very loud";
+  if (db < 50) return tr("db.quiet");
+  if (db < 70) return tr("db.talk");
+  if (db < 85) return tr("db.loud");
+  return tr("db.veryLoud");
 }
 
 /**
- * Part of the "Help us maintain policy noise levels and reduce harm to your neighbours" tile. Listens through the phone's microphone and shows an estimate of how loud it is
+ * Part of the tr("db.help") tile. Listens through the phone's microphone and shows an estimate of how loud it is
  * around the player, in decibels. Phone microphones are not calibrated, so the
  * number is a guide, not a measurement. Nothing is recorded or sent anywhere:
  * the level is worked out on the phone and thrown away.
@@ -22,7 +23,8 @@ function describe(db: number) {
 /** What one listen measured: the loudest moment, the average and how long it listened. */
 export type Reading = { peak: number; average: number; seconds: number };
 
-export function DecibelTracker({ className, title = "Help us maintain policy noise levels and reduce harm to your neighbours", onReading }: { className?: string; title?: string | null; onReading?: (reading: Reading) => void }) {
+export function DecibelTracker({ className, title = tr("db.help"), onReading }: { className?: string; title?: string | null; onReading?: (reading: Reading) => void }) {
+  useLang();
   const [db, setDb] = useState<number | null>(null);
   const [state, setState] = useState<"idle" | "listening" | "blocked">("idle");
   const stop = useRef<(() => void) | null>(null);
@@ -100,7 +102,7 @@ export function DecibelTracker({ className, title = "Help us maintain policy noi
       <div
         className="mt-3 h-3 overflow-hidden rounded-full bg-accent-tint"
         role="meter"
-        aria-label="Sound level in decibels"
+        aria-label={tr("db.label")}
         aria-valuemin={0}
         aria-valuemax={MAX_DB}
         aria-valuenow={level}
@@ -113,7 +115,7 @@ export function DecibelTracker({ className, title = "Help us maintain policy noi
       <p className="mt-4 text-[13px] leading-[18px] text-body">
         {state === "blocked"
           ? "The microphone is blocked. Allow it in your browser settings to help us detect noise levels."
-          : "Enabling uses your microphone to detect noise levels. Nothing is recorded."}
+          : tr("db.enableInfo")}
       </p>
       <button
         type="button"
@@ -122,7 +124,7 @@ export function DecibelTracker({ className, title = "Help us maintain policy noi
       >
         {state === "listening" ? "Stop" : "Enable microphone"}
       </button>
-      <p className="mt-3 text-[12px] leading-4 text-muted">An estimate from your phone&apos;s microphone, not an exact measurement.</p>
+      <p className="mt-3 text-[12px] leading-4 text-muted"><T k="db.estimate" /></p>
     </div>
   );
 }

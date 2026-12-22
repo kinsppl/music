@@ -1,10 +1,11 @@
 "use client";
+import { useLang } from "@/lib/i18n";
 
 import { Check, SquareArrowOutUpRight } from "lucide-react";
 import { useState } from "react";
 
 /** Copies the given web address to the clipboard (and falls back to the phone's share sheet if copying isn't allowed). */
-export function ShareButton({ className, title, url }: { className?: string; title: string; url: string }) {
+export function ShareButton({ className, title, url }: { className?: string; title: string; url: string }) {useLang();
   const [copied, setCopied] = useState(false);
 
   async function copy() {

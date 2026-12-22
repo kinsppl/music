@@ -1,5 +1,6 @@
 "use client";
 
+import { T, tr, useLang } from "@/lib/i18n";
 import { liveConfigured } from "./live-api";
 import { Lock, Music } from "lucide-react"; // no design-system icons for a music note or a lock yet
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -48,8 +49,9 @@ const REQUEST_GAP_MS = 5000;
  * that is shown on your tile in the queue. A heart circle beside the bar opens
  * the donation bottom sheet.
  */
-export function SongSearchBar(){return liveConfigured?<LiveSearchSheet/>:<PreviewSearch/>;}
+export function SongSearchBar(){useLang();return liveConfigured?<LiveSearchSheet/>:<PreviewSearch/>;}
 function PreviewSearch() {
+  useLang();
   const { setRequest } = useSongRequest();
   const { setActive } = useTabs();
   const [open, setOpen] = useState(false);
@@ -156,18 +158,18 @@ function PreviewSearch() {
                 {/* Step 2: an optional message. It plays as audio (text to voice) when the song is up next. Locked until the partner banners are viewed. */}
                 <div className="flex flex-col gap-2">
                   <p className="text-[14px] leading-5 font-semibold">
-                    Add a voice message <span className="font-normal text-muted">(optional)</span>
+                    <T k="vm.add" /> <span className="font-normal text-muted">(optional)</span>
                   </p>
                   <p className="text-[13px] leading-[18px] text-muted">Write a short text. It plays as audio when your song is up next.</p>
                   {voiceUnlocked ? (
                     <>
                       <label className="flex flex-col gap-1.5">
-                        <span className="sr-only">Your voice message</span>
+                        <span className="sr-only"><T k="vm.yours" /></span>
                         <textarea
                           value={note}
                           onChange={(event) => setNote(event.target.value.slice(0, NOTE_LIMIT))}
                           rows={2}
-                          placeholder="For my mom, she loves this one"
+                          placeholder={tr("vm.idea1")}
                           className="w-full resize-none rounded-2xl border border-line bg-white px-3.5 py-2.5 text-[16px] leading-6 outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-accent"
                         />
                         <span className="self-end text-[12px] leading-4 text-muted tabular-nums">
@@ -198,7 +200,7 @@ function PreviewSearch() {
                       sheet={<PrioritySheetContent key={round} unlocks="your voice message" cta="Unlock my voice message" onUnlock={() => setVoiceUnlocked(true)} />}
                     >
                       <Lock className="size-4" aria-hidden />
-                      Add a voice message
+                      <T k="vm.add" />
                     </BottomSheetTile>
                   )}
                 </div>
@@ -272,8 +274,8 @@ function PreviewSearch() {
               }}
               onFocus={() => setOpen(true)}
               onClick={() => setOpen(true)}
-              placeholder="Search and request a song"
-              aria-label="Search and request a song"
+              placeholder={tr("search.button")}
+              aria-label={tr("search.button")}
               enterKeyHint="search"
               className="min-w-0 flex-1 bg-transparent text-[19px] text-white outline-none placeholder:text-white/70"
             />

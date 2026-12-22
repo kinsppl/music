@@ -1,3 +1,4 @@
+import { T  } from "@/lib/i18n";
 import { Check } from "lucide-react"; // no design-system icon for this yet
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
@@ -32,7 +33,7 @@ export function LegalPage({ title, effective, summary, intro, sections, extra }:
 
         {/* The short version: what most people want to know, in plain words. */}
         <section className="flex flex-col gap-3" aria-labelledby="short">
-          <h2 id="short" className={H2}>The short version</h2>
+          <h2 id="short" className={H2}><T k="legal.short" /></h2>
           <div className="card flex flex-col gap-3 p-[22px]">
             {summary.map((line) => (
               <p key={line} className="flex gap-3 text-[15px] leading-[22px] text-body">
@@ -40,13 +41,13 @@ export function LegalPage({ title, effective, summary, intro, sections, extra }:
                 <span>{line}</span>
               </p>
             ))}
-            <p className="text-[13px] leading-[18px] text-muted">This summary helps you read the full text below. The full text is what applies.</p>
+            <p className="text-[13px] leading-[18px] text-muted"><T k="legal.summaryNote" /></p>
           </div>
         </section>
 
         {/* Jump to any part. */}
         <nav aria-labelledby="contents" className="flex flex-col gap-3">
-          <h2 id="contents" className={H2}>On this page</h2>
+          <h2 id="contents" className={H2}><T k="legal.onPage" /></h2>
           <div className="card flex flex-col divide-y divide-black/5 px-4 py-1">
             {sections.map((sec) => (
               <a key={sec.heading} href={`#${slug(sec.heading)}`} className="flex items-center justify-between gap-3 py-3 text-[15px] leading-[22px] font-medium text-ink">

@@ -1,4 +1,5 @@
 "use client";
+import { tr , useLang } from "@/lib/i18n";
 
 import { RoomMenu } from "@/components/music/admin-menu";
 import Image from "next/image";
@@ -30,7 +31,7 @@ export function HeroBanner({
   address: string;
   /** Shown only on the preview build (no server). */
   children: ReactNode;
-}) {
+}) {useLang();
   return (
     <RadioProvider>
       <Card className={className} venue={venue} address={address}>
@@ -48,7 +49,7 @@ const BUNNY_FADE =
 const BUNNY_SOFT =
   "[mask-image:linear-gradient(to_right,transparent,black_20%,black_80%,transparent),linear-gradient(to_bottom,transparent,black_18%)] [mask-composite:intersect] [-webkit-mask-composite:source-in]";
 
-function Bunny({ className }: { className?: string }) {
+function Bunny({ className }: { className?: string }) {useLang();
   return (
     <Image
       src="/preview/dj-bunny.webp"
@@ -72,7 +73,7 @@ function Card({
   venue: string;
   address: string;
   children: ReactNode;
-}) {
+}) {useLang();
   const { available } = useRadio();
   const { queue } = useLiveQueue();
   const place = queue?.session.venue || venue;
@@ -80,12 +81,12 @@ function Card({
   if (!available)
     return (
       <div className={cn(className, "flex items-stretch", NAVY)}>
-        <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 py-4 pl-4 text-white">
+        <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 py-4 ps-4 text-white">
           {children}
         </div>
         <Bunny
           className={cn(
-            "ml-2 w-[44%] max-w-[200px] shrink-0 self-end",
+            "ms-2 w-[44%] max-w-[200px] shrink-0 self-end",
             BUNNY_FADE,
           )}
         />
@@ -101,7 +102,7 @@ function Card({
   const circle = (c = "") => <RadioButton className={cn("size-12", c)} />;
   // Smaller bunny so the card is shorter. The video below keeps its 200px minimum (YouTube's rule).
   const bunny = <Bunny className={cn("w-[30%] max-w-[124px] shrink-0 self-end", BUNNY_FADE)} />;
-  const hint = <p className="self-center text-[14px] leading-5 font-semibold text-white/55">{queue?.playback?.paused_at ? "Paused" : "Starting the music…"}</p>;
+  const hint = <p className="self-center text-[14px] leading-5 font-semibold text-white/55">{queue?.playback?.paused_at ? tr("hero.paused") : tr("hero.starting")}</p>;
 
   // Design 1: classic navy banner, as it was. Bunny top right, circle and text on the left, player below.
   return (
@@ -109,7 +110,7 @@ function Card({
       {/* The host's ⋮: start or pause the queue for everyone (password). */}
       <RoomMenu />
       <div className="flex items-stretch">
-        <div className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 text-white">
+        <div className="flex min-w-0 flex-1 items-center gap-3 py-3 ps-4 text-white">
           {circle()}
           <div className="flex min-w-0 flex-col items-start gap-2">
             {pill}

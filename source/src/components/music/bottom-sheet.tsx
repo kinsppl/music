@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, useLang } from "@/lib/i18n";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { ChevronLeft, X } from "@/components/icons";
 
@@ -45,7 +46,7 @@ export function BottomSheetTile({
   children: ReactNode;
   /** Lets other code open the sheet by clicking the button (for example a hidden one). */
   triggerRef?: Ref<HTMLButtonElement>;
-}) {
+}) {useLang();
   const dialog = useRef<HTMLDialogElement>(null);
   const [back, setBack] = useState<(() => void) | null>(null);
   const register = useCallback((fn: (() => void) | null) => setBack(() => fn), []);
@@ -141,6 +142,7 @@ export function BottomSheetTile({
  * closes it, otherwise it springs back. This follows Apple's sheets: people expect to swipe down to dismiss.
  */
 export function SheetHeader({ onClose, back }: { onClose: () => void; back?: (() => void) | null }) {
+  useLang();
   const drag = useRef<{ y: number; t: number; dy: number; el: HTMLElement } | null>(null);
   const settle = (el: HTMLElement, to: string, done?: () => void) => {
     el.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)";
@@ -185,12 +187,12 @@ export function SheetHeader({ onClose, back }: { onClose: () => void; back?: (()
       }}
     >
       {back && (
-        <button type="button" onClick={back} aria-label="Back" className="absolute top-2 left-3 grid size-9 cursor-pointer place-items-center text-ink active:opacity-60">
+        <button type="button" onClick={back} aria-label="Back" className="absolute top-2 start-3 grid size-9 cursor-pointer place-items-center text-ink active:opacity-60">
           <ChevronLeft className="size-5" aria-hidden />
         </button>
       )}
       <span aria-hidden className="h-1.5 w-10 rounded-full bg-black/20" />
-      <button type="button" onClick={onClose} aria-label="Close" className="absolute top-2 right-3 grid size-9 cursor-pointer place-items-center text-ink active:opacity-60">
+      <button type="button" onClick={onClose} aria-label={tr("common.close")} className="absolute top-2 end-3 grid size-9 cursor-pointer place-items-center text-ink active:opacity-60">
         <X className="size-5" aria-hidden />
       </button>
     </div>

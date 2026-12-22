@@ -1,4 +1,5 @@
 "use client";
+import { tr , useLang } from "@/lib/i18n";
 import {useEffect,useRef,useState} from "react";
 import { hasConsent } from "@/components/music/consent";
 import { cleanTitle } from "@/lib/format";
@@ -12,7 +13,7 @@ export async function musicApi(path:string,body?:unknown,token?:string){if(!API)
 /** Song titles from YouTube, shown without "(Official Music Video)", "[Lyrics]", @handles and the like. */
 function cleanTitles<T>(v:T):T{if(Array.isArray(v))return v.map(cleanTitles) as T;if(v&&typeof v==="object"){const src=v as Record<string,unknown>;const o:Record<string,unknown>={};for(const k in src){const x=src[k];o[k]=k==="title"&&typeof x==="string"&&("video_id" in src||"channel_title" in src)?cleanTitle(x):cleanTitles(x);}return o as T;}return v;}
 type Turnstile={render:(el:HTMLElement,options:Record<string,unknown>)=>string;remove:(id:string)=>void;reset:(id:string)=>void};
-export function Verification({onToken,quiet=false}:{onToken:(token:string)=>void;quiet?:boolean}){
+export function Verification({onToken,quiet=false}:{onToken:(token:string)=>void;quiet?:boolean}){useLang();
  const ref=useRef<HTMLDivElement>(null);const callback=useRef(onToken);
  useEffect(()=>{callback.current=onToken;},[onToken]);
  useEffect(()=>{let id:string|undefined;let disposed=false;const get=()=> (window as unknown as {turnstile?:Turnstile}).turnstile;
@@ -69,7 +70,7 @@ export function useMyRequests(){
  // Signed in: today's free move ups, counted on the server.
  useEffect(()=>{if(!account.token||!API)return;musicApi("/api/extras/allowance",{guest_id:guestId()},account.token).then(d=>setMoveUpLeft(typeof d.move_up_left==="number"?d.move_up_left:0)).catch(()=>setMoveUpLeft(0));},[account.token]);
  function markMoved(id:string){try{const list=JSON.parse(localStorage.getItem(MOVED)||"[]") as string[];if(!list.includes(id))list.push(id);localStorage.setItem(MOVED,JSON.stringify(list.slice(-20)));window.dispatchEvent(new Event(MINE));}catch{}}
- async function moveUp(id:string,session?:string){if(!tokenRef.current)throw new Error("One moment, checking your connection…");try{await musicApi("/api/sessions/"+encodeURIComponent(sessionSlug())+"/requests",{priority_id:id,token:tokenRef.current,guest_id:guestId(),...(session?{priority_session:session}:{})},account.token||undefined);markMoved(id);if(!session)setMoveUpLeft(v=>v===null?v:Math.max(0,v-1));void refresh();}finally{setToken("");setRound(v=>v+1);}}
+ async function moveUp(id:string,session?:string){if(!tokenRef.current)throw new Error(tr("common.oneMoment"));try{await musicApi("/api/sessions/"+encodeURIComponent(sessionSlug())+"/requests",{priority_id:id,token:tokenRef.current,guest_id:guestId(),...(session?{priority_session:session}:{})},account.token||undefined);markMoved(id);if(!session)setMoveUpLeft(v=>v===null?v:Math.max(0,v-1));void refresh();}finally{setToken("");setRound(v=>v+1);}}
  // Paying $1 for a move up: Stripe's page, then back here, where the move up is finished.
  async function payMoveUp(id:string){sessionStorage.setItem(PENDING_MOVE,id);const d=await musicApi("/api/priority/checkout",{priority_id:id,guest_id:guestId(),return_url:location.href.split("#")[0]},account.token||undefined);location.assign(d.url);}
  useEffect(()=>{try{const url=new URL(location.href);const paid=url.searchParams.get("priority_session");const id=sessionStorage.getItem(PENDING_MOVE);if(!paid||!id)return;url.searchParams.delete("priority_session");history.replaceState(null,"",url.pathname+url.search);sessionStorage.removeItem(PENDING_MOVE);const tryMove=()=>{if(tokenRef.current)void moveUp(id,paid).catch(()=>{});else setTimeout(tryMove,300);};tryMove();}catch{}
