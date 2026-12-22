@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/format";
 import { tr, useLang } from "@/lib/i18n";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { ChevronLeft, X } from "@/components/icons";
@@ -40,6 +41,7 @@ export function BottomSheetTile({
   children,
   triggerRef,
   onOpen,
+  glass = false,
 }: {
   label: string;
   className?: string;
@@ -49,6 +51,8 @@ export function BottomSheetTile({
   triggerRef?: Ref<HTMLButtonElement>;
   /** Runs each time the sheet opens. */
   onOpen?: () => void;
+  /** Liquid glass sheet: see-through, blurred, for menus that sit on top of the page. */
+  glass?: boolean;
 }) {useLang();
   const dialog = useRef<HTMLDialogElement>(null);
   const [back, setBack] = useState<(() => void) | null>(null);
@@ -127,9 +131,9 @@ export function BottomSheetTile({
         onClick={(event) => {
           if (event.target === dialog.current) close();
         }}
-        className="fixed inset-x-0 top-auto bottom-0 m-0 outline-none max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] bg-app p-0 text-ink shadow-[0_-8px_40px_rgb(0_0_0/0.25)] backdrop:bg-black/45 md:inset-0 md:m-auto md:h-fit md:max-h-[88dvh] md:max-w-[560px] md:rounded-[28px]"
+        className={cn("fixed inset-x-0 top-auto bottom-0 m-0 outline-none max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] p-0 text-ink shadow-[0_-8px_40px_rgb(0_0_0/0.25)] md:inset-0 md:m-auto md:h-fit md:max-h-[88dvh] md:max-w-[560px] md:rounded-[28px]", glass ? "kp-glass-sheet backdrop:bg-black/25" : "bg-app backdrop:bg-black/45")}
       >
-        <SheetHeader onClose={close} back={back} />
+        <SheetHeader onClose={close} back={back} glass={glass} />
         <SheetGuard.Provider value={registerGuard}>
         <SheetBack.Provider value={register}>
           <div className="flex flex-col gap-8 px-4 pt-2 pb-[max(24px,env(safe-area-inset-bottom))]">{sheet}</div>
@@ -145,7 +149,7 @@ export function BottomSheetTile({
  * anywhere on it moves the sheet with the finger; letting go far enough (or with a quick flick)
  * closes it, otherwise it springs back. This follows Apple's sheets: people expect to swipe down to dismiss.
  */
-export function SheetHeader({ onClose, back }: { onClose: () => void; back?: (() => void) | null }) {
+export function SheetHeader({ onClose, back, glass = false }: { onClose: () => void; back?: (() => void) | null; glass?: boolean }) {
   useLang();
   const drag = useRef<{ y: number; t: number; dy: number; el: HTMLElement } | null>(null);
   const settle = (el: HTMLElement, to: string, done?: () => void) => {
@@ -160,7 +164,7 @@ export function SheetHeader({ onClose, back }: { onClose: () => void; back?: (()
   return (
     <div
       data-top-bar
-      className="sticky top-0 z-10 flex touch-none items-center justify-center bg-app/90 px-4 pt-3 pb-2 backdrop-blur-md select-none"
+      className={cn("sticky top-0 z-10 flex touch-none items-center justify-center px-4 pt-3 pb-2 select-none", glass ? "bg-transparent" : "bg-app/90 backdrop-blur-md")}
       onPointerDown={(e) => {
         const el = e.currentTarget.closest("dialog");
         if (!el || (e.target as HTMLElement).closest("button")) return;

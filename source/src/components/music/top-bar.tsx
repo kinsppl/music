@@ -1,11 +1,10 @@
 "use client";
 
 import { T, tr, useLang } from "@/lib/i18n";
-import { BookOpen, Check, Coins, Ellipsis, LogOut, MessageCircle, Palette, ShoppingBag, UserRound, Users } from "lucide-react"; // no design-system icons for these yet
+import { BookOpen, Check, Ellipsis, LogOut, UserRound } from "lucide-react"; // no design-system icons for these yet
 import { guestId, liveConfigured, musicApi, useGuestAccount } from "@/components/music/live-api";
 import { HeartOutline } from "@/components/icons";
 import { cn } from "@/lib/format";
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
 import { QrButton } from "@/components/music/qr-sheet";
@@ -13,6 +12,7 @@ import { LangButton } from "@/components/music/lang-sheet";
 import { RingButton } from "@/components/music/ring-button";
 import { useTabs } from "@/components/music/tabs-context";
 import { GLASS } from "@/components/music/glass";
+import { KinsSwitcher } from "@/components/music/kins-switcher";
 
 /*
  * The top bar from kinsppl.com: a round raised back button to kinsppl.com with the Kinsmusic
@@ -22,14 +22,6 @@ import { GLASS } from "@/components/music/glass";
 
 
 
-/** The other Kinsppl sites, first in the profile sheet. Brand names stay the same in every language. */
-const SITES = [
-  { name: "Kinsppl", href: "https://kinsppl.com/", bg: "bg-[#185FA5]", Icon: Users },
-  { name: "Kinshop", href: "https://shop.kinsppl.com/", bg: "bg-[#C2386B]", Icon: ShoppingBag },
-  { name: "Kinsocial", href: "https://social.kinsppl.com/", bg: "bg-[#0F6E56]", Icon: MessageCircle },
-  { name: "Kinsdesign", href: "https://design.kinsppl.com/", bg: "bg-[#534AB7]", Icon: Palette },
-  { name: "Kinscoin", href: "https://coin.kinsppl.com/", bg: "bg-[#A35A08]", Icon: Coins },
-] as const;
 
 /** The music tabs, as rows in the profile sheet. */
 const MENU = [
@@ -39,7 +31,7 @@ const MENU = [
 
 /**
  * The profile circle opens a bottom sheet, like every other menu on the page: Support us and the
- * tabs first, then a swipeable row of Kinsppl website tiles, then Get started (the animated ring button) for guests, or
+ * tabs first, then Get started (the animated ring button) for guests, or
  * Sign out once signed in, and the black Close last.
  */
 function Account() {
@@ -81,18 +73,6 @@ function Account() {
               );
             })}
           </div>
-          {/* The other Kinsppl websites: one solid-colour tile each, in a row that swipes sideways. About 2.5 tiles show, so the cut one hints at more.
-              The row runs edge to edge of the sheet; scroll-padding and the two spacers keep a 16px margin at rest, after each snap and at the end. */}
-          <nav aria-label="Kinsppl" className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto py-1 before:w-1.5 before:shrink-0 before:content-[''] after:w-1.5 after:shrink-0 after:content-['']">
-            {SITES.map(({ name, href, bg, Icon }) => (
-              <a key={name} href={href} className={cn("flex h-32 w-[118px] shrink-0 snap-start flex-col justify-between rounded-[20px] p-3 text-white active:opacity-80", bg)}>
-                <span className="grid size-10 place-items-center rounded-full bg-white/20">
-                  <Icon className="size-[22px]" strokeWidth={1.9} aria-hidden />
-                </span>
-                <span className="text-[16px] leading-5 font-semibold">{name}</span>
-              </a>
-            ))}
-          </nav>
           {signedIn ? (
             <>
               <p className="px-1 text-[13px] leading-[18px] text-muted">
@@ -138,12 +118,9 @@ export function TopBar({ tabs }: { tabs?: ReactNode }) {
   useLang();
   return (
     <header className="sticky top-0 z-[45] mx-auto flex w-full max-w-[1080px] items-center gap-2 pt-4 pb-1 max-sm:flex-wrap max-sm:justify-between max-sm:pb-0 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-3 md:pt-7 md:pb-0.5">
-      {/* Left: the Kinsmusic logo, which goes to the top of this page. The way to kinsppl.com is the Kinsppl tile in the profile sheet. */}
+      {/* Left: the Kinsmusic logo in a glass pill with a chevron: opens the Kins products switcher (sheet on phones, dropdown on desktop). */}
       <div className="flex h-12 shrink-0 items-center sm:justify-self-start md:h-[60px]">
-        <Link href="/" aria-label={tr("top.home")} className="shrink-0 rounded-md">
-          {/* eslint-disable-next-line @next/next/no-img-element -- a small static logo */}
-          <img src="/preview/brand/kinsmusic-wordmark-2.png" alt="Kinsmusic" width={115} height={18} className="h-[18px] w-auto max-[349px]:h-[15px] md:h-[21px]" />
-        </Link>
+        <KinsSwitcher />
       </div>
       {/* Padding gives the tab bar's shadow room inside the scrolling row; the negative margins keep the layout in place. */}
       {tabs ? (
