@@ -3,8 +3,7 @@
 // The globe button beside the QR button: opens a sheet to pick English, 한국어 or فارسی. Persian turns the page right to left.
 import { Check, Globe } from "lucide-react"; // no design-system globe icon yet
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
-import { GLASS } from "@/components/music/glass";
-import { cn } from "@/lib/format";
+import { TOP_CIRCLE } from "@/components/music/glass";
 import { LANGS, setLang, T, tr, useLang } from "@/lib/i18n";
 
 export function LangButton() {
@@ -12,7 +11,7 @@ export function LangButton() {
   return (
     <BottomSheetTile
       label={tr("top.lang")}
-      className={cn(GLASS, "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full sm:size-12 md:size-[60px]")}
+      className={TOP_CIRCLE}
       sheet={
         <div className="flex flex-col gap-3">
           <p className="text-[20px] leading-[26px] font-semibold"><T k="top.lang" /></p>

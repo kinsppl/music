@@ -11,7 +11,7 @@ import { QrButton } from "@/components/music/qr-sheet";
 import { LangButton } from "@/components/music/lang-sheet";
 import { RingButton } from "@/components/music/ring-button";
 import { useTabs } from "@/components/music/tabs-context";
-import { GLASS } from "@/components/music/glass";
+import { TOP_CIRCLE } from "@/components/music/glass";
 import { KinsSwitcher } from "@/components/music/kins-switcher";
 
 /*
@@ -53,7 +53,7 @@ function Account() {
     <BottomSheetTile
       label={tr("top.menu")}
       onOpen={onOpen}
-      className={cn(GLASS, "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full sm:size-12 md:size-[60px]")}
+      className={TOP_CIRCLE}
       sheet={
         <div className="flex flex-col gap-3">
           <p className="text-[20px] leading-[26px] font-semibold"><T k="top.menu" /></p>

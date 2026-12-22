@@ -4,8 +4,7 @@ import { T, tr, useLang } from "@/lib/i18n";
 // The QR button beside the profile circle: opens a sheet with the site's QR code, so a friend can scan it.
 import { QrCode } from "lucide-react"; // no design-system icon for a QR code yet
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
-import { GLASS } from "@/components/music/glass";
-import { cn } from "@/lib/format";
+import { TOP_CIRCLE } from "@/components/music/glass";
 
 /** https://music.kinsppl.com as a QR code (25x25 squares), drawn here so it stays sharp at any size. */
 const QR_SIZE = 25;
@@ -16,7 +15,7 @@ export function QrButton() {
   return (
     <BottomSheetTile
       label={tr("top.qr")}
-      className={cn(GLASS, "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full sm:size-12 md:size-[60px]")}
+      className={TOP_CIRCLE}
       sheet={
         <div className="flex flex-col items-center gap-3 land:flex-row land:justify-center land:gap-8">
           {/* Pure black on white, with a white quiet zone around it, so every camera reads it. */}

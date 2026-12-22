@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // its matching single chevron up, so both share one stroke style.
 import { ChevronUp, ChevronsDown } from "lucide-react";
 import { cn } from "@/lib/format";
-import { GLASS } from "@/components/music/glass";
+import { LIGHT_GLASS } from "@/components/music/glass";
 
 const NEAR_END = 120;
 
@@ -90,7 +90,7 @@ export function ScrollChevron({ scope, className }: { scope: "page" | "parent"; 
       type="button"
       onClick={go}
       aria-label={atEnd ? tr("scroll.top") : tr("scroll.next")}
-      className={cn(GLASS, "grid size-11 cursor-pointer place-items-center rounded-full transition-opacity duration-200 active:scale-95", moving && "pointer-events-none opacity-0", className)}
+      className={cn(LIGHT_GLASS, "grid size-11 cursor-pointer place-items-center rounded-full transition-opacity duration-200 active:scale-95", moving && "pointer-events-none opacity-0", className)}
     >
       {atEnd ? (
         <ChevronUp className="size-6" strokeWidth={2.25} aria-hidden />
