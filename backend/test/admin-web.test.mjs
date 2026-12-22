@@ -60,3 +60,38 @@ test('right password pauses and starts the queue for everyone', async () => {
     assert.deepEqual(calls.find(([n]) => n === 'room_pause')[1], {p_actor: 'website', p_slug: 'mel-lastman-square', p_pause: flag});
   }
 });
+test('location: right password saves a rounded spot and the OpenStreetMap place name', async () => {
+  const calls = [];
+  const f = async (u, o) => { const s = String(u); calls.push([s, o]);
+    if (s.includes('/rpc/admin_password_check')) return new Response('true');
+    if (s.includes('nominatim')) return new Response(JSON.stringify({name: 'Yonge-Dundas Square', address: {road: 'Yonge Street'}}));
+    if (s.includes('/rest/v1/sessions') && (!o?.method || o.method === 'GET')) return new Response(JSON.stringify([{id: RID, place: null, place_lat: null, place_lng: null}]));
+    return new Response(null, {status: 204}); };
+  const r = await adminWebRoute(req({password: 'secret-pass', action: 'location', slug: 'mel-lastman-square', lat: 43.656123, lng: -79.380456}), env, f, respond);
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).place, 'Yonge-Dundas Square');
+  const patch = calls.find(([, o]) => o?.method === 'PATCH');
+  const body = JSON.parse(patch[1].body);
+  assert.equal(body.place_lat, 43.6561); assert.equal(body.place_lng, -79.3805); assert.equal(body.place, 'Yonge-Dundas Square');
+  assert.ok(calls.find(([u]) => u.includes('nominatim'))[1].headers['user-agent'].includes('Kinsmusic'));
+});
+test('location: a small move keeps the name without asking OpenStreetMap again', async () => {
+  const calls = [];
+  const f = async (u, o) => { const s = String(u); calls.push(s);
+    if (s.includes('/rpc/admin_password_check')) return new Response('true');
+    if (s.includes('/rest/v1/sessions') && (!o?.method || o.method === 'GET')) return new Response(JSON.stringify([{id: RID, place: 'Mel Lastman Square', place_lat: 43.7676, place_lng: -79.4146}]));
+    return new Response(null, {status: 204}); };
+  const r = await adminWebRoute(req({password: 'secret-pass', action: 'location', slug: 'mel-lastman-square', lat: 43.7677, lng: -79.4147}), env, f, respond);
+  assert.equal((await r.json()).place, 'Mel Lastman Square');
+  assert.ok(!calls.some(u => u.includes('nominatim')));
+});
+test('location: wrong password and bad numbers are refused', async () => {
+  const {f} = fake();
+  assert.equal((await adminWebRoute(req({password: 'nope', action: 'location', slug: 'mel-lastman-square', lat: 1, lng: 1}), env, f, respond)).status, 401);
+  assert.equal((await adminWebRoute(req({password: 'secret-pass', action: 'location', slug: 'mel-lastman-square', lat: 999, lng: 1}), env, f, respond)).status, 400);
+});
+test('place name falls back to the street and area when the spot has no name', async () => {
+  const {placeName} = await import('../src/admin-web.mjs');
+  const f = async () => new Response(JSON.stringify({name: '', address: {road: 'Yonge Street', neighbourhood: 'Willowdale'}}));
+  assert.equal(await placeName(43.7, -79.4, f), 'Yonge Street, Willowdale');
+});

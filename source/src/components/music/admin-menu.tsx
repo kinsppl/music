@@ -1,5 +1,7 @@
 "use client";
 
+import { ListenButton, useRadio } from "@/components/music/radio";
+import { PauseFilled, PlayFilled } from "@/components/icons";
 import { T, tr, useLang } from "@/lib/i18n";
 // Owner controls on the website: a 3-dot menu on each waiting song, the History sheet (guest
 // requests by day, and archived auto songs). Every change asks for the admin password, which only
@@ -24,8 +26,136 @@ const words = (): Record<Action, { title: string; button: string; done: string }
   erase: { title: tr("admin.delete"), button: "Delete data", done: "Request and its message deleted" },
 });
 
-async function adminAction(password: string, action: Action, id: string) {
-  return musicApi("/api/admin/action", { password, action, id, slug: sessionSlug() });
+/**
+ * Host mode: once the admin PIN works on this phone, it is kept for this tab only (sessionStorage, cleared when the tab closes),
+ * so the host's big round button controls the show for everyone. The server still checks the PIN on every action.
+ */
+const HOST = "kinsmusic_host_pin";
+function rememberHost(pw: string) {
+  try {
+    sessionStorage.setItem(HOST, pw);
+  } catch {}
+  window.dispatchEvent(new Event(HOST));
+}
+function forgetHost() {
+  try {
+    sessionStorage.removeItem(HOST);
+  } catch {}
+  window.dispatchEvent(new Event(HOST));
+}
+export function useHostPin() {
+  const [pin, setPin] = useState<string | null>(null);
+  useEffect(() => {
+    const read = () => {
+      try {
+        setPin(sessionStorage.getItem(HOST));
+      } catch {
+        setPin(null);
+      }
+    };
+    read();
+    window.addEventListener(HOST, read);
+    return () => window.removeEventListener(HOST, read);
+  }, []);
+  return pin;
+}
+
+/**
+ * While the host is in host mode, this phone tells the server where the show is, so guests see the real place.
+ * Safari asks once for permission. It sends when it starts, when the phone moves about 100 m, and every 5 minutes
+ * so the "updated" time stays fresh. It stops when host mode ends or the tab closes.
+ */
+function useShareSpot(pin: string | null) {
+  useEffect(() => {
+    if (!pin || !("geolocation" in navigator)) return;
+    let last: { lat: number; lng: number; at: number } | null = null;
+    const id = navigator.geolocation.watchPosition(
+      (p) => {
+        const lat = p.coords.latitude, lng = p.coords.longitude, now = Date.now();
+        const moved = !last || metres(lat, lng, last.lat, last.lng) > 100;
+        if (!moved && last && now - last.at < 5 * 60_000) return;
+        last = { lat, lng, at: now };
+        adminAction(pin, "location", "", { lat, lng }).then(() => refreshQueue()).catch(() => {});
+      },
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 60_000, timeout: 30_000 },
+    );
+    return () => navigator.geolocation.clearWatch(id);
+  }, [pin]);
+}
+function metres(a1: number, o1: number, a2: number, o2: number) {
+  const r = Math.PI / 180, x = Math.sin((a2 - a1) * r / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin((o2 - o1) * r / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(x));
+}
+
+/**
+ * The round button on the bunny card.
+ * Host (PIN entered on this phone): play and pause the show for everyone; hold it to go back to the guest view.
+ * Everyone else in Live: headphones, to hear the show on this phone. Holding it for a moment opens the host PIN,
+ * so the host has a way in without a button that guests would see. In Mine: nothing yet (the personal player comes next).
+ */
+export function HeroControl({ mine }: { mine: boolean }) {useLang();
+  const pin = useHostPin();
+  const { queue } = useLiveQueue();
+  const paused = Boolean(queue?.playback?.paused_at);
+  const [asking, setAsking] = useState<Action | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { listening, toggle } = useRadio();
+  const hold = useRef<number | null>(null);
+  const held = useRef(false);
+  useShareSpot(pin);
+  if (mine) return null;
+  if (pin)
+    return (
+      <button
+        type="button"
+        aria-label={paused ? tr("host.start") : tr("host.pause")}
+        disabled={busy}
+        // Holding the host's button for 0.7 s leaves host mode: back to the guest's headphones.
+        onPointerDown={() => {
+          held.current = false;
+          if (hold.current) window.clearTimeout(hold.current);
+          hold.current = window.setTimeout(() => {
+            held.current = true;
+            // Clear any PIN sheet left from entering host mode, so going back to the guest view opens nothing.
+            setAsking(null);
+            forgetHost();
+          }, 700);
+        }}
+        onPointerUp={() => hold.current && window.clearTimeout(hold.current)}
+        onPointerLeave={() => hold.current && window.clearTimeout(hold.current)}
+        onContextMenu={(e) => e.preventDefault()}
+        onClick={async () => {
+          if (held.current) return;
+          // Starting the show also starts the sound on this phone (the one on the speaker), inside the tap, as phones require.
+          if (paused && !listening) toggle();
+          setBusy(true);
+          try {
+            await adminAction(pin, paused ? "resume" : "pause", "");
+            refreshQueue();
+          } catch {
+            // A wrong or changed PIN: leave host mode and ask again.
+            forgetHost();
+            setAsking(paused ? "resume" : "pause");
+          } finally {
+            setBusy(false);
+          }
+        }}
+        className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[#000d33] shadow-[0_2px_8px_rgb(0_0_0/0.35)] select-none [-webkit-touch-callout:none] active:scale-95 disabled:opacity-70"
+      >
+        {paused ? <PlayFilled aria-hidden className="size-[45%] translate-x-[6%]" /> : <PauseFilled aria-hidden className="size-[45%]" />}
+      </button>
+    );
+  return (
+    <>
+      <ListenButton className="size-12" onHold={() => setAsking(paused ? "resume" : "pause")} />
+      {asking && <PasswordSheet action={asking} id="" title="Everyone's queue and speakers follow this." onClose={() => setAsking(null)} onDone={() => {}} />}
+    </>
+  );
+}
+
+async function adminAction(password: string, action: Action | "location", id: string, extra: Record<string, number> = {}) {
+  return musicApi("/api/admin/action", { password, action, id, slug: sessionSlug(), ...extra });
 }
 
 /** A bottom sheet that asks for the admin password, then does the action. */
@@ -52,6 +182,7 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
     setError("");
     try {
       await adminAction(pw, action, id);
+      rememberHost(pw);
       refreshQueue();
       onDone();
       dialog.current?.close();
@@ -132,6 +263,8 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
 
 /** The 3-dot button on a waiting song, with its one-item menu. */
 export function SongMenu({ kind, id, title, onDark = false }: { kind: "request" | "auto" | "playing"; id: string; title: string; onDark?: boolean }) {useLang();
+  // Only the host sees the ⋮ on each song: guests can't skip, remove or archive, so they never see it.
+  const pin = useHostPin();
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
   const [done, setDone] = useState("");
@@ -156,6 +289,7 @@ export function SongMenu({ kind, id, title, onDark = false }: { kind: "request" 
     const t = window.setTimeout(() => setDone(""), 2600);
     return () => window.clearTimeout(t);
   }, [done]);
+  if (!pin) return null;
   return (
     <div ref={root} className="absolute top-1.5 end-1.5 z-20">
       <button type="button" aria-label={`More options for ${title}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={cn("grid size-8 cursor-pointer place-items-center rounded-full active:opacity-60", onDark ? "text-white/80" : "text-muted")}>
@@ -166,9 +300,17 @@ export function SongMenu({ kind, id, title, onDark = false }: { kind: "request" 
           <button
             type="button"
             role="menuitem"
-            onClick={() => {
+            onClick={async () => {
               setOpen(false);
-              setAsking(true);
+              // The host's PIN is already on this phone, so the action runs right away (the menu tap is the confirmation).
+              try {
+                await adminAction(pin, action, id);
+                refreshQueue();
+                setDone(words()[action].done);
+              } catch {
+                forgetHost();
+                setAsking(true);
+              }
             }}
             className={cn("flex w-full cursor-pointer items-center gap-2.5 px-4 py-3 text-start text-[15px] leading-5 font-medium whitespace-nowrap", action === "remove" ? "text-bad" : "text-ink")}
           >

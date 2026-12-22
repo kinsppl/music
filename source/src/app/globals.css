@@ -811,3 +811,9 @@ dialog.kp-dialog::backdrop {
 .kp-marquee:dir(rtl) {
   mask-image: linear-gradient(270deg, #000 calc(100% - 18px), transparent);
 }
+
+
+/* Liquid glass bottom sheet (the Kins products switcher): see-through white over a strong blur, with a lit top edge. */
+.kp-glass-sheet{background:rgb(248 248 252/.72);-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);box-shadow:inset 0 1px 0 rgb(255 255 255/.85),0 -8px 40px rgb(0 0 0/.22)}
+/* The logo pill on the light page: the glass pill, lighter, so the navy wordmark stays clear. */
+.kp-glass-light{background:rgb(255 255 255/.55)!important;border-color:rgb(255 255 255/.9)!important;box-shadow:inset 1.5px 1.5px 1px rgb(255 255 255/.9),inset -1px -1px 1px rgb(255 255 255/.5),0 2px 10px rgb(0 13 51/.12)!important}

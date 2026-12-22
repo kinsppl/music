@@ -1,7 +1,8 @@
 "use client";
 
 import { T, tr , useLang } from "@/lib/i18n";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Verification } from "@/components/music/live-api";
 import { ArrowUpFilled } from "@/components/icons";
 
 /** Price of one move up, in dollars (CAD). */
@@ -12,8 +13,11 @@ export const MOVE_UP_PRICE = 1;
  * Signed in with today's free move up left: tr("move.free"). Otherwise: pay $1 through Stripe.
  * Not signed in: a card that offers 1 free move up a day with a free account.
  */
-export function MoveUpSheet({ title, signedIn, freeLeft, onMove, onPay, onSignUp }: { title: string; signedIn: boolean; freeLeft: number | null; onMove: () => Promise<void>; onPay: () => Promise<void>; onSignUp: () => void }) {useLang();
+export function MoveUpSheet({ title, signedIn, freeLeft, onMove, onPay, onSignUp }: { title: string; signedIn: boolean; freeLeft: number | null; onMove: (check?: string) => Promise<void>; onPay: () => Promise<void>; onSignUp: () => void }) {useLang();
   const [busy, setBusy] = useState(false);
+  // The free move up needs Cloudflare's check. It starts only when the guest taps, and shows a box only if Cloudflare wants a tap.
+  const [checking, setChecking] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [status, setStatus] = useState("");
   const free = signedIn && (freeLeft ?? 0) > 0;
   async function go(event: React.MouseEvent<HTMLButtonElement>) {
@@ -23,8 +27,10 @@ export function MoveUpSheet({ title, signedIn, freeLeft, onMove, onPay, onSignUp
     setStatus("");
     try {
       if (free) {
-        await onMove();
-        dialog?.close();
+        dialogRef.current = dialog;
+        setChecking(true);
+        setStatus(tr("move.checking"));
+        return;
       } else await onPay();
     } catch (e) {
       setStatus(e instanceof Error ? e.message : tr("common.tryAgain"));
@@ -51,6 +57,21 @@ export function MoveUpSheet({ title, signedIn, freeLeft, onMove, onPay, onSignUp
         <ArrowUpFilled className="size-5" />
         {free ? tr("move.free") : tr("pay.withStripe", { price: MOVE_UP_PRICE })}
       </button>
+      {checking && (
+        <Verification
+          quiet
+          onToken={(t) => {
+            if (!t) return;
+            setChecking(false);
+            setStatus("");
+            setBusy(true);
+            onMove(t)
+              .then(() => dialogRef.current?.close())
+              .catch((e) => setStatus(e instanceof Error ? e.message : tr("common.tryAgain")))
+              .finally(() => setBusy(false));
+          }}
+        />
+      )}
       <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>
       {!signedIn && (
         <div className="kp-card flex flex-col gap-3">
