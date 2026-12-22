@@ -623,21 +623,20 @@ function AddSongTile({ now = false, paused = false, number }: { now?: boolean; p
       <span aria-hidden data-step className={cn("relative z-10 mt-7 grid size-6 shrink-0 place-items-center rounded-full border-2 border-accent text-[11px] leading-none font-semibold tabular-nums", now ? "bg-accent text-white" : "bg-white text-accent")}>
         {number ?? <Plus className="size-3.5" strokeWidth={3} />}
       </span>
-      <button type="button" onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className="card flex min-w-0 flex-1 cursor-pointer items-start gap-3 border-2 border-accent/35 p-3 text-left">
-        {/* Same size as a song tile: the 16:9 picture spot, two title lines, then the pill row. */}
-        <span className="grid aspect-video w-[112px] shrink-0 place-items-center rounded-xl bg-accent-tint text-accent">
-          <Plus className="size-8" aria-hidden />
+      {/* While the voice ad plays here, this is number 1: a filled tile, like the song playing now. */}
+      <button type="button" onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className={cn("card flex min-w-0 flex-1 cursor-pointer items-start gap-3 border-2 p-3 text-left", now ? "border-accent bg-accent! text-white" : "border-accent/35")}>
+        {/* Same size as a song tile: the 16:9 picture spot, then the moving bars under it while it plays. */}
+        <span className="flex shrink-0 flex-col items-center gap-1.5">
+          <span className="grid aspect-video w-[112px] place-items-center rounded-xl bg-accent-tint text-accent">
+            <Plus className="size-8" aria-hidden />
+          </span>
+          {now && !paused && <MiniBars />}
         </span>
+        {/* Each line fits on one line on a 360 px phone, with no "…". */}
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="line-clamp-2 text-[15px] leading-5 font-semibold text-ink">Search and request a song</span>
-          <span className="block truncate text-[13px] leading-4 text-muted">Add yours to the queue</span>
+          <span className={cn("text-[15px] leading-5 font-semibold whitespace-nowrap", now ? "text-white" : "text-ink")}>Request a song</span>
+          <span className={cn("text-[13px] leading-4 whitespace-nowrap", now ? "text-white/75" : "text-muted")}>Join the queue</span>
           <span className="mt-0.5 flex items-center">
-            {now && (
-              <span className={cn("mr-1.5 flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] leading-4 font-semibold tracking-[0.04em] uppercase", PILL_STYLE.Playing)}>
-                {!paused && <MiniBars />}
-                {paused ? "Paused" : "Playing"}
-              </span>
-            )}
             <span className="rounded-full bg-[#e3f5e8] px-2 py-0.5 text-[11px] leading-4 font-semibold tracking-[0.04em] text-[#1d6b34] uppercase">Free</span>
           </span>
         </span>
@@ -740,14 +739,17 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
       {song.admin && <SongMenu kind={song.admin.kind} id={song.admin.id} title={song.title} onDark={current} />}
       {/* YouTube's own "Up next" layout: the wide video picture on the left, the title (up to 2 lines) and channel beside it. Tapping it opens the song's details. */}
       <BottomSheetTile label={`${song.title}. Opens the song details`} className="flex w-full cursor-pointer items-start gap-3 text-left" sheet={<SongDetails song={song} playsAt={playsAt} label={label} status={status} />}>
-        <VideoThumb cover={song.cover} seconds={song.seconds} progress={current ? song.progress : undefined} dim={auto} />
+        {/* The song playing now: the moving bars sit under its picture (they stop while the room is paused). */}
+        <span className="flex shrink-0 flex-col items-center gap-1.5">
+          <VideoThumb cover={song.cover} seconds={song.seconds} progress={current ? song.progress : undefined} dim={auto} />
+          {current && !song.paused && <MiniBars />}
+        </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className={cn("line-clamp-2 text-[15px] leading-5 font-semibold", current && "text-white", song.admin && "pr-6")}>{song.title}</span>
           <span className={cn("block truncate text-[13px] leading-4", current ? "text-white/75" : "text-muted")}>{song.artist}</span>
           <span className="mt-0.5 flex items-center justify-between gap-2">
             {/* The status as a pill: Playing and a new request stand out, the rest are quieter. */}
             <span onClick={auto ? (e) => { e.preventDefault(); e.stopPropagation(); window.dispatchEvent(new Event("kinsmusic:open-auto")); } : undefined} className={cn("flex min-w-0 items-center gap-1.5 truncate rounded-full px-2 py-0.5 text-[11px] leading-4 font-semibold tracking-[0.04em] uppercase", PILL_STYLE[status], auto && "cursor-pointer")}>
-              {current && !song.paused && <MiniBars />}
               {label}
               {/* Auto: the pill opens a short sheet that says what auto songs are. */}
               {auto && <Info aria-hidden className="size-3 shrink-0" strokeWidth={2.75} />}
