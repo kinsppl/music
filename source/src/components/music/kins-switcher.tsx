@@ -22,7 +22,7 @@ const PRODUCTS: Product[] = [
   { name: "Kinsocial", href: "https://social.kinsppl.com/" },
   { name: "Kinspuzzle", href: "https://puzzle.kinsppl.com/" },
   { name: "Kinscoin", href: "https://coin.kinsppl.com/" },
-  { name: "Affiliate", href: "https://affiliate.kinsppl.com/" },
+  { name: "Kinship", href: "https://kinship.kinsppl.com/" },
 ];
 
 /*
@@ -91,10 +91,10 @@ function Shape({ name }: { name: string }) {
           <path d="M14 22h8" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".45" />
         </svg>
       );
-    case "Affiliate": // two linked rings: one person brings the next
+    case "Kinship": // two people whose bodies join into one heart
       return (
         <svg viewBox="0 0 60 60" className="size-full">
-          <defs><linearGradient id={`${id}-a`} gradientUnits="userSpaceOnUse" x1="30" y1="13" x2="30" y2="47"><stop offset="0" stopColor="#ffc98a"/><stop offset="1" stopColor="#e8720c"/></linearGradient><linearGradient id={`${id}-b`} gradientUnits="userSpaceOnUse" x1="30" y1="13" x2="30" y2="47"><stop offset="0" stopColor="#ff9d52"/><stop offset="1" stopColor="#b34700"/></linearGradient></defs><circle cx="21" cy="30" r="13" fill="none" stroke={`url(#${id}-a)`} strokeWidth="8"/><circle cx="39" cy="30" r="13" fill="none" stroke={`url(#${id}-b)`} strokeWidth="8"/><path d="M22.1 17.05A13 13 0 0 1 33.9 28.4" fill="none" stroke={`url(#${id}-a)`} strokeWidth="8"/><path d="M11.500 25a10.500 10.500 0 0 1 7-5.500" fill="none" stroke="#fff" strokeWidth="2.500" strokeLinecap="round" opacity=".5"/>
+          <defs><radialGradient id={`${id}-a`} cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#ffd0a1"/><stop offset="1" stopColor="#e8720c"/></radialGradient></defs><circle cx="17.5" cy="11.5" r="7.5" fill={`url(#${id}-a)`}/><defs><radialGradient id={`${id}-b`} cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#ffb27a"/><stop offset="1" stopColor="#c2570c"/></radialGradient></defs><circle cx="42.5" cy="11.5" r="7.5" fill={`url(#${id}-b)`}/><defs><linearGradient id={`${id}-c`} gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="36" y2="56"><stop offset="0" stopColor="#ffb066"/><stop offset="1" stopColor="#e8720c"/></linearGradient></defs><defs><linearGradient id={`${id}-d`} gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="36" y2="56"><stop offset="0" stopColor="#ff9450"/><stop offset="1" stopColor="#b34700"/></linearGradient></defs><path d="M30 56C16 47.500 6 39.500 6 31c0-6.500 5-10.500 11-10.500 6 0 10.500 3.500 13 8.500z" fill={`url(#${id}-c)`}/><path d="M30 56c14-8.500 24-16.500 24-25 0-6.500-5-10.500-11-10.500-6 0-10.500 3.500-13 8.500z" fill={`url(#${id}-d)`}/><path d="M11 30c.5-3 2.500-4.700 5.500-5" fill="none" stroke="#fff" strokeWidth="2.500" strokeLinecap="round" opacity=".5"/>
         </svg>
       );
     default:
