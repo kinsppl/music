@@ -344,7 +344,11 @@
 "mine.makeOwn": "나만의 대기열 만들기",
 "mine.ownQueue": "나만의 대기열",
 "mine.empty": "대기열이 비어 있어요",
-"mine.emptyHint": "아래에서 검색해 첫 곡을 추가하세요."
+"mine.emptyHint": "아래에서 검색해 첫 곡을 추가하세요.",
+"listen.start": "이 휴대폰으로 듣기",
+"listen.stop": "이 휴대폰에서 듣기 멈추기",
+"host.pause": "모두에게 공연 일시정지",
+"host.start": "모두에게 공연 시작"
 },
 "fa": {
 "top.back": "بازگشت به Kinsppl",
@@ -691,6 +695,10 @@
 "mine.makeOwn": "صف خودتان را بسازید",
 "mine.ownQueue": "صف شخصی شما",
 "mine.empty": "صف شما خالی است",
-"mine.emptyHint": "برای افزودن اولین آهنگ، پایین جستجو کنید."
+"mine.emptyHint": "برای افزودن اولین آهنگ، پایین جستجو کنید.",
+"listen.start": "گوش دادن روی این گوشی",
+"listen.stop": "توقف پخش روی این گوشی",
+"host.pause": "توقف اجرا برای همه",
+"host.start": "شروع اجرا برای همه"
 }
 }

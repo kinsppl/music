@@ -1,7 +1,8 @@
 "use client";
 import { tr , useLang } from "@/lib/i18n";
 
-import { RoomMenu } from "@/components/music/admin-menu";
+import { HeroControl } from "@/components/music/admin-menu";
+import { useMode } from "@/lib/mode";
 import Image from "next/image";
 import { type ReactNode } from "react";
 import { useLiveQueue } from "@/components/music/live-api";
@@ -74,6 +75,7 @@ function Card({
   address: string;
   children: ReactNode;
 }) {useLang();
+  const mode = useMode();
   const { available } = useRadio();
   const { queue } = useLiveQueue();
   const place = queue?.session.venue || venue;
@@ -99,7 +101,7 @@ function Card({
     </a>
   );
   const pill = <ModeToggle live={Boolean(queue)} paused={Boolean(queue?.playback?.paused_at)} />;
-  const circle = (c = "") => <RadioButton className={cn("size-12", c)} />;
+  const circle = () => <HeroControl mine={mode === "mine"} />;
   // Smaller bunny so the card is shorter. The video below keeps its 200px minimum (YouTube's rule).
   const bunny = <Bunny className={cn("w-[30%] max-w-[124px] shrink-0 self-end", BUNNY_FADE)} />;
   const hint = <p className="self-center text-[14px] leading-5 font-semibold text-white/55">{queue?.playback?.paused_at ? tr("hero.paused") : tr("hero.starting")}</p>;
@@ -107,8 +109,6 @@ function Card({
   // Design 1: classic navy banner, as it was. Bunny top right, circle and text on the left, player below.
   return (
     <div className={cn(className, "relative flex flex-col", NAVY)}>
-      {/* The host's ⋮: start or pause the queue for everyone (password). */}
-      <RoomMenu />
       <div className="flex items-stretch">
         <div className="flex min-w-0 flex-1 items-center gap-3 py-3 ps-4 text-white">
           {circle()}

@@ -1,4 +1,5 @@
 "use client";
+import { Headphones } from "lucide-react"; // no design-system headphones icon yet
 import { setMode, useMode } from "@/lib/mode";
 import { tr , useLang } from "@/lib/i18n";
 
@@ -515,6 +516,47 @@ export function LiveButton({ live = true }: { live?: boolean }) {useLang();
         )}
       />
       {live ? tr("hero.live") : tr("hero.offline")}
+    </button>
+  );
+}
+
+/**
+ * Headphones: hear the live show on this phone (guests). Icon only, so the venue name keeps its room; the label is for screen readers.
+ * On: blue circle with white headphones. Holding it for 0.7 s calls onHold (the host's way in).
+ */
+export function ListenButton({ className, onHold }: { className?: string; onHold?: () => void }) {useLang();
+  const { available, listening, toggle } = useRadio();
+  const timer = useRef<number | null>(null);
+  const held = useRef(false);
+  if (!available) return null;
+  const clear = () => {
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = null;
+  };
+  return (
+    <button
+      type="button"
+      aria-pressed={listening}
+      aria-label={listening ? tr("listen.stop") : tr("listen.start")}
+      onPointerDown={() => {
+        held.current = false;
+        clear();
+        if (onHold) timer.current = window.setTimeout(() => { held.current = true; onHold(); }, 700);
+      }}
+      onPointerUp={clear}
+      onPointerLeave={clear}
+      onContextMenu={(e) => e.preventDefault()}
+      onClick={() => {
+        if (held.current) return;
+        toggle();
+      }}
+      className={cn(
+        "grid shrink-0 cursor-pointer place-items-center rounded-full shadow-[0_2px_8px_rgb(0_0_0/0.35)] transition-colors select-none [-webkit-touch-callout:none] active:scale-95",
+        listening ? "bg-[#3d6fff] text-white" : "bg-white text-[#000d33]",
+        className,
+      )}
+    >
+      <Headphones aria-hidden className="size-[46%]" strokeWidth={2.2} />
     </button>
   );
 }

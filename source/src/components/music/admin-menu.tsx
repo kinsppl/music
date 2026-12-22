@@ -1,5 +1,7 @@
 "use client";
 
+import { ListenButton } from "@/components/music/radio";
+import { PauseFilled, PlayFilled } from "@/components/icons";
 import { T, tr, useLang } from "@/lib/i18n";
 // Owner controls on the website: a 3-dot menu on each waiting song, the History sheet (guest
 // requests by day, and archived auto songs). Every change asks for the admin password, which only
@@ -23,6 +25,85 @@ const words = (): Record<Action, { title: string; button: string; done: string }
   resume: { title: tr("admin.start"), button: "Start queue", done: "Queue started for everyone" },
   erase: { title: tr("admin.delete"), button: "Delete data", done: "Request and its message deleted" },
 });
+
+/**
+ * Host mode: once the admin PIN works on this phone, it is kept for this tab only (sessionStorage, cleared when the tab closes),
+ * so the host's big round button controls the show for everyone. The server still checks the PIN on every action.
+ */
+const HOST = "kinsmusic_host_pin";
+function rememberHost(pw: string) {
+  try {
+    sessionStorage.setItem(HOST, pw);
+  } catch {}
+  window.dispatchEvent(new Event(HOST));
+}
+function forgetHost() {
+  try {
+    sessionStorage.removeItem(HOST);
+  } catch {}
+  window.dispatchEvent(new Event(HOST));
+}
+export function useHostPin() {
+  const [pin, setPin] = useState<string | null>(null);
+  useEffect(() => {
+    const read = () => {
+      try {
+        setPin(sessionStorage.getItem(HOST));
+      } catch {
+        setPin(null);
+      }
+    };
+    read();
+    window.addEventListener(HOST, read);
+    return () => window.removeEventListener(HOST, read);
+  }, []);
+  return pin;
+}
+
+/**
+ * The round button on the bunny card.
+ * Host (PIN entered on this phone): play and pause the show for everyone.
+ * Everyone else in Live: headphones, to hear the show on this phone. Holding it for a moment opens the host PIN,
+ * so the host has a way in without a button that guests would see. In Mine: nothing yet (the personal player comes next).
+ */
+export function HeroControl({ mine }: { mine: boolean }) {useLang();
+  const pin = useHostPin();
+  const { queue } = useLiveQueue();
+  const paused = Boolean(queue?.playback?.paused_at);
+  const [asking, setAsking] = useState<Action | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (mine) return null;
+  if (pin)
+    return (
+      <button
+        type="button"
+        aria-label={paused ? tr("host.start") : tr("host.pause")}
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            await adminAction(pin, paused ? "resume" : "pause", "");
+            refreshQueue();
+          } catch {
+            // A wrong or changed PIN: leave host mode and ask again.
+            forgetHost();
+            setAsking(paused ? "resume" : "pause");
+          } finally {
+            setBusy(false);
+          }
+        }}
+        className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[#000d33] shadow-[0_2px_8px_rgb(0_0_0/0.35)] active:scale-95 disabled:opacity-70"
+      >
+        {paused ? <PlayFilled aria-hidden className="size-[45%] translate-x-[6%]" /> : <PauseFilled aria-hidden className="size-[45%]" />}
+      </button>
+    );
+  return (
+    <>
+      <ListenButton className="size-12" onHold={() => setAsking(paused ? "resume" : "pause")} />
+      {asking && <PasswordSheet action={asking} id="" title="Everyone's queue and speakers follow this." onClose={() => setAsking(null)} onDone={() => {}} />}
+    </>
+  );
+}
 
 async function adminAction(password: string, action: Action, id: string) {
   return musicApi("/api/admin/action", { password, action, id, slug: sessionSlug() });
@@ -52,6 +133,7 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
     setError("");
     try {
       await adminAction(pw, action, id);
+      rememberHost(pw);
       refreshQueue();
       onDone();
       dialog.current?.close();
