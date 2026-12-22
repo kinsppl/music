@@ -10,6 +10,7 @@ import { ChevronDown } from "lucide-react"; // no design-system chevron-down yet
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
+import { GLASS } from "@/components/music/glass";
 import { cn } from "@/lib/format";
 import { T, tr, useLang } from "@/lib/i18n";
 
@@ -116,9 +117,9 @@ function Logo({ p, size }: { p: Product; size: string }) {
 /** One product: its 3D logo as it is, the name under it. */
 function Item({ p, compact = false }: { p: Product; compact?: boolean }) {
   return (
-    <a href={p.href} className="flex w-[calc((100%-16px)/3)] flex-col items-center gap-2 rounded-[18px] px-1 py-2.5 hover:bg-black/[0.04] active:opacity-60">
+    <a href={p.href} className="flex w-[calc((100%-16px)/3)] flex-col items-center gap-2 rounded-[18px] px-1 py-2.5 hover:bg-white/10 active:opacity-60">
       <Logo p={p} size={compact ? "size-12" : "size-[60px]"} />
-      <span className="text-[14px] leading-[18px] font-semibold text-ink">{p.name}</span>
+      <span className="text-[14px] leading-[18px] font-semibold text-white">{p.name}</span>
     </a>
   );
 }
@@ -134,14 +135,15 @@ function Grid({ compact = false }: { compact?: boolean }) {
   );
 }
 
-const PILL = "glass-pill relative h-11! gap-1.5! ps-3.5! pe-2.5! text-ink!";
+/** The same dark glass as the round buttons on the right. */
+const PILL = cn(GLASS, "flex h-11 shrink-0 items-center gap-1.5 rounded-full ps-3.5 pe-2.5 cursor-pointer");
 
 function Face() {
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- a small static logo */}
       <img src="/preview/brand/kinsmusic-wordmark-2.png" alt="Kinsmusic" width={115} height={18} className="h-[17px] w-auto max-[349px]:h-[14px] md:h-[19px]" />
-      <ChevronDown aria-hidden className="size-[18px] text-[#000d33]/70" strokeWidth={2.4} />
+      <ChevronDown aria-hidden className="size-[18px] text-white" strokeWidth={2.4} />
     </>
   );
 }
@@ -157,7 +159,7 @@ export function KinsSwitcher() {useLang();
   }, []);
   if (desktop) return <Dropdown />;
   return (
-    <BottomSheetTile glass label={tr("kins.title")} className={cn(PILL, "kp-glass-light cursor-pointer")} sheet={<SheetBody />}>
+    <BottomSheetTile glass label={tr("kins.title")} className={PILL} sheet={<SheetBody />}>
       <Face />
     </BottomSheetTile>
   );
@@ -199,13 +201,13 @@ function Dropdown() {
           const r = e.currentTarget.getBoundingClientRect();
           setPos({ top: r.bottom + 10, left: r.left });
           setOpen((v) => !v);
-        }} className={cn(PILL, "kp-glass-light cursor-pointer")}>
+        }} className={PILL}>
         <Face />
       </button>
       {open &&
         pos &&
         createPortal(
-          <div ref={panel} style={{ top: pos.top, left: pos.left }} className="kp-glass-sheet fixed z-[60] w-[360px] rounded-[24px] bg-[rgb(248_248_252/0.9)]! p-3">
+          <div ref={panel} style={{ top: pos.top, left: pos.left }} className="kp-glass-sheet fixed z-[60] w-[360px] rounded-[24px] p-3">
             <Grid compact />
           </div>,
           document.body,

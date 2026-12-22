@@ -199,8 +199,8 @@ export function SheetHeader({ onClose, back, glass = false }: { onClose: () => v
           <ChevronLeft className="size-5" aria-hidden />
         </button>
       )}
-      <span aria-hidden className="h-1.5 w-10 rounded-full bg-black/20" />
-      <button type="button" onClick={onClose} aria-label={tr("common.close")} className="absolute top-2 end-3 grid size-9 cursor-pointer place-items-center text-ink active:opacity-60">
+      <span aria-hidden className={cn("h-1.5 w-10 rounded-full", glass ? "bg-white/45" : "bg-black/20")} />
+      <button type="button" onClick={onClose} aria-label={tr("common.close")} className={cn("absolute top-2 end-3 grid size-9 cursor-pointer place-items-center active:opacity-60", glass ? "text-white" : "text-ink")}>
         <X className="size-5" aria-hidden />
       </button>
     </div>
