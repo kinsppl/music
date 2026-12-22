@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { ScrollChevron } from "@/components/music/scroll-chevron";
 import { SiteFooter } from "@/components/music/site-footer";
 import type { ReactNode } from "react";
-import { GLASS } from "@/components/music/glass";
+import { TOP_CIRCLE } from "@/components/music/glass";
 
 // The shared layout for the Privacy Policy and Terms of Service: a short summary, a list of sections
 // to jump to, the full text in the page's white cards, the scroll chevron and a simple footer.
@@ -23,7 +23,7 @@ export function LegalPage({ title, effective, summary, intro, sections, extra }:
     <main className="min-h-dvh bg-app px-4 pb-20" style={{ "--color-accent": "#2e4b91", "--color-accent-tint": "#ebf1fb" } as React.CSSProperties}>
       {/* The top bar: the round back chevron and the title of this page (as Apple's navigation bars do). */}
       <div data-top-bar className="sticky top-0 z-20 -mx-4 flex items-center gap-3 bg-app/90 px-4 py-3 backdrop-blur-md">
-        <Link href="/" aria-label="Back to Kinsmusic" className={`${GLASS} grid size-11 shrink-0 place-items-center rounded-full`}>
+        <Link href="/" aria-label="Back to Kinsmusic" className={TOP_CIRCLE}>
           <ChevronLeft className="size-6" aria-hidden />
         </Link>
         <h1 className="text-[20px] leading-[26px] font-semibold tracking-[-0.02em] text-ink">{title}</h1>
