@@ -4,6 +4,10 @@
 /*  Design tokens — from the "Kinsperson Phase 1 Screens" design.             */
 /* -------------------------------------------------------------------------- */
 
+/* A phone held sideways (landscape, 640 px or wider, below the laptop size): the two-column layout,
+   in every browser. Chrome's side toolbar leaves less width than Safari, so width alone is not enough. */
+@custom-variant land (@media (orientation: landscape) and (min-width: 640px) and (max-width: 1023.98px));
+
 @theme {
   /*
    * iOS systemGroupedBackground / secondarySystemGroupedBackground — chosen
