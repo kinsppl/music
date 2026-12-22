@@ -812,12 +812,9 @@ dialog.kp-dialog::backdrop {
   mask-image: linear-gradient(270deg, #000 calc(100% - 18px), transparent);
 }
 
-/* The host's volume slider on the navy card: a thin glass track, white fill up to the value (--v), white thumb. */
-.kp-vol{appearance:none;-webkit-appearance:none;height:20px;background:transparent;cursor:pointer;touch-action:none}
-.kp-vol::-webkit-slider-runnable-track{height:4px;border-radius:9999px;background:linear-gradient(90deg,#fff var(--v),rgb(255 255 255/.28) var(--v))}
-.kp-vol::-moz-range-track{height:4px;border-radius:9999px;background:rgb(255 255 255/.28)}
-.kp-vol::-moz-range-progress{height:4px;border-radius:9999px;background:#fff}
-.kp-vol::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:9999px;background:#fff;box-shadow:0 1px 4px rgb(0 0 0/.35)}
-.kp-vol::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:9999px;background:#fff;box-shadow:0 1px 4px rgb(0 0 0/.35)}
-.kp-vol:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:9999px}
-[dir="rtl"] .kp-vol::-webkit-slider-runnable-track{background:linear-gradient(270deg,#fff var(--v),rgb(255 255 255/.28) var(--v))}
+/* The host's volume slider: the visible fill is drawn by the page; this invisible range input on top takes the drags and keys. */
+.kp-vol-hit{appearance:none;-webkit-appearance:none;margin:0;touch-action:none}
+.kp-vol-hit::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px}
+.kp-vol-hit::-moz-range-thumb{width:30px;height:30px;border:0}
+.kp-vol-hit:focus-visible{opacity:1;outline:2px solid #fff;outline-offset:3px;border-radius:9999px;background:transparent}
+.kp-vol-hit:focus-visible::-webkit-slider-thumb{opacity:0}

@@ -62,7 +62,7 @@ export function useHostPin() {
 
 /**
  * The round button on the bunny card.
- * Host (PIN entered on this phone): play and pause the show for everyone.
+ * Host (PIN entered on this phone): play and pause the show for everyone; hold it to go back to the guest view.
  * Everyone else in Live: headphones, to hear the show on this phone. Holding it for a moment opens the host PIN,
  * so the host has a way in without a button that guests would see. In Mine: nothing yet (the personal player comes next).
  */
@@ -73,6 +73,8 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
   const [asking, setAsking] = useState<Action | null>(null);
   const [busy, setBusy] = useState(false);
   const { listening, toggle } = useRadio();
+  const hold = useRef<number | null>(null);
+  const held = useRef(false);
   if (mine) return null;
   if (pin)
     return (
@@ -80,7 +82,20 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
         type="button"
         aria-label={paused ? tr("host.start") : tr("host.pause")}
         disabled={busy}
+        // Holding the host's button for 0.7 s leaves host mode: back to the guest's headphones.
+        onPointerDown={() => {
+          held.current = false;
+          if (hold.current) window.clearTimeout(hold.current);
+          hold.current = window.setTimeout(() => {
+            held.current = true;
+            forgetHost();
+          }, 700);
+        }}
+        onPointerUp={() => hold.current && window.clearTimeout(hold.current)}
+        onPointerLeave={() => hold.current && window.clearTimeout(hold.current)}
+        onContextMenu={(e) => e.preventDefault()}
         onClick={async () => {
+          if (held.current) return;
           // Starting the show also starts the sound on this phone (the one on the speaker), inside the tap, as phones require.
           if (paused && !listening) toggle();
           setBusy(true);
@@ -95,7 +110,7 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
             setBusy(false);
           }
         }}
-        className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[#000d33] shadow-[0_2px_8px_rgb(0_0_0/0.35)] active:scale-95 disabled:opacity-70"
+        className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[#000d33] shadow-[0_2px_8px_rgb(0_0_0/0.35)] select-none [-webkit-touch-callout:none] active:scale-95 disabled:opacity-70"
       >
         {paused ? <PlayFilled aria-hidden className="size-[45%] translate-x-[6%]" /> : <PauseFilled aria-hidden className="size-[45%]" />}
       </button>

@@ -1,5 +1,5 @@
 "use client";
-import { Headphones, Volume2, VolumeX } from "lucide-react"; // no design-system icons for these yet
+import { Headphones, Volume1, Volume2, VolumeX } from "lucide-react"; // no design-system icons for these yet
 import { setMode, useMode } from "@/lib/mode";
 import { tr , useLang } from "@/lib/i18n";
 
@@ -612,16 +612,17 @@ export function ListenButton({ className, onHold }: { className?: string; onHold
 }
 
 /**
- * The host's speaker volume, in place of the venue name. The same glass as the Live | Mine toggle:
- * a quiet speaker, the slider (white fill and thumb), a loud speaker. Sets this phone's music, which plays into the speaker.
+ * The host's speaker volume, in place of the venue name: a filled slider, the same height (30px), width, pill shape and glass as the Live | Mine toggle above it.
+ * The white fill grows from the start to the level; one speaker icon at the start changes with the level (off, low, high).
+ * A real range input sits on top, invisible, so dragging, tapping, arrow keys and screen readers all work.
  */
 export function VolumeSlider() {useLang();
   const { volume, setVolume } = useRadio();
+  const Icon = volume === 0 ? VolumeX : volume < 50 ? Volume1 : Volume2;
   return (
-    <div className="glass-pill small flex! h-[34px]! w-full max-w-[220px] cursor-default! gap-2! px-2.5!">
-      <button type="button" aria-label={tr("vol.mute")} onClick={() => setVolume(0)} className="grid size-6 shrink-0 cursor-pointer place-items-center text-white/80">
-        <VolumeX aria-hidden className="size-[18px]" />
-      </button>
+    <div className="glass-pill small relative block! h-[30px]! w-full cursor-pointer! overflow-hidden p-0!">
+      <span aria-hidden className="absolute inset-y-0 start-0 rounded-full bg-white" style={{ width: `max(30px, ${volume}%)` }} />
+      <Icon aria-hidden className={cn("pointer-events-none absolute start-[7px] top-1/2 size-4 -translate-y-1/2", "text-[#000d33]")} strokeWidth={2.2} />
       <input
         type="range"
         min={0}
@@ -631,12 +632,8 @@ export function VolumeSlider() {useLang();
         aria-label={tr("vol.label")}
         aria-valuetext={`${volume}%`}
         onChange={(e) => setVolume(Number(e.target.value))}
-        className="kp-vol min-w-0 flex-1"
-        style={{ "--v": `${volume}%` } as React.CSSProperties}
+        className="kp-vol-hit absolute inset-0 size-full cursor-pointer opacity-0"
       />
-      <button type="button" aria-label={tr("vol.max")} onClick={() => setVolume(100)} className="grid size-6 shrink-0 cursor-pointer place-items-center text-white/80">
-        <Volume2 aria-hidden className="size-[18px]" />
-      </button>
     </div>
   );
 }

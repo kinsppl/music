@@ -114,7 +114,7 @@ function Card({
       <div className="flex items-stretch">
         <div className="flex min-w-0 flex-1 items-center gap-3 py-3 ps-4 text-white">
           {circle()}
-          <div className={cn("flex min-w-0 flex-col items-start gap-2", hostVolume && "flex-1 pe-3")}>
+          <div className={cn("flex flex-col gap-2", hostVolume ? "w-max shrink-0 items-stretch" : "min-w-0 items-start")}>
             {pill}
             {/* The host (PIN on this phone) gets the speaker volume here; everyone else sees the venue. */}
             {hostVolume ? <VolumeSlider /> : name("decoration-white/30")}
