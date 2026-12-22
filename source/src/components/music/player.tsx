@@ -726,6 +726,33 @@ function SongDetails({ song, playsAt, label, status }: { song: Song; playsAt: nu
   );
 }
 
+/**
+ * One line, never "…": a title that is too long slides slowly to its end and back (twice), then rests.
+ * It only moves when it does not fit; the full title is also in the song's details sheet.
+ */
+function MarqueeTitle({ children, className }: { children: string; className?: string }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const [shift, setShift] = useState(0);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => {
+      const inner = el.firstElementChild as HTMLElement | null;
+      setShift(inner && inner.scrollWidth > el.clientWidth ? inner.scrollWidth - el.clientWidth + 18 : 0);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [children]);
+  const style = shift > 0 ? ({ "--kp-shift": `-${shift}px`, "--kp-time": `${Math.max(6, shift / 25 + 3)}s` } as CSSProperties) : undefined;
+  return (
+    <span ref={box} title={children} className={cn("block overflow-hidden whitespace-nowrap", shift > 0 && "kp-marquee", className)} style={style}>
+      <span className="inline-block">{children}</span>
+    </span>
+  );
+}
+
 function SongTile({ song, order, current = false, playsAt = null, history = false }: { song: Song; order: number; current?: boolean; playsAt?: number | null; history?: boolean }) {
   const { priority, setPriority, requestIsNew, requests } = usePlayer();
   const yours = song.tag === "Your Request";
@@ -752,7 +779,7 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
       <BottomSheetTile label={`${song.title}. Opens the song details`} className="flex w-full cursor-pointer items-start gap-3 text-left" sheet={<SongDetails song={song} playsAt={playsAt} label={label} status={status} />}>
         <VideoThumb cover={song.cover} seconds={song.seconds} progress={current ? song.progress : undefined} dim={auto} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className={cn("line-clamp-2 text-[15px] leading-5 font-semibold", current && "text-white", song.admin && "pr-6")}>{song.title}</span>
+          <MarqueeTitle className={cn("mr-7 text-[15px] leading-5 font-semibold", current && "text-white")}>{song.title}</MarqueeTitle>
           <span className={cn("block truncate text-[13px] leading-4", current ? "text-white/75" : "text-muted")}>{song.artist}</span>
           <span className="mt-0.5 flex items-center justify-between gap-2">
             {/* The status as a pill: Playing and a new request stand out, the rest are quieter. */}
