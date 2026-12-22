@@ -351,7 +351,8 @@
 "host.start": "모두에게 공연 시작",
 "place.now": "방금",
 "place.mins": "{n}분 전",
-"place.hours": "{n}시간 전"
+"place.hours": "{n}시간 전",
+"move.checking": "사람인지 확인하는 중"
 },
 "fa": {
 "top.back": "بازگشت به Kinsppl",
@@ -705,6 +706,7 @@
 "host.start": "شروع اجرا برای همه",
 "place.now": "همین حالا",
 "place.mins": "{n} دقیقه پیش",
-"place.hours": "{n} ساعت پیش"
+"place.hours": "{n} ساعت پیش",
+"move.checking": "در حال بررسی اینکه شما انسان هستید"
 }
 }

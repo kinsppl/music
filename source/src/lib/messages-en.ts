@@ -27,6 +27,7 @@ export const EN = {
  "hero.live": "Live",
  "mode.label": "Player mode",
  "listen.start": "Listen on this phone",
+ "move.checking": "Checking that you are a person",
  "place.now": "Just now",
  "place.mins": "{n} min ago",
  "place.hours": "{n} h ago",
