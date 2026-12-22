@@ -1,11 +1,12 @@
 "use client";
-import { tr , useLang } from "@/lib/i18n";
+import { T, tr, useLang } from "@/lib/i18n";
 
 import { HeroControl, useHostPin } from "@/components/music/admin-menu";
-import { MapPin } from "lucide-react"; // no design-system pin icon yet
+import { MapPin, Navigation } from "lucide-react"; // no design-system pin or arrow icon yet
+import { BottomSheetTile } from "@/components/music/bottom-sheet";
 import { useMode } from "@/lib/mode";
 import Image from "next/image";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLiveQueue } from "@/components/music/live-api";
 import {
   LiveStatus, ModeToggle,
@@ -99,11 +100,15 @@ function Card({
         />
       </div>
     );
-  const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot || address)}`;
+  // The place name opens a map sheet (the page stays open); Directions in the sheet hands off to the Maps app.
   const name = (tone: string) => (
-    <a href={mapHref} target="_blank" rel="noopener noreferrer" aria-label={`${place}${spot ? "" : `, ${address}`}. Opens in maps`} className={cn("text-[17px] leading-[22px] font-semibold underline underline-offset-[3px] [overflow-wrap:anywhere]", tone)}>
+    <BottomSheetTile
+      label={tr("map.label", { place })}
+      className={cn("cursor-pointer text-start text-[17px] leading-[22px] font-semibold underline underline-offset-[3px] [overflow-wrap:anywhere]", tone)}
+      sheet={<MapSheet place={place} address={spot ? null : address} query={spot || address} />}
+    >
       {place}
-    </a>
+    </BottomSheetTile>
   );
   const pill = <ModeToggle live={Boolean(queue)} paused={Boolean(queue?.playback?.paused_at)} />;
   const circle = () => <HeroControl mine={mode === "mine"} />;
@@ -147,5 +152,55 @@ function PlaceAge({ at }: { at: string | null | undefined }) {useLang();
       <MapPin aria-hidden className="size-3.5" />
       {text}
     </p>
+  );
+}
+
+/**
+ * The map sheet: the place, its address, a Google map with a pin, then Directions (the only step that leaves the page)
+ * and the black Close, the same pair as Get started and Close in the profile sheet.
+ * The map loads only when the sheet opens, so the page stays fast and Google gets nothing until someone asks.
+ */
+function MapSheet({ place, address, query }: { place: string; address: string | null; query: string }) {useLang();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // The sheet is a <dialog>: load the map the first time it opens.
+    const d = box.current?.closest("dialog");
+    if (!d) return;
+    const check = () => d.open && setOpen(true);
+    const watch = new MutationObserver(check);
+    watch.observe(d, { attributes: true, attributeFilter: ["open"] });
+    check();
+    return () => watch.disconnect();
+  }, []);
+  const apple = typeof navigator !== "undefined" && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  const directions = apple ? `https://maps.apple.com/?daddr=${encodeURIComponent(query)}` : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`;
+  return (
+    <div ref={box} className="flex flex-col gap-4">
+      <div>
+        <p className="text-[20px] leading-[26px] font-semibold text-ink">{place}</p>
+        {address && <p className="mt-1 text-[14px] leading-5 text-muted"><bdi dir="ltr">{address}</bdi></p>}
+      </div>
+      <div className="relative h-[240px] overflow-hidden rounded-[20px] bg-black/5">
+        {open && (
+          <iframe
+            title={tr("map.title", { place })}
+            src={`https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=16&output=embed`}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="absolute inset-0 size-full border-0"
+          />
+        )}
+      </div>
+      <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 bg-gradient-to-t from-app via-app to-transparent px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <a href={directions} target="_blank" rel="noopener noreferrer" className="b secondary big w-full gap-2">
+          <Navigation aria-hidden className="size-5" />
+          <T k="map.directions" />
+        </a>
+        <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} className="b primary big w-full cursor-pointer">
+          <T k="common.close" />
+        </button>
+      </div>
+    </div>
   );
 }

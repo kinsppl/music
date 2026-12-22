@@ -354,7 +354,10 @@
 "place.hours": "{n}시간 전",
 "move.checking": "사람인지 확인하는 중",
 "kins.title": "Kins 서비스",
-"mine.play": "내 대기열 재생"
+"mine.play": "내 대기열 재생",
+"map.label": "{place}: 지도 열기",
+"map.title": "{place} 지도",
+"map.directions": "길찾기"
 },
 "fa": {
 "top.back": "بازگشت به Kinsppl",
@@ -711,6 +714,9 @@
 "place.hours": "{n} ساعت پیش",
 "move.checking": "در حال بررسی اینکه شما انسان هستید",
 "kins.title": "محصولات Kins",
-"mine.play": "پخش صف من"
+"mine.play": "پخش صف من",
+"map.label": "{place}: باز کردن نقشه",
+"map.title": "نقشهٔ {place}",
+"map.directions": "مسیریابی"
 }
 }
