@@ -457,6 +457,7 @@ export function LiveStatus({ live = true, paused = false }: { live?: boolean; pa
 /**
  * The mode toggle, top left of the player card, in place of the Live pill: one glass track (the design system's glass pill,
  * for anything on top of something) with a white thumb that slides to the picked side, like a switch.
+ * On Mine, the Live half goes quiet: grey dot with no glow (this phone is not following the show) and the same dim text as an unpicked Mine (both halves use one grey when not picked), still readable and still one tap away.
  * 30px tall (each half 26px, the size of the old Live pill; WCAG 2.2 asks for at least 24px). Both halves are the same width, so the thumb moves a fixed distance. The Live half keeps the status dot and word.
  */
 export function ModeToggle({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {useLang();
@@ -469,11 +470,11 @@ export function ModeToggle({ live = true, paused = false }: { live?: boolean; pa
     <div role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className="glass-pill small relative grid! h-[30px]! w-max shrink-0 cursor-default! grid-cols-2 gap-0! p-[2px]!">
       {/* The thumb: solid white, slides under the picked half. */}
       <span aria-hidden className={cn("absolute inset-y-[2px] start-[2px] w-[calc(50%-2px)] rounded-full bg-white shadow-[0_1px_4px_rgb(0_0_0/0.3)] transition-transform duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none", mine && "translate-x-full rtl:-translate-x-full")} />
-      <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, mine ? "text-white/85" : "text-[#000d33]")}>
-        <span aria-hidden className={cn("block size-[7px] rounded-full", paused ? "bg-[#ffb020]" : live ? "bg-[#3d6fff] shadow-[0_0_6px_rgb(91_140_255/0.8)]" : "bg-current opacity-40")} />
+      <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, mine ? "text-white/55" : "text-[#000d33]")}>
+        <span aria-hidden className={cn("block size-[7px] rounded-full", mine ? "bg-white/35" : paused ? "bg-[#ffb020]" : live ? "bg-[#3d6fff] shadow-[0_0_6px_rgb(91_140_255/0.8)]" : "bg-current opacity-40")} />
         {paused ? tr("hero.paused") : live ? tr("hero.live") : tr("hero.offline")}
       </button>
-      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, mine ? "text-[#000d33]" : "text-white/85")}>
+      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, mine ? "text-[#000d33]" : "text-white/55")}>
         {tr("mode.mine")}
       </button>
     </div>
