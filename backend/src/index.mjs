@@ -91,7 +91,7 @@ export function createWorker(fetcher = fetch) {
       } catch { return []; }
     }
     try {
-      const sessions = await read('sessions',{select:'id,slug,venue,status,submissions_open',slug:`eq.${slug}`,status:'eq.open',limit:'1'});
+      const sessions = await read('sessions',{select:'id,slug,venue,status,submissions_open,place,place_lat,place_lng,place_updated_at',slug:`eq.${slug}`,status:'eq.open',limit:'1'});
       if (!sessions.length) return respond({error:'Session not found'},404);
       const session = sessions[0];
       if (!uuidPattern.test(session.id)) throw new Error('Invalid database session identifier');

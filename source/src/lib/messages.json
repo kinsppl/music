@@ -348,7 +348,10 @@
 "listen.start": "이 휴대폰으로 듣기",
 "listen.stop": "이 휴대폰에서 듣기 멈추기",
 "host.pause": "모두에게 공연 일시정지",
-"host.start": "모두에게 공연 시작"
+"host.start": "모두에게 공연 시작",
+"place.now": "방금",
+"place.mins": "{n}분 전",
+"place.hours": "{n}시간 전"
 },
 "fa": {
 "top.back": "بازگشت به Kinsppl",
@@ -699,6 +702,9 @@
 "listen.start": "گوش دادن روی این گوشی",
 "listen.stop": "توقف پخش روی این گوشی",
 "host.pause": "توقف اجرا برای همه",
-"host.start": "شروع اجرا برای همه"
+"host.start": "شروع اجرا برای همه",
+"place.now": "همین حالا",
+"place.mins": "{n} دقیقه پیش",
+"place.hours": "{n} ساعت پیش"
 }
 }

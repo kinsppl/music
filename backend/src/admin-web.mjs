@@ -7,6 +7,7 @@
 //     restore — put an archived auto song back (id = 'default-N')
 //     skip    — end the song that is playing now, for everyone (no id)
 //     pause / resume — freeze or carry on the queue for everyone (same as Telegram Pause/Resume)
+//     location — the host's phone says where the show is (lat, lng); saves the place name guests see
 //   GET /api/sessions/:slug/history — guest requests of the last 14 days (no auto songs)
 //   GET /api/defaults/archived      — archived auto songs
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -25,6 +26,11 @@ function db(env, fetcher) {
       if (!r.ok) throw Object.assign(new Error(body?.message || 'database error'), {status: r.status});
       return body;
     },
+    async patch(table, params, body) {
+      const u = new URL('/rest/v1/' + table, env.SUPABASE_URL); u.search = new URLSearchParams(params).toString();
+      const r = await fetcher(u, {method: 'PATCH', headers: {...headers, 'content-type': 'application/json', 'Content-Profile': 'kinsmusic', prefer: 'return=minimal'}, body: JSON.stringify(body)});
+      if (!r.ok) throw new Error('database error');
+    },
     async read(table, params) {
       const u = new URL('/rest/v1/' + table, env.SUPABASE_URL); u.search = new URLSearchParams(params).toString();
       const r = await fetcher(u, {headers: {...headers, 'Accept-Profile': 'kinsmusic'}});
@@ -32,6 +38,32 @@ function db(env, fetcher) {
       return r.json();
     }
   };
+}
+
+/** Metres between two points (haversine). */
+export function distance(a1, o1, a2, o2) {
+  const r = Math.PI / 180, x = Math.sin((a2 - a1) * r / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin((o2 - o1) * r / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(x));
+}
+
+/**
+ * The place name guests see, from OpenStreetMap (Nominatim, free, at most a few calls an hour from the host).
+ * A named place first (a square, a park, a station), else the street and the area. Null if nothing is found.
+ */
+export async function placeName(lat, lng, fetcher) {
+  try {
+    const u = new URL('https://nominatim.openstreetmap.org/reverse');
+    u.search = new URLSearchParams({format: 'jsonv2', lat: String(lat), lon: String(lng), zoom: '18', 'accept-language': 'en'}).toString();
+    const r = await fetcher(u, {headers: {'user-agent': 'Kinsmusic/1.0 (https://music.kinsppl.com)'}, signal: AbortSignal.timeout(6000)});
+    if (!r.ok) return null;
+    const j = await r.json();
+    const a = j?.address || {};
+    const named = typeof j?.name === 'string' && j.name.trim() ? j.name.trim() : '';
+    if (named && !/^\d/.test(named)) return named.slice(0, 60);
+    const area = a.neighbourhood || a.suburb || a.quarter || a.city_district || '';
+    const road = a.road || a.pedestrian || a.footway || '';
+    return [road, area].filter(Boolean).join(', ').slice(0, 60) || null;
+  } catch { return null; }
 }
 
 export async function adminWebRoute(request, env, fetcher, respond) {
@@ -56,7 +88,7 @@ export async function adminWebRoute(request, env, fetcher, respond) {
   let b; try { b = await request.json(); } catch { return respond({error: 'Invalid request'}, 400); }
   const password = typeof b?.password === 'string' ? b.password : '';
   const action = b?.action, id = String(b?.id || ''), slug = String(b?.slug || '');
-  if (!['remove', 'archive', 'restore', 'skip', 'pause', 'resume', 'erase'].includes(action)) return respond({error: 'Invalid action'}, 400);
+  if (!['remove', 'archive', 'restore', 'skip', 'pause', 'resume', 'erase', 'location'].includes(action)) return respond({error: 'Invalid action'}, 400);
   const key = hex(await sha('admin:' + (request.headers.get('cf-connecting-ip') || 'unknown'))).slice(0, 32);
   try {
     if (!(await d.rpc('admin_password_check', {p_key: key, p_failed: false}))) return respond({error: 'Too many wrong tries. Wait 15 minutes, then try again.'}, 429);
@@ -68,6 +100,20 @@ export async function adminWebRoute(request, env, fetcher, respond) {
       if (!slugPattern.test(slug)) return respond({error: 'Invalid room'}, 400);
       const r = await d.rpc('room_pause', {p_actor: 'website', p_slug: slug, p_pause: action === 'pause'});
       return respond({ok: true, ...(r && typeof r === 'object' ? r : {})});
+    }
+    if (action === 'location') {
+      if (!slugPattern.test(slug)) return respond({error: 'Invalid room'}, 400);
+      const lat = Number(b?.lat), lng = Number(b?.lng);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return respond({error: 'Invalid location'}, 400);
+      // Rounded to 4 decimals (about 11 m): enough to find the show, not a precise trail.
+      const rl = Math.round(lat * 1e4) / 1e4, rg = Math.round(lng * 1e4) / 1e4;
+      const [s] = await d.read('sessions', {select: 'id,place,place_lat,place_lng', slug: 'eq.' + slug, limit: '1'});
+      if (!s) return respond({error: 'Room not found'}, 404);
+      // Same spot as before (under 50 m): keep the name, only say it is fresh.
+      const near = s.place && Number.isFinite(s.place_lat) && distance(rl, rg, s.place_lat, s.place_lng) < 50;
+      const place = near ? s.place : await placeName(rl, rg, fetcher);
+      await d.patch('sessions', {id: 'eq.' + s.id}, {place, place_lat: rl, place_lng: rg, place_updated_at: new Date().toISOString()});
+      return respond({ok: true, place});
     }
     if (action === 'skip') {
       if (!slugPattern.test(slug)) return respond({error: 'Invalid room'}, 400);

@@ -61,6 +61,34 @@ export function useHostPin() {
 }
 
 /**
+ * While the host is in host mode, this phone tells the server where the show is, so guests see the real place.
+ * Safari asks once for permission. It sends when it starts, when the phone moves about 100 m, and every 5 minutes
+ * so the "updated" time stays fresh. It stops when host mode ends or the tab closes.
+ */
+function useShareSpot(pin: string | null) {
+  useEffect(() => {
+    if (!pin || !("geolocation" in navigator)) return;
+    let last: { lat: number; lng: number; at: number } | null = null;
+    const id = navigator.geolocation.watchPosition(
+      (p) => {
+        const lat = p.coords.latitude, lng = p.coords.longitude, now = Date.now();
+        const moved = !last || metres(lat, lng, last.lat, last.lng) > 100;
+        if (!moved && last && now - last.at < 5 * 60_000) return;
+        last = { lat, lng, at: now };
+        adminAction(pin, "location", "", { lat, lng }).then(() => refreshQueue()).catch(() => {});
+      },
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 60_000, timeout: 30_000 },
+    );
+    return () => navigator.geolocation.clearWatch(id);
+  }, [pin]);
+}
+function metres(a1: number, o1: number, a2: number, o2: number) {
+  const r = Math.PI / 180, x = Math.sin((a2 - a1) * r / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin((o2 - o1) * r / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(x));
+}
+
+/**
  * The round button on the bunny card.
  * Host (PIN entered on this phone): play and pause the show for everyone; hold it to go back to the guest view.
  * Everyone else in Live: headphones, to hear the show on this phone. Holding it for a moment opens the host PIN,
@@ -75,6 +103,7 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
   const { listening, toggle } = useRadio();
   const hold = useRef<number | null>(null);
   const held = useRef(false);
+  useShareSpot(pin);
   if (mine) return null;
   if (pin)
     return (
@@ -88,6 +117,8 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
           if (hold.current) window.clearTimeout(hold.current);
           hold.current = window.setTimeout(() => {
             held.current = true;
+            // Clear any PIN sheet left from entering host mode, so going back to the guest view opens nothing.
+            setAsking(null);
             forgetHost();
           }, 700);
         }}
@@ -123,8 +154,8 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
   );
 }
 
-async function adminAction(password: string, action: Action, id: string) {
-  return musicApi("/api/admin/action", { password, action, id, slug: sessionSlug() });
+async function adminAction(password: string, action: Action | "location", id: string, extra: Record<string, number> = {}) {
+  return musicApi("/api/admin/action", { password, action, id, slug: sessionSlug(), ...extra });
 }
 
 /** A bottom sheet that asks for the admin password, then does the action. */
