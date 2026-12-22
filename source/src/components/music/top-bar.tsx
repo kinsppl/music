@@ -1,7 +1,7 @@
 "use client";
 
 import { T, tr, useLang } from "@/lib/i18n";
-import { BookOpen, ChevronRight, Check, Ellipsis, LogOut, UserRound } from "lucide-react"; // no design-system icons for these yet
+import { BookOpen, Check, Coins, Ellipsis, LogOut, MessageCircle, Palette, ShoppingBag, UserRound, Users } from "lucide-react"; // no design-system icons for these yet
 import { guestId, liveConfigured, musicApi, useGuestAccount } from "@/components/music/live-api";
 import { ChevronLeft, HeartOutline } from "@/components/icons";
 import { cn } from "@/lib/format";
@@ -25,11 +25,11 @@ const SITE = "https://kinsppl.com/";
 
 /** The other Kinsppl sites, first in the profile sheet. Brand names stay the same in every language. */
 const SITES = [
-  { name: "Kinsppl", href: "https://kinsppl.com/" },
-  { name: "Kinshop", href: "https://shop.kinsppl.com/" },
-  { name: "Kinsocial", href: "https://social.kinsppl.com/" },
-  { name: "Kinsdesign", href: "https://design.kinsppl.com/" },
-  { name: "Kinscoin", href: "https://coin.kinsppl.com/" },
+  { name: "Kinsppl", href: "https://kinsppl.com/", bg: "bg-[#185FA5]", Icon: Users },
+  { name: "Kinshop", href: "https://shop.kinsppl.com/", bg: "bg-[#C2386B]", Icon: ShoppingBag },
+  { name: "Kinsocial", href: "https://social.kinsppl.com/", bg: "bg-[#0F6E56]", Icon: MessageCircle },
+  { name: "Kinsdesign", href: "https://design.kinsppl.com/", bg: "bg-[#534AB7]", Icon: Palette },
+  { name: "Kinscoin", href: "https://coin.kinsppl.com/", bg: "bg-[#A35A08]", Icon: Coins },
 ] as const;
 
 /** The music tabs, as rows in the profile sheet. */
@@ -40,7 +40,7 @@ const MENU = [
 
 /**
  * The profile circle opens a bottom sheet, like every other menu on the page: Support us and the
- * tabs first, then one small tile of the Kinsppl websites, then Get started (the animated ring button) for guests, or
+ * tabs first, then a swipeable row of Kinsppl website tiles, then Get started (the animated ring button) for guests, or
  * Sign out once signed in, and the black Close last.
  */
 function Account() {
@@ -58,7 +58,6 @@ function Account() {
   };
   const close = (el: HTMLElement) => el.closest("dialog")?.close();
   const row = "flex h-[52px] w-full cursor-pointer items-center gap-3 rounded-full px-1 text-start text-[17px] leading-6 font-semibold text-ink active:opacity-60";
-  const site = "flex h-11 items-center justify-between gap-1 rounded-[14px] px-3 text-[16px] leading-5 font-semibold text-ink hover:bg-black/[0.04] active:opacity-60";
   return (
     <BottomSheetTile
       label={tr("top.menu")}
@@ -83,20 +82,17 @@ function Account() {
               );
             })}
           </div>
-          {/* The other Kinsppl websites, grouped in one small tile: Kinsppl on top, the four products two by two. A chevron (Apple: a disclosure indicator means the row goes somewhere) points the reading way. */}
-          <nav aria-label="Kinsppl" className="card flex flex-col gap-1 p-2">
-            <a href={SITES[0].href} className={site}>
-              {SITES[0].name}
-              <ChevronRight className="size-[18px] text-muted rtl:-scale-x-100" aria-hidden />
-            </a>
-            <div className="grid grid-cols-2 gap-1">
-              {SITES.slice(1).map(({ name, href }) => (
-                <a key={name} href={href} className={cn(site, "font-medium")}>
-                  {name}
-                  <ChevronRight className="size-[18px] text-muted rtl:-scale-x-100" aria-hidden />
-                </a>
-              ))}
-            </div>
+          {/* The other Kinsppl websites: one solid-colour tile each, in a row that swipes sideways. About 2.5 tiles show, so the cut one hints at more.
+              The row runs edge to edge of the sheet; scroll-padding and the two spacers keep a 16px margin at rest, after each snap and at the end. */}
+          <nav aria-label="Kinsppl" className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto py-1 before:w-1.5 before:shrink-0 before:content-[''] after:w-1.5 after:shrink-0 after:content-['']">
+            {SITES.map(({ name, href, bg, Icon }) => (
+              <a key={name} href={href} className={cn("flex h-32 w-[118px] shrink-0 snap-start flex-col justify-between rounded-[20px] p-3 text-white active:opacity-80", bg)}>
+                <span className="grid size-10 place-items-center rounded-full bg-white/20">
+                  <Icon className="size-[22px]" strokeWidth={1.9} aria-hidden />
+                </span>
+                <span className="text-[16px] leading-5 font-semibold">{name}</span>
+              </a>
+            ))}
           </nav>
           {signedIn ? (
             <>
