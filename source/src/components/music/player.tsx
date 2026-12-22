@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Clock, Info, Plus } from "lucide-react"; // no design-system icons for these yet
+import { Check, Clock, EllipsisVertical, Info, Plus } from "lucide-react"; // no design-system icons for these yet
 import { MoveUpSheet } from "@/components/music/move-up-sheet";
 import { HistoryContent, SongMenu } from "@/components/music/admin-menu";
 import { noticeMoney, noticeText, useNotices } from "@/components/music/extras-notices";
@@ -480,7 +480,7 @@ function moveYoursUp(songs: Song[]): Song[] {
  * queue, a solid line in the History sheet). With `progress` (0 to 1) a filled
  * line grows from the first circle towards the second, like a progress bar.
  */
-function StepperList({ children, solid = false, progress }: { children: ReactNode; solid?: boolean; progress?: number }) {
+function StepperList({ children, solid = false, progress, className }: { children: ReactNode; solid?: boolean; progress?: number; className?: string }) {
   const list = useRef<HTMLUListElement>(null);
   // Each circle's centre and colour (its row's tone): the line between two circles takes the upper row's colour.
   const [points, setPoints] = useState<{ y: number; tone: string }[]>([]);
@@ -503,7 +503,7 @@ function StepperList({ children, solid = false, progress }: { children: ReactNod
   const top = points[0]?.y ?? 0;
   const height = points.length > 1 ? points[points.length - 1].y - top : 0;
   return (
-    <ul ref={list} className="relative flex flex-col gap-2.5">
+    <ul ref={list} className={cn("relative flex flex-col gap-2.5", className)}>
       {points.length > 1 && (
         <svg aria-hidden className="pointer-events-none absolute left-[11px] overflow-visible" width="2" height={height} style={{ top }}>
           {points.slice(0, -1).map((pt, i) => (
@@ -995,7 +995,36 @@ function LockedUpNext() {
   );
 }
 /** The live queue. The rail counts 1, 2, 3, 4 with the ad spot as one of the rows, and a filled line grows from number 1 to number 2 as the playing row plays (it stops while the room is paused). */
-function LiveUpNextOpen(){const {queue,error}=useLiveQueue();const {now:clockNow}=usePlayer();const {now:tickNow}=useTick();const pausedAt=queue?.playback?.paused_at?Date.parse(queue.playback.paused_at):null;const now=pausedAt??clockNow;const {mine,voices,moved,moveUp,payMoveUp,moveUpLeft,signedIn,signIn,verification}=useMyRequests();const songs=queue?.songs||[];const ordered=[...[...songs].sort((a,b)=>Number(b.status==="playing")-Number(a.status==="playing")),...(queue?.defaults||[]).map(d=>({...d,started_at:null,public_note:null}))];/* The voice ad plays after every 4 songs: put the tile where it will play, and count its 16 seconds in the start times. */const adNow=ordered[0]?.status==="playing"&&!ordered[0]?.video_id;const sinceAd=Math.min(4,queue?.songs_since_ad??0);const hasCurrent=ordered[0]?.status==="playing";const adAt=adNow?-1:Math.min(ordered.length,(hasCurrent?1:0)+Math.max(0,4-sinceAd));const starts:Record<string,number>={};{let t:number|null=null;for(const [i,x] of ordered.entries()){if(i===adAt&&t!==null)t+=16000;if(x.status==="playing"){t=(x.started_at?Date.parse(x.started_at):(now??0))+(x.duration_seconds||0)*1000;continue;}if(t!==null){starts[x.id]=t;t+=(x.duration_seconds||0)*1000;}}}return <section className="flex flex-col gap-3.5" aria-label="Song queue">{verification}<ExtrasNotices/><LiveAddedSnack/><AutoInfo/><div className="-mb-1 flex items-center justify-between"><h3 className="text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-muted uppercase">Up next{ordered.length>0&&<span className="font-medium tracking-normal normal-case"> · {ordered.length} {ordered.length===1?"song":"songs"}</span>}</h3><BottomSheetTile label="History" className="cursor-pointer rounded-full bg-black/5 px-3 py-1 text-[13px] leading-[18px] font-semibold text-ink" sheet={<HistoryContent/>}>History</BottomSheetTile></div>{error?<p role="status">{error}</p>:!queue?<p>Loading queue…</p>:!ordered.length?<p>No requests yet.</p>:<StepperList progress={hasCurrent&&ordered[0]?.started_at&&tickNow?Math.max(0,((pausedAt??serverNow())-Date.parse(ordered[0].started_at))/((adNow?16:ordered[0].duration_seconds||0)*1000||Infinity)):undefined}>{ordered.map((s,i)=>i===0&&adNow?<AddSongTile key={s.id} now number={1} paused={Boolean(pausedAt)}/>:<Fragment key={s.id}>{i===adAt&&<AddSongTile number={adAt+1}/>}<SongTile key={s.id} song={{uid:s.id,progress:s.status==="playing"&&s.started_at&&now&&s.duration_seconds?(now-Date.parse(s.started_at))/(s.duration_seconds*1000):undefined,videoId:s.video_id||undefined,title:s.title,artist:s.channel_title,cover:s.thumbnail_url||"/preview/kinspeople-k.png",seconds:s.duration_seconds||0,paused:Boolean(pausedAt)&&s.status==="playing",fromPublic:Boolean(s.video_id)&&s.status!=="default"&&!(s as {is_default?:boolean}).is_default,tag:s.status==="playing"?"Playing":s.status==="default"?"Auto":mine.includes(s.id)?"Your Request":"Requested",reqNumber:mine.includes(s.id)?mine.indexOf(s.id)+1:undefined,onMoveUp:mine.includes(s.id)&&s.status!=="playing"?()=>moveUp(s.id):undefined,moveUp:mine.includes(s.id)&&s.status!=="playing"?{signedIn,freeLeft:moveUpLeft,moved:moved.includes(s.id),onPay:()=>payMoveUp(s.id),onSignUp:signIn}:undefined,voiceStatus:mine.includes(s.id)&&voices[s.id]?(s.public_note?"approved":"review"):undefined,voiceText:voices[s.id],note:s.public_note||undefined,admin:{kind:s.status==="playing"?"playing":s.status==="default"?"auto":"request",id:s.id}}} order={adAt>=0&&i>=adAt?i+1:i} current={s.status==="playing"} playsAt={pausedAt?null:starts[s.id]??null}/></Fragment>)}{adAt===ordered.length&&<AddSongTile/>}</StepperList>}</section>}
+/**
+ * The queue while it loads. Only what comes from the server is a grey ghost: each song's picture, title and channel.
+ * What never changes stays real: the numbers 1 to 4, the dotted line between them, the white tiles and their ⋮.
+ * The light starts on row 1 and each row starts 0.15 s later, so it runs down the list.
+ */
+function QueueGhost() {
+  const widths = [["92%", "58%"], ["78%", "48%"], ["86%", "54%"], ["70%", "44%"]];
+  return (
+    <div role="status" aria-label="Loading the song queue">
+      <StepperList>
+        {widths.map(([title, channel], i) => (
+          <li key={i} aria-hidden className="flex items-start gap-2" style={{ "--d": `${i * 0.15}s` } as CSSProperties}>
+            <span data-step className="relative z-10 mt-7 grid size-6 shrink-0 place-items-center rounded-full border-2 border-accent bg-white text-[11px] leading-none font-semibold text-accent tabular-nums">{i + 1}</span>
+            <div className="card relative flex min-w-0 flex-1 gap-3 p-3">
+              <span className="absolute top-1.5 right-1.5 grid size-8 place-items-center text-muted"><EllipsisVertical className="size-5" /></span>
+              <span className="kp-ghost aspect-video w-[112px] shrink-0 rounded-lg!" />
+              {/* As tall as a real tile's text (title, channel and the pill row), so nothing moves when the songs arrive. */}
+              <span className="mr-7 flex min-h-[66px] min-w-0 flex-1 flex-col gap-2 pt-1">
+                <span className="kp-ghost h-3.5" style={{ width: title }} />
+                <span className="kp-ghost h-[11px]" style={{ width: channel }} />
+              </span>
+            </div>
+          </li>
+        ))}
+      </StepperList>
+    </div>
+  );
+}
+
+function LiveUpNextOpen(){const {queue,error}=useLiveQueue();/* Fade the songs in only if this tile opened before they had loaded. */const [loadedLate]=useState(()=>!queue);const {now:clockNow}=usePlayer();const {now:tickNow}=useTick();const pausedAt=queue?.playback?.paused_at?Date.parse(queue.playback.paused_at):null;const now=pausedAt??clockNow;const {mine,voices,moved,moveUp,payMoveUp,moveUpLeft,signedIn,signIn,verification}=useMyRequests();const songs=queue?.songs||[];const ordered=[...[...songs].sort((a,b)=>Number(b.status==="playing")-Number(a.status==="playing")),...(queue?.defaults||[]).map(d=>({...d,started_at:null,public_note:null}))];/* The voice ad plays after every 4 songs: put the tile where it will play, and count its 16 seconds in the start times. */const adNow=ordered[0]?.status==="playing"&&!ordered[0]?.video_id;const sinceAd=Math.min(4,queue?.songs_since_ad??0);const hasCurrent=ordered[0]?.status==="playing";const adAt=adNow?-1:Math.min(ordered.length,(hasCurrent?1:0)+Math.max(0,4-sinceAd));const starts:Record<string,number>={};{let t:number|null=null;for(const [i,x] of ordered.entries()){if(i===adAt&&t!==null)t+=16000;if(x.status==="playing"){t=(x.started_at?Date.parse(x.started_at):(now??0))+(x.duration_seconds||0)*1000;continue;}if(t!==null){starts[x.id]=t;t+=(x.duration_seconds||0)*1000;}}}return <section className="flex flex-col gap-3.5" aria-label="Song queue">{verification}<ExtrasNotices/><LiveAddedSnack/><AutoInfo/><div className="-mb-1 flex items-center justify-between"><h3 className="text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-muted uppercase">Up next{ordered.length>0&&<span className="font-medium tracking-normal normal-case"> · {ordered.length} {ordered.length===1?"song":"songs"}</span>}</h3><BottomSheetTile label="History" className="cursor-pointer rounded-full bg-black/5 px-3 py-1 text-[13px] leading-[18px] font-semibold text-ink" sheet={<HistoryContent/>}>History</BottomSheetTile></div>{error?<p role="status">{error}</p>:!queue?<QueueGhost/>:!ordered.length?<p>No requests yet.</p>:<StepperList className={loadedLate?"kp-fade-in":undefined} progress={hasCurrent&&ordered[0]?.started_at&&tickNow?Math.max(0,((pausedAt??serverNow())-Date.parse(ordered[0].started_at))/((adNow?16:ordered[0].duration_seconds||0)*1000||Infinity)):undefined}>{ordered.map((s,i)=>i===0&&adNow?<AddSongTile key={s.id} now number={1} paused={Boolean(pausedAt)}/>:<Fragment key={s.id}>{i===adAt&&<AddSongTile number={adAt+1}/>}<SongTile key={s.id} song={{uid:s.id,progress:s.status==="playing"&&s.started_at&&now&&s.duration_seconds?(now-Date.parse(s.started_at))/(s.duration_seconds*1000):undefined,videoId:s.video_id||undefined,title:s.title,artist:s.channel_title,cover:s.thumbnail_url||"/preview/kinspeople-k.png",seconds:s.duration_seconds||0,paused:Boolean(pausedAt)&&s.status==="playing",fromPublic:Boolean(s.video_id)&&s.status!=="default"&&!(s as {is_default?:boolean}).is_default,tag:s.status==="playing"?"Playing":s.status==="default"?"Auto":mine.includes(s.id)?"Your Request":"Requested",reqNumber:mine.includes(s.id)?mine.indexOf(s.id)+1:undefined,onMoveUp:mine.includes(s.id)&&s.status!=="playing"?()=>moveUp(s.id):undefined,moveUp:mine.includes(s.id)&&s.status!=="playing"?{signedIn,freeLeft:moveUpLeft,moved:moved.includes(s.id),onPay:()=>payMoveUp(s.id),onSignUp:signIn}:undefined,voiceStatus:mine.includes(s.id)&&voices[s.id]?(s.public_note?"approved":"review"):undefined,voiceText:voices[s.id],note:s.public_note||undefined,admin:{kind:s.status==="playing"?"playing":s.status==="default"?"auto":"request",id:s.id}}} order={adAt>=0&&i>=adAt?i+1:i} current={s.status==="playing"} playsAt={pausedAt?null:starts[s.id]??null}/></Fragment>)}{adAt===ordered.length&&<AddSongTile/>}</StepperList>}</section>}
 function PreviewUpNext() {
   const { index, now, requests, priority, requestEvent } = usePlayer();
   const { elapsed } = useTick();

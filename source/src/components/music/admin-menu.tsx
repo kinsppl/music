@@ -7,7 +7,7 @@
 import { SheetHeader } from "@/components/music/bottom-sheet";
 import Link from "next/link";
 import { Archive, EllipsisVertical, Pause, Play, RotateCcw, SkipForward, Trash2 } from "lucide-react"; // no design-system icons for these yet
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/format";
 import { musicApi, refreshQueue, sessionSlug, useLiveQueue } from "./live-api";
@@ -284,7 +284,7 @@ export function HistoryContent() {
       {tab === "requests" && <CleanupCard />}
       {error && <p role="alert" className="m-0 text-[14px] text-bad">{error}</p>}
       {rows === null ? (
-        <p className="text-[14px] text-muted">Loading…</p>
+        <ListGhost thumb="w-[88px] rounded-xl!" tile="card p-2.5" />
       ) : tab === "requests" ? (
         rows.length === 0 ? (
           <p className="text-[14px] text-muted">No songs added in the last 2 weeks.</p>
@@ -410,5 +410,26 @@ export function RoomMenu() {
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * A list of songs while it loads: grey ghosts for each picture, title and line under it, in the same sizes as the real rows.
+ * The light starts on the top row and each row starts 0.15 s later.
+ */
+export function ListGhost({ thumb, tile, rows = 4 }: { thumb: string; tile: string; rows?: number }) {
+  const widths = [["90%", "55%"], ["75%", "45%"], ["84%", "52%"], ["68%", "40%"]];
+  return (
+    <ul role="status" aria-label="Loading songs" className="flex flex-col gap-2">
+      {widths.slice(0, rows).map(([title, line], i) => (
+        <li key={i} aria-hidden className={cn("flex items-center gap-3", tile)} style={{ "--d": `${i * 0.15}s` } as CSSProperties}>
+          <span className={cn("kp-ghost aspect-video shrink-0", thumb)} />
+          <span className="flex min-w-0 flex-1 flex-col gap-2">
+            <span className="kp-ghost h-3.5" style={{ width: title }} />
+            <span className="kp-ghost h-[11px]" style={{ width: line }} />
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

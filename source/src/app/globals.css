@@ -772,3 +772,38 @@ dialog.kp-dialog::backdrop {
 .kp-marquee {
   mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent);
 }
+
+/* Ghost loading: a grey shape stands in for something that comes from the server (a picture, a title).
+   A slow light sweeps across it. --d starts each row a little later, so the light runs down the list. */
+.kp-ghost {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #d3d7e1;
+}
+.kp-ghost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.9), transparent);
+  animation: kp-ghost-sweep 2s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes kp-ghost-sweep {
+  0% { transform: translateX(-100%); }
+  60%, 100% { transform: translateX(100%); }
+}
+/* The real songs fade in over the ghost instead of popping in. */
+.kp-fade-in {
+  animation: kp-fade-in 300ms ease-out both;
+}
+@keyframes kp-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kp-ghost::after { display: none; }
+  .kp-fade-in { animation: none; }
+}
