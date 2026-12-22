@@ -3,7 +3,7 @@
 import { digits, getLang, T, tr, useLang } from "@/lib/i18n";
 import { Check, Clock, EllipsisVertical, Info, Plus } from "lucide-react"; // no design-system icons for these yet
 import { MoveUpSheet } from "@/components/music/move-up-sheet";
-import { HistoryContent, SongMenu } from "@/components/music/admin-menu";
+import { HistoryContent, SongMenu, useHostPin } from "@/components/music/admin-menu";
 import { noticeMoney, noticeText, useNotices } from "@/components/music/extras-notices";
 
 import Image from "next/image";
@@ -925,6 +925,8 @@ function MarqueeTitle({ children, className }: { children: string; className?: s
 function SongTile({ song, order, current = false, playsAt = null, history = false }: { song: Song; order: number; current?: boolean; playsAt?: number | null; history?: boolean }) {
   useLang();
   const { priority, setPriority, requestIsNew, requests } = usePlayer();
+  // Room for the host's ⋮ only when it shows; guests get the full width for the title.
+  const host = Boolean(useHostPin()) && Boolean(song.admin);
   const yours = song.tag === "Your Request";
   const played = song.tag === "Played";
   const auto = song.tag === "Auto";
@@ -949,7 +951,7 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
       <BottomSheetTile label={`${song.title}. Opens the song details`} className="flex w-full cursor-pointer items-start gap-3 text-start" sheet={<SongDetails song={song} playsAt={playsAt} label={label} status={status} />}>
         <VideoThumb cover={song.cover} seconds={song.seconds} progress={current ? song.progress : undefined} dim={auto} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <MarqueeTitle className={cn("mr-7 rtl:mr-0 rtl:ml-7 text-[15px] leading-5 font-semibold", current && "text-white")}>{song.title}</MarqueeTitle>
+          <MarqueeTitle className={cn("text-[15px] leading-5 font-semibold", host && "mr-7 rtl:mr-0 rtl:ml-7", current && "text-white")}>{song.title}</MarqueeTitle>
           <span className={cn("block truncate text-[13px] leading-4", current ? "text-white/75" : "text-muted")}>{song.artist}</span>
           <span className="mt-0.5 flex items-center justify-between gap-2">
             {/* The status as a pill: Playing and a new request stand out, the rest are quieter. */}

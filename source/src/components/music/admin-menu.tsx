@@ -1,6 +1,6 @@
 "use client";
 
-import { ListenButton } from "@/components/music/radio";
+import { ListenButton, useRadio } from "@/components/music/radio";
 import { PauseFilled, PlayFilled } from "@/components/icons";
 import { T, tr, useLang } from "@/lib/i18n";
 // Owner controls on the website: a 3-dot menu on each waiting song, the History sheet (guest
@@ -72,6 +72,7 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
   const paused = Boolean(queue?.playback?.paused_at);
   const [asking, setAsking] = useState<Action | null>(null);
   const [busy, setBusy] = useState(false);
+  const { listening, toggle } = useRadio();
   if (mine) return null;
   if (pin)
     return (
@@ -80,6 +81,8 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
         aria-label={paused ? tr("host.start") : tr("host.pause")}
         disabled={busy}
         onClick={async () => {
+          // Starting the show also starts the sound on this phone (the one on the speaker), inside the tap, as phones require.
+          if (paused && !listening) toggle();
           setBusy(true);
           try {
             await adminAction(pin, paused ? "resume" : "pause", "");
@@ -214,6 +217,8 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
 
 /** The 3-dot button on a waiting song, with its one-item menu. */
 export function SongMenu({ kind, id, title, onDark = false }: { kind: "request" | "auto" | "playing"; id: string; title: string; onDark?: boolean }) {useLang();
+  // Only the host sees the ⋮ on each song: guests can't skip, remove or archive, so they never see it.
+  const pin = useHostPin();
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
   const [done, setDone] = useState("");
@@ -238,6 +243,7 @@ export function SongMenu({ kind, id, title, onDark = false }: { kind: "request" 
     const t = window.setTimeout(() => setDone(""), 2600);
     return () => window.clearTimeout(t);
   }, [done]);
+  if (!pin) return null;
   return (
     <div ref={root} className="absolute top-1.5 end-1.5 z-20">
       <button type="button" aria-label={`More options for ${title}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={cn("grid size-8 cursor-pointer place-items-center rounded-full active:opacity-60", onDark ? "text-white/80" : "text-muted")}>
@@ -248,9 +254,17 @@ export function SongMenu({ kind, id, title, onDark = false }: { kind: "request" 
           <button
             type="button"
             role="menuitem"
-            onClick={() => {
+            onClick={async () => {
               setOpen(false);
-              setAsking(true);
+              // The host's PIN is already on this phone, so the action runs right away (the menu tap is the confirmation).
+              try {
+                await adminAction(pin, action, id);
+                refreshQueue();
+                setDone(words()[action].done);
+              } catch {
+                forgetHost();
+                setAsking(true);
+              }
             }}
             className={cn("flex w-full cursor-pointer items-center gap-2.5 px-4 py-3 text-start text-[15px] leading-5 font-medium whitespace-nowrap", action === "remove" ? "text-bad" : "text-ink")}
           >
