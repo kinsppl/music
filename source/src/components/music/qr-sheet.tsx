@@ -16,20 +16,23 @@ export function QrButton() {
       label="Show the QR code for this site"
       className={cn(GLASS, "grid size-12 shrink-0 cursor-pointer place-items-center rounded-full md:size-[60px]")}
       sheet={
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col items-center gap-3 land:flex-row land:justify-center land:gap-8">
           {/* Pure black on white, with a white quiet zone around it, so every camera reads it. */}
-          <div className="w-full max-w-[300px] rounded-[24px] bg-white p-5">
+          <div className="w-full max-w-[300px] shrink-0 rounded-[24px] bg-white p-5 land:w-[min(300px,calc(100dvh-140px))] land:p-4">
             <svg viewBox={`0 0 ${QR_SIZE} ${QR_SIZE}`} shapeRendering="crispEdges" role="img" aria-label="QR code that opens music.kinsppl.com" className="block aspect-square w-full">
               <path d={QR_PATH} fill="#000" />
             </svg>
           </div>
           {/* The address, for anyone who can't scan: they can read it out or type it. */}
+          {/* Sideways: the address and Close sit beside the code, so the whole code stays visible. */}
+          <div className="contents land:flex land:w-[260px] land:flex-col land:items-center land:gap-4">
           <p className="text-[17px] leading-6 font-semibold text-ink">music.kinsppl.com</p>
           {/* Stays at the bottom of the sheet: closes it, the same as the X at the top. */}
-          <div className="sticky bottom-0 z-10 -mx-4 w-[calc(100%+2rem)] bg-gradient-to-t from-app via-app to-transparent px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+          <div className="sticky bottom-0 z-10 -mx-4 w-[calc(100%+2rem)] bg-gradient-to-t from-app via-app to-transparent px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] land:static land:mx-0 land:w-full land:bg-none land:p-0">
             <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} className="b primary big w-full cursor-pointer gap-3">
               Close
             </button>
+          </div>
           </div>
         </div>
       }
