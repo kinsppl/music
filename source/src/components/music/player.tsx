@@ -734,18 +734,29 @@ const marquee = (() => {
   type Entry = { el: HTMLElement; shift: number; seen: boolean; played: boolean };
   const items = new Set<Entry>();
   let busy = false;
+  // The title sliding now, so it can stop if it scrolls out of view.
+  let playing: { item: Entry; anim: Animation } | null = null;
   let idle: number | undefined;
   const reduce = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Really visible: fully below the top bar and fully above the search bar and tabs (not just somewhere on the phone screen).
+  const inView = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    const top = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+    const bottom = document.querySelector("[data-bottom-bar]")?.getBoundingClientRect().top ?? window.innerHeight;
+    return r.height > 0 && r.top >= top && r.bottom <= Math.min(bottom, window.innerHeight);
+  };
   const next = () => {
     if (busy || reduce()) return;
-    const ready = [...items].filter((x) => x.seen && !x.played && x.shift > 0).sort((p, q) => p.el.getBoundingClientRect().top - q.el.getBoundingClientRect().top);
+    // A title that left the visible area gets another turn when it comes back.
+    for (const x of items) if (!inView(x.el)) x.played = false;
+    const ready = [...items].filter((x) => x.seen && !x.played && x.shift > 0 && inView(x.el)).sort((p, q) => p.el.getBoundingClientRect().top - q.el.getBoundingClientRect().top);
     const pick = ready[0];
     if (!pick) return;
     busy = true;
     pick.played = true;
     const inner = pick.el.firstElementChild as HTMLElement;
-    const move = (pick.shift / 45) * 1000; // 45 px a second
-    const hold = 500;
+    const move = (pick.shift / 34) * 1000; // 34 px a second: between the first slow slide (about 22) and the fast one (45)
+    const hold = 900; // between the first pauses (about 1.3 s) and the short ones (0.5 s)
     const total = move * 2 + hold * 3;
     const at = (ms: number) => ms / total;
     const anim = inner.animate(
@@ -760,13 +771,17 @@ const marquee = (() => {
       { duration: total, easing: "ease-in-out" },
     );
     const done = () => {
+      playing = null;
       busy = false;
       next();
     };
+    playing = { item: pick, anim };
     anim.onfinish = done;
     anim.oncancel = done;
   };
   const kick = () => {
+    // Scrolled out of view while sliding: stop it now (it goes back to the start and gets another turn later).
+    if (playing && !inView(playing.item.el)) playing.anim.cancel();
     window.clearTimeout(idle);
     idle = window.setTimeout(next, 1000);
   };
@@ -779,7 +794,6 @@ const marquee = (() => {
               const item = [...items].find((x) => x.el === e.target);
               if (!item) continue;
               item.seen = e.intersectionRatio >= 0.99;
-              if (!e.isIntersecting) item.played = false; // scrolled away: it gets another turn when it comes back
             }
             kick();
           },
