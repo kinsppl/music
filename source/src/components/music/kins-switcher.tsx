@@ -15,10 +15,10 @@ import { cn } from "@/lib/format";
 import { T, tr, useLang } from "@/lib/i18n";
 
 // Kinsmusic is left out: you are already on it.
-type Product = { name: string; href: string; logo?: string };
+type Product = { name: string; href: string; logo?: string; wordmark?: string };
 const PRODUCTS: Product[] = [
   { name: "Kinsppl", href: "https://kinsppl.com/" },
-  { name: "Kinshop", href: "https://shop.kinsppl.com/" },
+  { name: "Kinshop", href: "https://shop.kinsppl.com/", wordmark: "/preview/brand/kinshop-wordmark.png" },
   { name: "Kinsocial", href: "https://social.kinsppl.com/" },
   { name: "Kinspuzzle", href: "https://puzzle.kinsppl.com/" },
   { name: "Kinscoin", href: "https://coin.kinsppl.com/" },
@@ -114,12 +114,17 @@ function Logo({ p, size }: { p: Product; size: string }) {
   );
 }
 
-/** One product: its 3D logo as it is, the name under it. */
+/** One product: its 3D logo as it is, the name under it (or the product's own wordmark, when it has one). */
 function Item({ p, compact = false }: { p: Product; compact?: boolean }) {
   return (
     <a href={p.href} className="flex w-[calc((100%-16px)/3)] flex-col items-center gap-2 rounded-[18px] px-1 py-2.5 hover:bg-white/10 active:opacity-60">
       <Logo p={p} size={compact ? "size-12" : "size-[60px]"} />
-      <span className="text-[14px] leading-[18px] font-semibold text-white">{p.name}</span>
+      {p.wordmark ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a small static logo, in place of the name
+        <img src={p.wordmark} alt={p.name} width={76} height={18} className="h-[18px] w-auto" />
+      ) : (
+        <span className="text-[14px] leading-[18px] font-semibold text-white">{p.name}</span>
+      )}
     </a>
   );
 }
