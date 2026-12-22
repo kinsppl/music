@@ -26,7 +26,7 @@ export const EN = {
  "lang.title": "Language",
  "hero.live": "Live",
  "mode.label": "Player mode",
- "mode.mine": "My queue",
+ "mode.mine": "Mine",
  "mine.makeOwn": "Make your own queue",
  "mine.ownQueue": "Your own queue",
  "mine.empty": "Your queue is empty",

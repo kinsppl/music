@@ -455,24 +455,22 @@ export function LiveStatus({ live = true, paused = false }: { live?: boolean; pa
 }
 
 /**
- * The mode toggle, top left of the player card, in place of the Live pill: the same glass pill, split in two.
- * The chosen half is solid white with navy text; the other half stays clear glass, so it reads as two buttons, not a label.
- * The live half keeps the status dot and word (Live, Paused or Offline).
+ * The mode toggle, top left of the player card, in place of the Live pill: two small glass pills from the design system
+ * (glass-pill: for anything on top of something). The picked one is solid white with dark text; the other stays glass.
+ * The Live pill keeps the status dot and word (Live, Paused or Offline).
  */
 export function ModeToggle({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {useLang();
   const mode = useMode();
   const agreed = useConsent();
   if (agreed !== true) return null;
-  const seg = "flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] leading-[18px] font-semibold transition-colors duration-200 active:scale-95";
-  const on = "bg-white text-[#000d33] shadow-[0_1px_4px_rgb(0_0_0/0.25)]";
-  const off = "text-white/85 hover:text-white";
+  const pill = "glass-pill small cursor-pointer font-semibold! active:scale-95";
   return (
-    <div role="group" aria-label={tr("mode.label")} className="liquid-glass-clear flex w-max shrink-0 items-center gap-0.5 rounded-full border-white/40! bg-[rgb(0_0_0/0.3)]! [background-image:linear-gradient(180deg,rgb(255_255_255/0.16),rgb(255_255_255/0.02)_50%,rgb(255_255_255/0.08))]! p-[3px] shadow-[inset_0_0.5px_0.5px_rgb(255_255_255/0.55),0_2px_8px_rgb(0_0_0/0.18)]!">
-      <button type="button" aria-pressed={mode === "live"} onClick={() => setMode("live")} className={cn(seg, mode === "live" ? on : off)}>
+    <div role="group" aria-label={tr("mode.label")} className="flex w-max shrink-0 items-center gap-1.5">
+      <button type="button" aria-pressed={mode === "live"} onClick={() => setMode("live")} className={pill}>
         <span aria-hidden className={cn("block size-2 rounded-full", paused ? "bg-[#ffb020]" : live ? "bg-[#3d6fff] shadow-[0_0_6px_rgb(91_140_255/0.8)]" : "bg-current opacity-40")} />
         {paused ? tr("hero.paused") : live ? tr("hero.live") : tr("hero.offline")}
       </button>
-      <button type="button" aria-pressed={mode === "mine"} onClick={() => setMode("mine")} className={cn(seg, mode === "mine" ? on : off)}>
+      <button type="button" aria-pressed={mode === "mine"} onClick={() => setMode("mine")} className={pill}>
         {tr("mode.mine")}
       </button>
     </div>
