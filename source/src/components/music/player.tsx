@@ -727,93 +727,121 @@ function SongDetails({ song, playsAt, label, status }: { song: Song; playsAt: nu
 }
 
 /**
- * Long titles take turns, like eyes reading: only a title that is fully on screen, after scrolling
- * has stopped for 1 second, one at a time from the top. Each plays once while it stays in view.
+ * Long titles pass the turn like a relay: only titles fully between the top bar and the search bar
+ * take part. A title slides to its end; the moment it gets there the next long title starts, while
+ * the first one pauses 0.6 s and slides back. After the last title on screen it starts again from
+ * the top. Scrolling stops everything; 0.3 s after scrolling stops the relay starts from the top
+ * title on screen. A guest can also drag a title left and right with a finger: that title leaves
+ * the relay until it scrolls away and comes back.
  */
 const marquee = (() => {
-  type Entry = { el: HTMLElement; shift: number; seen: boolean; played: boolean };
+  type Entry = { el: HTMLElement; shift: number; touched: boolean; anim: Animation | null };
   const items = new Set<Entry>();
-  let busy = false;
-  // The title sliding now, so it can stop if it scrolls out of view.
-  let playing: { item: Entry; anim: Animation } | null = null;
+  const SPEED = 34; // px a second
+  const HOLD = 600; // pause at the end, so the end of the name can be read
+  let last: Entry | null = null;
+  let handoff: number | undefined;
   let idle: number | undefined;
   const reduce = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Really visible: fully below the top bar and fully above the search bar and tabs (not just somewhere on the phone screen).
+  const inner = (x: Entry) => x.el.firstElementChild as HTMLElement;
+  // Really visible: fully below the top bar and fully above the search bar and tabs.
   const inView = (el: HTMLElement) => {
     const r = el.getBoundingClientRect();
     const top = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
     const bottom = document.querySelector("[data-bottom-bar]")?.getBoundingClientRect().top ?? window.innerHeight;
     return r.height > 0 && r.top >= top && r.bottom <= Math.min(bottom, window.innerHeight);
   };
-  const next = () => {
-    if (busy || reduce()) return;
-    // A title that left the visible area gets another turn when it comes back.
-    for (const x of items) if (!inView(x.el)) x.played = false;
-    const ready = [...items].filter((x) => x.seen && !x.played && x.shift > 0 && inView(x.el)).sort((p, q) => p.el.getBoundingClientRect().top - q.el.getBoundingClientRect().top);
-    const pick = ready[0];
-    if (!pick) return;
-    busy = true;
-    pick.played = true;
-    const inner = pick.el.firstElementChild as HTMLElement;
-    const move = (pick.shift / 34) * 1000; // 34 px a second: between the first slow slide (about 22) and the fast one (45)
-    const hold = 900; // between the first pauses (about 1.3 s) and the short ones (0.5 s)
-    const total = move * 2 + hold * 3;
+  // The titles taking part, top to bottom.
+  const live = () => [...items].filter((x) => x.shift > 0 && !x.touched && inView(x.el)).sort((p, q) => p.el.getBoundingClientRect().top - q.el.getBoundingClientRect().top);
+  const slide = (x: Entry) => {
+    const move = (x.shift / SPEED) * 1000;
+    const total = move * 2 + HOLD;
     const at = (ms: number) => ms / total;
-    const anim = inner.animate(
+    const anim = inner(x).animate(
       [
         { transform: "translateX(0)", offset: 0 },
-        { transform: "translateX(0)", offset: at(hold) },
-        { transform: `translateX(-${pick.shift}px)`, offset: at(hold + move) },
-        { transform: `translateX(-${pick.shift}px)`, offset: at(hold * 2 + move) },
-        { transform: "translateX(0)", offset: at(hold * 2 + move * 2) },
+        { transform: `translateX(-${x.shift}px)`, offset: at(move) },
+        { transform: `translateX(-${x.shift}px)`, offset: at(move + HOLD) },
         { transform: "translateX(0)", offset: 1 },
       ],
       { duration: total, easing: "ease-in-out" },
     );
-    const done = () => {
-      playing = null;
-      busy = false;
-      next();
+    x.anim = anim;
+    anim.oncancel = () => {
+      if (x.anim === anim) x.anim = null;
     };
-    playing = { item: pick, anim };
-    anim.onfinish = done;
-    anim.oncancel = done;
+    anim.onfinish = () => {
+      if (x.anim === anim) x.anim = null;
+      // The next one was still sliding back when its turn came (only 1 or 2 long titles): go on now.
+      if (live().every((y) => !y.anim)) pass();
+    };
+    last = x;
+    window.clearTimeout(handoff);
+    handoff = window.setTimeout(pass, move); // it reached its end: the next title starts
   };
-  const kick = () => {
-    // Scrolled out of view while sliding: stop it now (it goes back to the start and gets another turn later).
-    if (playing && !inView(playing.item.el)) playing.anim.cancel();
+  function pass() {
+    if (reduce()) return;
+    const list = live();
+    if (!list.length) return;
+    const i = last ? list.indexOf(last) : -1;
+    const next = list[(i + 1) % list.length];
+    if (next.anim) return; // still sliding back: it starts again when it finishes
+    slide(next);
+  }
+  const restart = () => {
+    window.clearTimeout(handoff);
+    for (const x of items)
+      if (!inView(x.el)) {
+        // Scrolled away: back to the start, and it takes part again when it comes back.
+        x.anim?.cancel();
+        x.touched = false;
+        inner(x).style.transform = "";
+      }
+    if (live().every((y) => !y.anim)) {
+      last = null;
+      pass();
+    }
+  };
+  const scrolled = () => {
+    for (const x of items) if (x.anim && !inView(x.el)) x.anim.cancel();
     window.clearTimeout(idle);
-    idle = window.setTimeout(next, 1000);
+    idle = window.setTimeout(restart, 300);
   };
-  const io =
-    typeof window === "undefined"
-      ? null
-      : new IntersectionObserver(
-          (list) => {
-            for (const e of list) {
-              const item = [...items].find((x) => x.el === e.target);
-              if (!item) continue;
-              item.seen = e.intersectionRatio >= 0.99;
-            }
-            kick();
-          },
-          { threshold: [0, 0.99] },
-        );
-  if (typeof window !== "undefined") window.addEventListener("scroll", kick, { passive: true, capture: true });
+  if (typeof window !== "undefined") {
+    window.addEventListener("scroll", scrolled, { passive: true, capture: true });
+    window.addEventListener("resize", scrolled);
+  }
   return {
     add(el: HTMLElement, shift: number) {
-      const item: Entry = { el, shift, seen: false, played: false };
+      const item: Entry = { el, shift, touched: false, anim: null };
       items.add(item);
-      io?.observe(el);
-      return () => {
-        io?.unobserve(el);
-        items.delete(item);
+      scrolled();
+      return {
+        // A finger takes the title: it leaves the relay, and the relay goes on to the next title.
+        grab() {
+          item.touched = true;
+          item.anim?.cancel();
+          inner(item).style.transform = "";
+          if (last === item) {
+            window.clearTimeout(handoff);
+            pass();
+          }
+        },
+        remove() {
+          item.anim?.cancel();
+          items.delete(item);
+          if (last === item) last = null;
+        },
       };
     },
   };
 })();
 
-/** One line, never "…": a long title fades at the edge and slides when it is its turn (see `marquee`). */
+/**
+ * One line, never "…": a long title fades at the edge, takes its turn in the relay (see `marquee`)
+ * and can be dragged left and right with a finger. Up and down still scrolls the page, and a drag
+ * never opens the song details; a plain tap still does.
+ */
 function MarqueeTitle({ children, className }: { children: string; className?: string }) {
   const box = useRef<HTMLSpanElement>(null);
   const [shift, setShift] = useState(0);
@@ -822,7 +850,8 @@ function MarqueeTitle({ children, className }: { children: string; className?: s
     if (!el) return;
     const measure = () => {
       const inner = el.firstElementChild as HTMLElement | null;
-      setShift(inner && inner.scrollWidth > el.clientWidth ? inner.scrollWidth - el.clientWidth + 18 : 0);
+      // The text needs more room than the line has (its 18 px end space, which clears the fade, not counted).
+      setShift(inner && inner.scrollWidth - 18 > el.clientWidth ? inner.scrollWidth - el.clientWidth : 0);
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -831,12 +860,62 @@ function MarqueeTitle({ children, className }: { children: string; className?: s
   }, [children]);
   useEffect(() => {
     const el = box.current;
-    if (!el || shift <= 0) return;
-    return marquee.add(el, shift);
+    const text = el?.firstElementChild as HTMLElement | null;
+    if (!el || !text || shift <= 0) return;
+    const turn = marquee.add(el, shift);
+    let start: { x: number; y: number; from: number } | null = null;
+    let dragging = false;
+    let dragged = false;
+    const offset = () => {
+      const m = new DOMMatrixReadOnly(getComputedStyle(text).transform);
+      return m.m41;
+    };
+    const down = (e: PointerEvent) => {
+      start = { x: e.clientX, y: e.clientY, from: offset() };
+      dragging = false;
+      dragged = false;
+    };
+    const move = (e: PointerEvent) => {
+      if (!start) return;
+      const dx = e.clientX - start.x;
+      if (!dragging) {
+        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - start.y)) return;
+        dragging = true;
+        dragged = true;
+        turn.grab();
+        el.setPointerCapture(e.pointerId);
+      }
+      text.style.transform = `translateX(${Math.max(-shift, Math.min(0, start.from + dx))}px)`;
+    };
+    const up = () => {
+      start = null;
+      dragging = false;
+    };
+    // A drag is not a tap: keep the song details closed.
+    const click = (e: MouseEvent) => {
+      if (dragged) {
+        e.preventDefault();
+        e.stopPropagation();
+        dragged = false;
+      }
+    };
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("click", click, true);
+    return () => {
+      turn.remove();
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+      el.removeEventListener("click", click, true);
+    };
   }, [shift]);
   return (
-    <span ref={box} title={children} className={cn("block overflow-hidden whitespace-nowrap", shift > 0 && "kp-marquee", className)}>
-      <span className="inline-block">{children}</span>
+    <span ref={box} title={children} className={cn("block overflow-hidden whitespace-nowrap", shift > 0 && "kp-marquee touch-pan-y", className)}>
+      <span className="inline-block pr-[18px]">{children}</span>
     </span>
   );
 }
