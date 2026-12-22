@@ -353,7 +353,8 @@
 "place.mins": "{n}분 전",
 "place.hours": "{n}시간 전",
 "move.checking": "사람인지 확인하는 중",
-"kins.title": "Kins 서비스"
+"kins.title": "Kins 서비스",
+"mine.play": "내 대기열 재생"
 },
 "fa": {
 "top.back": "بازگشت به Kinsppl",
@@ -709,6 +710,7 @@
 "place.mins": "{n} دقیقه پیش",
 "place.hours": "{n} ساعت پیش",
 "move.checking": "در حال بررسی اینکه شما انسان هستید",
-"kins.title": "محصولات Kins"
+"kins.title": "محصولات Kins",
+"mine.play": "پخش صف من"
 }
 }

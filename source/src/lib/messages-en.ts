@@ -28,6 +28,7 @@ export const EN = {
  "mode.label": "Player mode",
  "listen.start": "Listen on this phone",
  "kins.title": "Kins products",
+ "mine.play": "Play your queue",
  "move.checking": "Checking that you are a person",
  "place.now": "Just now",
  "place.mins": "{n} min ago",
