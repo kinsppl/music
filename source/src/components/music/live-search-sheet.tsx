@@ -14,6 +14,7 @@ import { askForConsent, hasConsent } from "@/components/music/consent";
 import { speakAnnouncement } from "@/components/music/announcement-speech";
 import { cn } from "@/lib/format";
 import { ExtrasNoticeSheet } from "@/components/music/extras-notices";
+import { ListGhost } from "@/components/music/admin-menu";
 import { useTabs } from "@/components/music/tabs-context";
 import { guestId, musicApi, refreshQueue, rememberRequest, rememberVoice, sessionSlug, useGuestAccount, useLiveQueue, Verification } from "./live-api";
 import { MUSIC_TABS, MusicTabBar } from "@/components/music/music-tabs";
@@ -492,10 +493,15 @@ function SheetBody({ onDone }: { onDone: () => void }) {
       ) : (
         <div className="flex min-h-[60dvh] flex-col gap-3">
           <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>
-          {results.length ? (
+          {busy && !picked ? (
             <>
               <p className="px-2 text-[13px] leading-[18px] font-semibold text-muted">From YouTube</p>
-              <SongList songs={results} onPick={setPicked} />
+              <ListGhost thumb="w-[96px] rounded-xl!" tile="px-2 py-2" />
+            </>
+          ) : results.length ? (
+            <>
+              <p className="px-2 text-[13px] leading-[18px] font-semibold text-muted">From YouTube</p>
+              <div key={results[0]?.video_id} className="kp-fade-in"><SongList songs={results} onPick={setPicked} /></div>
             </>
           ) : (
             <>
