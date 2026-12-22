@@ -767,3 +767,20 @@ dialog.kp-dialog::backdrop {
   background: linear-gradient(180deg, #f9f9f9 6.19%, #f5f5f5 9.90%, #f4f4f4 12.37%, #f3f3f3 14.85%, #f2f2f2 17.33%, #f1f1f1 19.80%, #efefef 21.04%, #efefef 37.13%, #f1f1f1 38.37%, #f1f1f1 42.08%, #f4f4f4 64.36%, #f4f4f4 81.68%, #f5f5f5 84.16%, #f6f6f6 86.63%, #f8f8f8 90.35%, #f9f9f9 92.82%, #fbfbfb 95.30%, #fbfbfb 100%) padding-box, var(--ring) border-box;
 }
 .ws-cta::before { display: none; }
+
+/* A song title too long for one line slides slowly to its end and back, twice, then rests at the start
+   (WCAG 2.2.2: moving text should not run on and on). With reduced motion it stays still and fades out at the edge. */
+@keyframes kp-marquee {
+  0%, 18% { transform: translateX(0); }
+  82%, 100% { transform: translateX(var(--kp-shift, 0px)); }
+}
+.kp-marquee {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent);
+}
+.kp-marquee > span {
+  display: inline-block;
+  animation: kp-marquee var(--kp-time, 8s) ease-in-out 1s 4 alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kp-marquee > span { animation: none; }
+}
