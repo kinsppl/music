@@ -1,7 +1,7 @@
 "use client";
 
 import { digits, getLang, T, tr, useLang } from "@/lib/i18n";
-import { Check, Clock, EllipsisVertical, Info, Mic, Plus, X } from "lucide-react"; // no design-system icons for these yet
+import { Check, Clock, EllipsisVertical, Heart, Info, Plus, Volume2, X } from "lucide-react"; // no design-system icons for these yet
 import { MoveUpSheet } from "@/components/music/move-up-sheet";
 import { HistoryContent, SongMenu, useHostPin } from "@/components/music/admin-menu";
 import { noticeMoney, noticeText, useNotices } from "@/components/music/extras-notices";
@@ -697,7 +697,7 @@ function MoveUpCombo({ playsAt }: { playsAt: number | null }) {
   return (
     <span className="tabular-nums">
       <T k="mine.moveUpShort" />
-      {playsAt !== null && <span className="font-medium text-muted"> · <Countdown at={playsAt} /></span>}
+      {playsAt !== null && <span className="font-medium opacity-70"> · <Countdown at={playsAt} bare /></span>}
     </span>
   );
 }
@@ -1038,33 +1038,34 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
   );
 }
 
-/** Your song's actions in one row that scrolls sideways: move up (with the timer), add a voice message (if there is none
- * yet), support us. Shown on the card and again in the song's sheet. */
+/** Your song's actions in one row that scrolls sideways: move up (with the timer), your voice message (add one, or see and
+ * change the one you added), support us. All three are the same pink glass pill, the same width. Shown on the card and again
+ * in the song's sheet. */
+const ACTION = "glass-pill pink small w-[150px] shrink-0 gap-1.5 px-3!";
+
 function SongActions({ song, playsAt }: { song: Song; playsAt: number | null }) {
   useLang();
   const { priority, setPriority } = usePlayer();
+  // Your message: the words waiting for the check, or the ones already checked.
+  const voice = (song.voiceText || song.note || "").trim();
   return (
-        <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto overscroll-x-contain px-3 pb-0.5 [&>*]:shrink-0">
+        <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto overscroll-x-contain px-3 py-1">
         {(priority ? (
           // Moved up: this button moves the song back down. That is free, no banners needed.
-          <button
-            type="button"
-            onClick={() => setPriority(false)}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-accent-soft pe-4 ps-3 text-[14px] leading-5 font-semibold whitespace-nowrap text-accent active:scale-95"
-          >
+          <button type="button" onClick={() => setPriority(false)} className={ACTION}>
             {/* The up arrow turned upside down: it points down. */}
             <ArrowUpFilled className="size-4 shrink-0 rotate-180" />
             <T k="mine.moveDown" />
           </button>
         ) : song.moveUp && song.onMoveUp ? (
           song.moveUp.moved ? (
-            <span className="kp-tag ok">
-              <ArrowUpFilled className="size-3.5" />
+            <span className={cn(ACTION, "cursor-default")}>
+              <ArrowUpFilled className="size-4 shrink-0" />
               <T k="mine.movedUp" />
             </span>
           ) : (
             // Live: one bottom sheet step, free once a day when signed in, otherwise $1.
-            <BottomSheetTile label={tr("mine.moveUp")} className="b secondary compact cursor-pointer gap-1.5" sheet={<MoveUpSheet title={song.title} signedIn={song.moveUp.signedIn} freeLeft={song.moveUp.freeLeft} onMove={song.onMoveUp} onPay={song.moveUp.onPay} onSignUp={song.moveUp.onSignUp} />}>
+            <BottomSheetTile label={tr("mine.moveUp")} className={ACTION} sheet={<MoveUpSheet title={song.title} signedIn={song.moveUp.signedIn} freeLeft={song.moveUp.freeLeft} onMove={song.onMoveUp} onPay={song.moveUp.onPay} onSignUp={song.moveUp.onSignUp} />}>
               <ArrowUpFilled className="size-4 shrink-0" />
               <MoveUpCombo playsAt={playsAt} />
             </BottomSheetTile>
@@ -1073,21 +1074,26 @@ function SongActions({ song, playsAt }: { song: Song; playsAt: number | null }) 
           // Opens a bottom sheet: watch the partner banners to unlock moving your song up.
           <BottomSheetTile
             label="Move your song further up. Opens a list of partner banners to unlock priority"
-            className="b secondary compact cursor-pointer gap-1.5"
+            className={ACTION}
             sheet={<PrioritySheetContent onUnlock={() => (song.onMoveUp ? void song.onMoveUp() : setPriority(true))} />}
           >
             <ArrowUpFilled className="size-4 shrink-0" />
             <MoveUpCombo playsAt={playsAt} />
           </BottomSheetTile>
         ))}
-        {/* Your waiting song without a message: add one now. Free, and checked before it plays. */}
-        {song.moveUp && !song.voiceText && !song.note && song.uid && (
-        <BottomSheetTile label={tr("vm.addLater")} className="b secondary compact cursor-pointer gap-1.5" sheet={<LateVoiceSheet requestId={song.uid} title={song.title} />}>
-          <Mic className="size-4 shrink-0" aria-hidden />
-          <T k="vm.addLater" />
-        </BottomSheetTile>
-      )}
-          <button type="button" onClick={() => window.dispatchEvent(new Event("kinsmusic:open-founder"))} className="b secondary compact cursor-pointer">
+        {/* Your voice message, while the song still waits: none yet, add one; added, its words slide inside the pill, and a tap changes it. */}
+        {song.moveUp && song.uid && (
+          <BottomSheetTile
+            label={voice ? `${tr("vm.editTitle")}: ${voice}` : tr("vm.addLater")}
+            className={cn(ACTION, voice && "justify-start")}
+            sheet={<LateVoiceSheet requestId={song.uid} title={song.title} initial={voice} />}
+          >
+            <Volume2 className="size-4 shrink-0" aria-hidden />
+            {voice ? <MarqueeTitle className="min-w-0 flex-1 text-start font-medium">{`“${voice}”`}</MarqueeTitle> : <T k="vm.short" />}
+          </BottomSheetTile>
+        )}
+          <button type="button" onClick={() => window.dispatchEvent(new Event("kinsmusic:open-founder"))} className={ACTION}>
+            <Heart className="size-4 shrink-0" aria-hidden />
             <T k="top.supportUs" />
           </button>
         </div>

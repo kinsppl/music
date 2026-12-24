@@ -154,6 +154,8 @@ html[data-liquid-glass] .glass-pill:not(.sel){backdrop-filter:url(#kp-lg-bend) b
 html[data-liquid-glass] .glass-pill.search:not(.sel){backdrop-filter:url(#kp-lg-bend-search) blur(8px) saturate(140%)}
 html[data-liquid-glass] .glass-pill.circle:not(.sel){backdrop-filter:url(#kp-lg-bend-circle) blur(8px) saturate(140%)}
 .glass-pill.sel,.glass-pill[aria-pressed="true"]{background:#fff;color:#222;border-color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+/* Pink liquid glass: the secondary button on your song (its pink card and its sheet). */
+.glass-pill.pink{color:#993556;font-weight:600;border-color:rgb(255 255 255 / .95);background:rgb(255 238 244 / .62);box-shadow:inset 1.5px 1.5px 1px rgb(255 255 255 / .95),inset -1px -1px 1px rgb(194 65 110 / .22),0 1px 4px rgb(194 65 110 / .16)}
 .glass-pill.small{height:36px;padding:0 14px;font-size:14px}
 .glass-pill.circle{width:44px;height:44px;padding:0}
 .glass-pill.search{height:53px;width:100%;padding:0 8px 0 18px;justify-content:space-between}

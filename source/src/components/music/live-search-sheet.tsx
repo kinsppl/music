@@ -838,11 +838,13 @@ function VoiceBox({ note, setNote }: { note: string; setNote: (v: string) => voi
  * "Add a voice message" on the guest's own song that is still waiting: a short sheet with the same message box. Free,
  * and checked before it plays, like any message.
  */
-export function LateVoiceSheet({ requestId, title }: { requestId: string; title: string }) {
+/** Add a voice message to your waiting song, or change the one you added (it gets checked again before it plays). */
+export function LateVoiceSheet({ requestId, title, initial = "" }: { requestId: string; title: string; initial?: string }) {
   useLang();
   const root = useRef<HTMLDivElement>(null);
   const account = useGuestAccount();
-  const [note, setNote] = useState("");
+  const editing = Boolean(initial);
+  const [note, setNote] = useState(initial);
   const [token, setToken] = useState("");
   const [round, setRound] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -871,14 +873,14 @@ export function LateVoiceSheet({ requestId, title }: { requestId: string; title:
     <div ref={root} className="flex flex-col gap-4">
       <Verification key={round} quiet onToken={setToken} />
       <div>
-        <p className="text-[20px] leading-[26px] font-semibold text-ink"><T k="vm.addLaterTitle" /></p>
+        <p className="text-[20px] leading-[26px] font-semibold text-ink"><T k={editing ? "vm.editTitle" : "vm.addLaterTitle"} /></p>
         <p className="mt-1 truncate text-[14px] leading-5 text-muted">{title}</p>
       </div>
       <VoiceBox note={note} setNote={setNote} />
       <p className="kp-help m-0!"><T k="vm.addLaterBody" /></p>
       <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>
-      <button type="button" disabled={busy || !note.trim()} onClick={() => void send()} className="b primary big w-full">
-        <T k="vm.send" />
+      <button type="button" disabled={busy || !note.trim() || note.trim() === initial.trim()} onClick={() => void send()} className="b primary big w-full">
+        <T k={editing ? "vm.save" : "vm.send"} />
       </button>
     </div>
   );
