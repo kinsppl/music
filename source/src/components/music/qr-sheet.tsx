@@ -26,38 +26,44 @@ const POSTERS = [
   {
     label: "music.kinsppl.com",
     img: "/preview/posters/kinsppl.webp",
-    // Zoomed from the top, so the picnic sits between the address and Close.
-    // Pinned to the bottom, so the picnic faces sit in the open space between the address and Close.
+    // Pinned to the bottom, so the picnic faces sit in the open space under the code.
     imgClass: "object-bottom",
     anchor: 0,
     logo: "/preview/posters/kinsppl-logo.webp",
     logoName: "kinsppl",
     tagline: "Experience Everything",
-    taglineClass: "font-normal text-[#0d1f4d] text-[5.4cqw]",
+    // Navy words with a soft white glow, so they stay clear on the leaves and the sky.
+    ink: "text-[#0d1f4d] [text-shadow:0_0_4px_rgb(255_255_255/0.95),0_0_12px_rgb(255_255_255/0.8)]",
     size: QR_SIZE,
     path: QR_PATH,
     fg: "#0d1f4d",
-    urlClass: "text-[#0d1f4d] [text-shadow:0_0_8px_#fff,0_0_3px_#fff]",
     dark: false,
   },
   {
     label: "revivalparty.io",
     img: "/preview/posters/revival.webp",
-    // Moved up 13%, so the dove ends where the logo starts (the bottom is black, like the art).
     imgClass: "object-top",
-    // The dove (with its glow) starts at 26.5% of the art; the art is fitted so it shows whole under the code.
+    // The dove (with its glow) starts at 26.5% of the art. The art stays full size and is pinned so the dove rises
+    // from behind the bottom of the code, the way the picnic does on the kinsppl poster.
     anchor: 0.265,
     logo: "/preview/posters/revival-logo.webp",
     logoName: "Revival",
     tagline: "Surrender Room",
-    taglineClass: "font-normal text-white text-[5.4cqw] [text-shadow:0_1px_6px_#000]",
+    ink: "text-white [text-shadow:0_1px_6px_rgb(0_0_0/0.9)]",
     size: REVIVAL_SIZE,
     path: REVIVAL_PATH,
     fg: "#ececec",
-    urlClass: "text-white [text-shadow:0_1px_6px_#000]",
     dark: true,
   },
 ] as const;
+/**
+ * One type system for both posters, under the logo: the tagline is the event line, in small capitals with wide letter
+ * spacing (like a film poster); the address is the quiet line, a little smaller, in regular case. Only the color
+ * changes per poster.
+ */
+const TAGLINE = "text-[3.9cqw] leading-none font-semibold tracking-[0.24em] uppercase";
+const ADDRESS = "text-[3.6cqw] leading-none font-medium tracking-[0.02em] opacity-90";
+
 /** One poster. The code is drawn straight on the picture: navy on the Kinsppl sky, light grey on the Revival black. */
 function Poster({ p }: { p: (typeof POSTERS)[number] }) {
   return (
@@ -74,27 +80,23 @@ function Poster({ p }: { p: (typeof POSTERS)[number] }) {
           {/* eslint-disable-next-line @next/next/no-img-element -- the official logo */}
           <img src={p.logo} alt={p.logoName} data-guide="logo" className="relative block w-[56cqw]" />
         </div>
-        <p data-guide="tagline" className={cn("relative mt-[1.6cqh] text-center leading-[1.2]", p.taglineClass)}>
+        <p data-guide="tagline" className={cn("relative mt-[2.2cqh] ps-[0.24em] text-center", TAGLINE, p.ink)}>
           {p.tagline}
         </p>
-        <p data-guide="url" className={cn("relative mt-[1.2cqh] text-center text-[4.8cqw] leading-[1.3] font-semibold", p.urlClass)}>
+        <p data-guide="url" className={cn("relative mt-[1.4cqh] text-center", ADDRESS, p.ink)}>
           {p.label}
         </p>
         <div data-guide="code" className="relative mt-[3.6cqh] size-[min(74cqw,42cqh)]">
+          {p.anchor > 0 && (
+            // eslint-disable-next-line @next/next/no-img-element -- static poster art, full size, pinned to the code
+            <img src={p.img} alt="" className="absolute left-1/2 -z-10 aspect-[9/16] w-[max(100cqw,56.25cqh)] max-w-none -translate-x-1/2" style={{ top: `calc(96% - ${p.anchor} * max(100cqw, 56.25cqh) / 0.5625)` }} />
+          )}
           {/* A soft haze behind the code (light on Kinsppl, dark on Revival), so the trees or the clouds under it don't confuse a camera. */}
           <span aria-hidden className={cn("absolute -inset-[6%] rounded-[12%] blur-[12px]", p.dark ? "bg-black/80" : "bg-white/60")} />
           <svg viewBox={`0 0 ${p.size} ${p.size}`} shapeRendering="crispEdges" role="img" aria-label={tr("qr.codeFor", { site: p.label })} className="relative block size-full">
             <path d={p.path} fill={p.fg} />
           </svg>
         </div>
-      </div>
-      {/* The open space between the code and Close. On Revival the art is scaled so the whole dove (and its glow,
-          which is 19% of the art's height, from 26.5%) fits this space on every phone. */}
-      <div data-guide="open" className="relative mt-[2cqh] mb-[calc(max(16px,env(safe-area-inset-bottom))+62px)] flex-1">
-        {p.anchor > 0 && (
-          // eslint-disable-next-line @next/next/no-img-element -- static poster art, fitted to the open space
-          <img src={p.img} alt="" className="absolute left-1/2 -z-10 aspect-[9/16] h-[calc(100%/0.19)] w-auto max-w-none -translate-x-1/2" style={{ top: `calc(-${p.anchor / 0.19} * 100%)` }} />
-        )}
       </div>
     </div>
   );
