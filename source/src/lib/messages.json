@@ -359,7 +359,9 @@
 "map.title": "{place} 지도",
 "map.directions": "길찾기",
 "notice.voiceDidnt": "메시지가 재생되지 않았어요",
-"notice.voiceDidntBody": "{song}의 메시지가 읽히지 않았어요."
+"notice.voiceDidntBody": "{song}의 메시지가 읽히지 않았어요.",
+"qr.codeFor": "{site} QR 코드",
+"qr.which": "QR 코드 선택"
 },
 "fa": {
 "top.back": "بازگشت به Kinsppl",
@@ -721,6 +723,8 @@
 "map.title": "نقشهٔ {place}",
 "map.directions": "مسیریابی",
 "notice.voiceDidnt": "پیام شما پخش نشد",
-"notice.voiceDidntBody": "پیام شما برای {song} خوانده نشد."
+"notice.voiceDidntBody": "پیام شما برای {song} خوانده نشد.",
+"qr.codeFor": "کد QR برای {site}",
+"qr.which": "انتخاب کد QR"
 }
 }
