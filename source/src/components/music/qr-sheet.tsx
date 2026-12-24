@@ -18,7 +18,7 @@ const REVIVAL_PATH = "M0 0h7v1h-7zM8 0h2v1h-2zM14 0h1v1h-1zM16 0h5v1h-5zM22 0h7v
 
 /**
  * The posters in the sheet, in order. Each one fills the whole sheet, like a story. Both use the same stack, measured
- * from the bottom, so nothing moves as you swipe: the logo (same width on both, same bottom line), the tagline, the
+ * from the top, so nothing moves as you swipe and the bottom of the picture stays open: the logo (same width on both, same bottom line), the tagline, the
  * code (as big as the screen allows, with the same space above and below it), the address, then Close. The pictures
  * are the art with the old logo, tagline and code taken out; everything on top is drawn by the page, so it stays sharp.
  */
@@ -27,7 +27,8 @@ const POSTERS = [
     label: "music.kinsppl.com",
     img: "/preview/posters/kinsppl.webp",
     // Zoomed from the top, so the picnic sits between the address and Close.
-    imgClass: "object-top",
+    // Pinned to the bottom, so the picnic faces sit in the open space between the address and Close.
+    imgClass: "object-bottom",
     anchor: 0,
     logo: "/preview/posters/kinsppl-logo.webp",
     logoName: "kinsppl",
@@ -44,8 +45,8 @@ const POSTERS = [
     img: "/preview/posters/revival.webp",
     // Moved up 13%, so the dove ends where the logo starts (the bottom is black, like the art).
     imgClass: "object-top",
-    // The dove ends at 48% of the art, so the art is pinned there to the top of the logo on every screen.
-    anchor: 0.48,
+    // The dove starts at 26% of the art, so the art is pinned there, just under the address, on every screen.
+    anchor: 0.26,
     logo: "/preview/posters/revival-logo.webp",
     logoName: "Revival",
     tagline: "Surrender Room",
@@ -63,29 +64,35 @@ function Poster({ p }: { p: (typeof POSTERS)[number] }) {
     <div className="relative h-full w-full shrink-0 snap-center overflow-hidden [container-type:size]">
       {/* eslint-disable-next-line @next/next/no-img-element -- static poster art */}
       {!p.anchor && <img src={p.img} alt="" className={cn("absolute inset-0 size-full object-cover", p.imgClass)} />}
-      {/* The stack sits above Close (16px + 54px + 18px). Its gaps are the same on both posters. */}
-      <div className="absolute inset-x-0 bottom-[calc(max(16px,env(safe-area-inset-bottom))+72px)] flex flex-col items-center">
-        <div className="relative">
-          {p.anchor > 0 && (
-            // eslint-disable-next-line @next/next/no-img-element -- static poster art, pinned to the logo
-            <img src={p.img} alt="" className="absolute left-1/2 -z-10 aspect-[9/16] w-[max(100cqw,56.25cqh)] max-w-none -translate-x-1/2" style={{ top: `calc(${-p.anchor} * max(100cqw, 56.25cqh) / 0.5625)` }} />
-          )}
-          {/* eslint-disable-next-line @next/next/no-img-element -- the official logo */}
-          <img src={p.logo} alt={p.logoName} data-guide="logo" className="block w-[56cqw]" />
+      {/* The stack starts under the story bars, so the bottom of the picture (the picnic faces, the dove) stays open
+          above Close. Its gaps are the same on both posters. */}
+      <div className="absolute inset-x-0 top-16 flex flex-col items-center">
+        {/* eslint-disable-next-line @next/next/no-img-element -- the official logo */}
+        {/* Same box for both logos (the height of the taller one), with each logo on its bottom line, so the code
+            starts at the same spot on both posters. A soft light haze keeps the navy logo clear of the leaves. */}
+        <div className="relative flex h-[calc(56cqw/3.06)] w-full flex-col items-center justify-end">
+          {!p.dark && <span aria-hidden className="absolute inset-x-[16%] -top-[10%] -bottom-[60%] rounded-full bg-white/45 blur-[18px]" />}
+          <img src={p.logo} alt={p.logoName} data-guide="logo" className="relative block w-[56cqw]" />
         </div>
-        <p data-guide="tagline" className={cn("mt-[1.6cqh] text-center leading-[1.2]", p.taglineClass)}>
+        <p data-guide="tagline" className={cn("relative mt-[1.6cqh] text-center leading-[1.2]", p.taglineClass)}>
           {p.tagline}
         </p>
-        <div data-guide="code" className="relative mt-[3.6cqh] size-[min(74cqw,40cqh)]">
+        <div data-guide="code" className="relative mt-[3.6cqh] size-[min(74cqw,38cqh)]">
           {/* A soft haze behind the code (light on Kinsppl, dark on Revival), so the trees or the clouds under it don't confuse a camera. */}
           <span aria-hidden className={cn("absolute -inset-[6%] rounded-[12%] blur-[12px]", p.dark ? "bg-black/80" : "bg-white/60")} />
           <svg viewBox={`0 0 ${p.size} ${p.size}`} shapeRendering="crispEdges" role="img" aria-label={tr("qr.codeFor", { site: p.label })} className="relative block size-full">
             <path d={p.path} fill={p.fg} />
           </svg>
         </div>
-        <p data-guide="url" className={cn("mt-[3.6cqh] text-center text-[4.8cqw] leading-[1.3] font-semibold", p.urlClass)}>
-          {p.label}
-        </p>
+        <div className="relative mt-[3.6cqh] w-full">
+          {p.anchor > 0 && (
+            // eslint-disable-next-line @next/next/no-img-element -- static poster art, pinned under the address
+            <img src={p.img} alt="" className="absolute left-1/2 -z-10 aspect-[9/16] w-[max(100cqw,56.25cqh)] max-w-none -translate-x-1/2" style={{ top: `calc(100% - ${p.anchor} * max(100cqw, 56.25cqh) / 0.5625)` }} />
+          )}
+          <p data-guide="url" className={cn("text-center text-[4.8cqw] leading-[1.3] font-semibold", p.urlClass)}>
+            {p.label}
+          </p>
+        </div>
       </div>
     </div>
   );
