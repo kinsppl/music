@@ -641,9 +641,6 @@ function LiveAddedSnack() {useLang();
 /** Always in the queue, after the second song: a tile with a plus that opens the same search sheet as the bottom bar. */
 /** The "add your song" tile. It sits where the voice ad will play; while the ad plays it is the item playing now. */
 /** paused: the host paused the room, so the ad spot waits: it says Paused, never Playing. */
-/** A bold plus with round ends, used as a mask so it can be filled with the ring's colours. */
-const PLUS_MASK = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 4v16M4 12h16' stroke='black' stroke-width='4' stroke-linecap='round'/></svg>")}") center / contain no-repeat`;
-
 function AddSongTile({ now = false, paused = false, number }: { now?: boolean; paused?: boolean; number?: number }) {useLang();
   // The ring's moving colours on this row: the number circle and the CD use them, like the tile's outline.
   const row = useRef<HTMLLIElement>(null);
@@ -659,9 +656,9 @@ function AddSongTile({ now = false, paused = false, number }: { now?: boolean; p
       <RingButton onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className={cn("min-w-0 flex-1 h-auto! items-start! justify-start! gap-3! rounded-[22px]! p-3! text-start whitespace-normal! font-normal! tracking-normal!", now && "bg-accent! text-white")}>
         {/* Same size as a song tile: the 16:9 picture spot. While it plays, the moving bars sit at the bottom right. */}
         {/* The picture spot is filled with the ring's own moving colours; the navy plus stays clear on them. */}
-        {/* A solid navy picture spot; the bold plus (no circle) is filled with the ring's moving colours, so it stands out steadily. */}
-        <span aria-hidden className="grid aspect-video w-[112px] shrink-0 place-items-center rounded-xl bg-[#000d33]">
-          <span className="size-12 [background:var(--ring)]" style={{ WebkitMask: PLUS_MASK, mask: PLUS_MASK }} />
+        {/* The ring's moving colours, dimmed with a light navy layer, and a white plus (no circle) that stays clear on them. */}
+        <span aria-hidden className="grid aspect-video w-[112px] shrink-0 place-items-center rounded-xl [background:linear-gradient(rgb(0_13_51/0.38),rgb(0_13_51/0.38)),var(--ring)]">
+          <Plus className="size-7 text-white drop-shadow-[0_1px_2px_rgb(0_13_51/0.45)]" strokeWidth={3} />
         </span>
         {/* Each line fits on one line on a 360 px phone, with no "…". */}
         <span className="flex min-w-0 flex-1 flex-col gap-1">
