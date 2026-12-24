@@ -351,6 +351,8 @@ export const EN = {
  "hist.addedAuto": "Added to the auto songs",
  "hist.alreadyAuto": "Already in the auto songs",
  "hist.again": "Request this song again",
+ "hist.deleteForever": "Delete forever",
+ "hist.deleted": "Song deleted for good",
  "vm.addLater": "Add a voice message",
  "vm.addLaterTitle": "Add a voice message",
  "vm.addLaterBody": "It's read out loud before your song, after a quick check.",

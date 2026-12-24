@@ -52,3 +52,13 @@ revoke all on function kinsmusic.add_late_note(uuid, text, text, text) from publ
 grant execute on function kinsmusic.add_late_note(uuid, text, text, text) to service_role;
 
 notify pgrst, 'reload schema';
+
+-- 3. Delete a hidden auto song for good (only songs that are hidden).
+create or replace function kinsmusic.admin_delete_default(p_id integer)
+returns boolean language sql security definer set search_path='' as $$
+ with d as (delete from kinsmusic.default_songs where id = p_id and status = 'archived' returning 1)
+ select exists(select 1 from d);
+$$;
+revoke all on function kinsmusic.admin_delete_default(integer) from public, anon, authenticated;
+grant execute on function kinsmusic.admin_delete_default(integer) to service_role;
+notify pgrst, 'reload schema';
