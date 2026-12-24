@@ -21,20 +21,25 @@ const REVIVAL_PATH = "M0 0h7v1h-7zM8 0h2v1h-2zM14 0h1v1h-1zM16 0h5v1h-5zM22 0h7v
  * on top at the same spot, so the code stays sharp and scannable. card = [left, top, width] as fractions of the picture.
  */
 const POSTERS = [
-  { label: "music.kinsppl.com", img: "/preview/posters/kinsppl.webp", size: QR_SIZE, path: QR_PATH, fg: "#0d1f4d", card: [0.3472, 0.4712, 0.3056], url: 0.6662, urlColor: "text-[#0d1f4d] [text-shadow:0_0_8px_#fff,0_0_3px_#fff]", dark: false },
-  { label: "revivalparty.io", img: "/preview/posters/revival.webp", size: REVIVAL_SIZE, path: REVIVAL_PATH, fg: "#000", card: [0.3482, 0.6117, 0.3036], url: 0.8149, urlColor: "text-white [text-shadow:0_1px_6px_#000]", dark: true },
+  { label: "music.kinsppl.com", img: "/preview/posters/kinsppl.webp", size: QR_SIZE, path: QR_PATH, fg: "#0d1f4d", card: [0.3000, 0.4663, 0.4], url: 0.7167, urlColor: "text-[#0d1f4d] [text-shadow:0_0_8px_#fff,0_0_3px_#fff]", dark: false },
+  { label: "revivalparty.io", img: "/preview/posters/revival.webp", size: REVIVAL_SIZE, path: REVIVAL_PATH, fg: "#ececec", card: [0.3000, 0.6052, 0.4], url: 0.8579, urlColor: "text-white [text-shadow:0_1px_6px_#000]", dark: true },
 ] as const;
 /** Width over height of the pictures (both are about 0.61). */
 const RATIO = 0.61;
 
-/** One poster. The code sits on a white card: dark on white scans on every phone camera. */
+/**
+ * One poster. The code fills the space the old code and logo left (40% of the width), drawn straight on the picture
+ * (no card): navy on the Kinsppl sky, light grey on the Revival black. A soft haze sits behind the Kinsppl code so the
+ * trees under it don't confuse a camera.
+ */
 function Poster({ p }: { p: (typeof POSTERS)[number] }) {
   return (
     <div className="relative w-full shrink-0 snap-center overflow-hidden" style={{ aspectRatio: String(RATIO) }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- static poster art */}
       <img src={p.img} alt="" className="absolute inset-0 size-full object-cover" />
-      <div className="absolute rounded-[9%] bg-white p-[6.3%]" style={{ left: `${p.card[0] * 100}%`, top: `${p.card[1] * 100}%`, width: `${p.card[2] * 100}%` }}>
-        <svg viewBox={`0 0 ${p.size} ${p.size}`} shapeRendering="crispEdges" role="img" aria-label={tr("qr.codeFor", { site: p.label })} className="block aspect-square w-full">
+      <div className="absolute" style={{ left: `${p.card[0] * 100}%`, top: `${p.card[1] * 100}%`, width: `${p.card[2] * 100}%` }}>
+        {!p.dark && <span aria-hidden className="absolute -inset-[6%] rounded-[12%] bg-white/60 blur-[12px]" />}
+        <svg viewBox={`0 0 ${p.size} ${p.size}`} shapeRendering="crispEdges" role="img" aria-label={tr("qr.codeFor", { site: p.label })} className="relative block aspect-square w-full">
           <path d={p.path} fill={p.fg} />
         </svg>
       </div>
