@@ -360,7 +360,7 @@ export const EN = {
  "snack.ask": "Made with love by the Holy Spirit",
  "snack.coffee": "Buy us a coffee",
  "hero.venue": "{status} @ {venue}",
- "vm.placeholderGuest": "Type a message, read out loud before your song",
+ "vm.placeholderGuest": "Add a voice message, read out loud before your song",
  "hold.keep": "Keep holding… {n}",
  "move.free.item": "move up"
 } as const;
