@@ -57,11 +57,11 @@ const POSTERS = [
   },
 ] as const;
 /**
- * One type system for both posters, under the logo: the tagline is the event line, in small capitals with wide letter
- * spacing (like a film poster); the address is the quiet line, a little smaller, in regular case. Only the color
+ * One type system for both posters, under the logo: the tagline is the event line, in small capitals with light letter
+ * spacing, about as wide as the logo; the address is the quiet line, a little smaller, in regular case. Only the color
  * changes per poster.
  */
-const TAGLINE = "text-[3.9cqw] leading-none font-semibold tracking-[0.24em] uppercase";
+const TAGLINE = "text-[3.9cqw] leading-none font-semibold tracking-[0.08em] uppercase";
 const ADDRESS = "text-[3.6cqw] leading-none font-medium tracking-[0.02em] opacity-90";
 
 /** One poster. The code is drawn straight on the picture: navy on the Kinsppl sky, light grey on the Revival black. */
@@ -80,7 +80,7 @@ function Poster({ p }: { p: (typeof POSTERS)[number] }) {
           {/* eslint-disable-next-line @next/next/no-img-element -- the official logo */}
           <img src={p.logo} alt={p.logoName} data-guide="logo" className="relative block w-[56cqw]" />
         </div>
-        <p data-guide="tagline" className={cn("relative mt-[2.2cqh] ps-[0.24em] text-center", TAGLINE, p.ink)}>
+        <p data-guide="tagline" className={cn("relative mt-[2.2cqh] ps-[0.08em] text-center", TAGLINE, p.ink)}>
           {p.tagline}
         </p>
         <p data-guide="url" className={cn("relative mt-[1.4cqh] text-center", ADDRESS, p.ink)}>
