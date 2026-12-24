@@ -40,8 +40,9 @@ import { cn } from "@/lib/format";
 const API = process.env.NEXT_PUBLIC_MUSIC_API_URL || "";
 /** A 0.05 s silent sound. Played inside the tap, it unlocks the sound player on iPhones, so voice messages can play later without a tap. */
 const SILENT = "data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
-/** Voice messages already downloaded on this phone (song id to a local sound), so the message starts at once. */
+/** Voice messages already downloaded on this phone (song and its exact words to a local sound), so the message starts at once and an edited one is never read with its old words. */
 const NOTES = new Map<string, string>();
+const noteKey = (id: string, note: string) => `${id}|${note.trim()}`;
 /** Tells the server this phone played the guest's message, so their $1 is taken only after it was really heard. */
 function notePlayed(id: string) {
   try {
@@ -49,13 +50,14 @@ function notePlayed(id: string) {
   } catch {}
 }
 /** Gets a song's voice message ready ahead of time: the server makes the voice now, and this phone keeps a copy. */
-export function prefetchNote(id: string) {
-  if (NOTES.has(id) || !API) return;
-  NOTES.set(id, "");
+export function prefetchNote(id: string, note: string) {
+  const key = noteKey(id, note);
+  if (NOTES.has(key) || !API) return;
+  NOTES.set(key, "");
   fetch(`${API}/api/notes/${id}/audio`)
     .then((r) => (r.ok ? r.blob() : Promise.reject(new Error("no voice"))))
-    .then((b) => NOTES.set(id, URL.createObjectURL(b)))
-    .catch(() => NOTES.delete(id));
+    .then((b) => NOTES.set(key, URL.createObjectURL(b)))
+    .catch(() => NOTES.delete(key));
 }
 /** Seconds the server keeps free before a song for its voice message (see supabase/shared-radio.sql). */
 const NOTE_SECONDS = 8;
@@ -171,7 +173,7 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
   // While listening: get the next voice messages ready ahead of time (the server makes the voice, this phone keeps a copy).
   useEffect(() => {
     if (!listening) return;
-    for (const s of queue?.songs ?? []) if (s.public_note?.trim() && (s.status === "queued" || s.status === "playing")) prefetchNote(s.id);
+    for (const s of queue?.songs ?? []) if (s.public_note?.trim() && (s.status === "queued" || s.status === "playing")) prefetchNote(s.id, s.public_note);
   }, [queue, listening]);
 
   // The next song arrived: stop asking.
@@ -380,7 +382,7 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
       const said = (audio.current ??= new Audio());
       const id = current.id;
       // The copy downloaded ahead of time if there is one, so the message starts right away.
-      said.src = NOTES.get(id) || `${API}/api/notes/${id}/audio`;
+      said.src = NOTES.get(noteKey(id, note)) || `${API}/api/notes/${id}/audio`;
       let fellBack = false;
       const fallback = () => {
         if (fellBack) return;
