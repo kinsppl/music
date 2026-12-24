@@ -4,7 +4,7 @@ import { prefetchNote } from "@/components/music/radio";
 import { digits, getLang, T, tr, useLang } from "@/lib/i18n";
 import Image from "next/image";
 
-import { Check, ClipboardPaste, Clock, Copy, Link2, Music, Pencil, Play, Share, Square, Undo2, X } from "lucide-react"; // no design-system icons for these yet
+import { Check, ClipboardPaste, Clock, Copy, Link2, Music, Pencil, Play, Plus, Share, Square, Undo2, X } from "lucide-react"; // no design-system icons for these yet
 import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { Search } from "@/components/icons";
@@ -118,10 +118,9 @@ export function LiveSearchSheet() {
           }}
           className="h-[48px]! w-auto min-w-0 flex-1 cursor-pointer justify-start! gap-3 pe-4! ps-1.5! text-start"
         >
-          {/* A minimal CD: the shiny disc in the button's own moving colours (its --ring), a clear centre and the hole. */}
-          <span aria-hidden className="relative size-9 shrink-0 rounded-full [background:var(--ring)] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)]">
-            <span className="absolute inset-[12px] rounded-full bg-white/70" />
-            <span className="absolute inset-[15px] rounded-full bg-[#f4f4f4] shadow-[inset_0_1px_1px_rgb(0_0_0/0.2)]" />
+          {/* The same picture as the request tile in the queue: the silver ring colours with a white plus, here in a circle. */}
+          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full [background:var(--ring)]">
+            <Plus className="size-5 text-white drop-shadow-[0_1px_3px_rgb(0_13_51/0.55)]" strokeWidth={3} />
           </span>
           <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-ink"><T k="search.button" /></span>
         </RingButton>
