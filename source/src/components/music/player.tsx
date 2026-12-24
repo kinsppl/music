@@ -656,20 +656,13 @@ function AddSongTile({ now = false, paused = false, number }: { now?: boolean; p
       <RingButton onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className={cn("min-w-0 flex-1 h-auto! items-start! justify-start! gap-3! rounded-[22px]! p-3! text-start whitespace-normal! font-normal! tracking-normal!", now && "bg-accent! text-white")}>
         {/* Same size as a song tile: the 16:9 picture spot. While it plays, the moving bars sit at the bottom right. */}
         {/* The picture spot is filled with the ring's own moving colours; the navy plus stays clear on them. */}
-        {/* A DJ deck on the ring's moving colours: a turntable with an iridescent CD, the arm, and a fader. The plus sits in the CD's centre. */}
+        {/* A simple turntable line icon on the ring's moving colours: the deck, the record with a plus in its centre, and the arm. */}
         <span aria-hidden className="relative aspect-video w-[112px] shrink-0 overflow-hidden rounded-xl [background:var(--ring)]">
-          <span className="absolute inset-[6px] rounded-lg bg-white/85 shadow-[0_1px_3px_rgb(0_0_0/0.15)]" />
-          <span className="absolute start-[12px] top-1/2 grid size-[42px] -translate-y-1/2 place-items-center rounded-full bg-[#1c2340]">
-            <span className="grid size-[34px] place-items-center rounded-full [background:var(--ring)]">
-              <span className="grid size-[14px] place-items-center rounded-full bg-white text-[#000d33]"><Plus className="size-[10px]" strokeWidth={3.5} /></span>
-            </span>
-          </span>
-          <svg className="absolute inset-0 size-full text-[#1c2340]" viewBox="0 0 112 63" fill="none">
-            <circle cx="70" cy="15" r="3" fill="currentColor" />
-            <path d="M70 15 L64 33 L57 38" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            <rect x="86" y="14" width="3" height="35" rx="1.5" fill="currentColor" opacity="0.2" />
-            <rect x="82" y="27" width="11" height="6" rx="2" fill="currentColor" />
-            <circle cx="74" cy="47" r="3" fill="currentColor" opacity="0.55" />
+          <svg className="absolute inset-0 size-full text-[#000d33]" viewBox="0 0 112 63" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="33" y="10" width="46" height="43" rx="10" />
+            <circle cx="51" cy="33" r="12" />
+            <path d="M51 28.5v9M46.5 33h9" />
+            <path d="M70 17v13l-6 6" />
           </svg>
         </span>
         {/* Each line fits on one line on a 360 px phone, with no "…". */}
@@ -727,7 +720,10 @@ function SongDetails({ song, playsAt, label, status, actions = false }: { song: 
     [tr("details.length"), mmss(song.seconds)],
   ];
   // What the status pill means, in one line: auto, paused, added (yours), someone's song, or playing.
-  const about = song.paused ? "status.paused" : status === "Auto" ? "status.auto" : status === "Your Request" || status === "New request" ? "status.added" : status === "Playing" ? "status.playing" : status === "Requested" ? "status.queued" : null;
+  // Only the statuses a guest can't guess get a box that explains them: auto and paused. The rest are a plain status row.
+  const about = song.paused ? "status.paused" : status === "Auto" ? "status.auto" : null;
+  if (!about) rows.push([tr("details.status"), label]);
+  const voice = (song.voiceText || song.note || "").trim();
   if (playsAt !== null && status !== "Playing") rows.push([tr("details.plays"), <>{tr("details.around", { time: clock(playsAt) })} · <Countdown at={playsAt} /></>]);
   return (
     <div className="flex flex-col gap-3.5">
@@ -750,7 +746,7 @@ function SongDetails({ song, playsAt, label, status, actions = false }: { song: 
       {/* The status: its pill and what it means. Auto songs also get the button to add a song. */}
       {about && (
         <div className="card flex flex-col items-start gap-2 p-4">
-          <span className={cn("rounded-full px-2 py-0.5 text-[11px] leading-4 font-semibold tracking-[0.04em] uppercase", about === "status.auto" ? "bg-accent-soft text-accent" : PILL_STYLE[status === "New request" ? "Your Request" : status], about === "status.playing" && "bg-accent-soft")}>{label}</span>
+          <span className={cn("rounded-full px-2 py-0.5 text-[11px] leading-4 font-semibold tracking-[0.04em] uppercase", about === "status.auto" ? "bg-accent-soft text-accent" : "bg-chip text-body")}>{label}</span>
           <p className="text-[15px] leading-[22px] text-body"><T k={about} /></p>
           {about === "status.auto" && (
             <button type="button" onClick={(e) => { e.currentTarget.closest("dialog")?.close(); window.dispatchEvent(new Event("kinsmusic:open-search")); }} className="filter-pill lit-pill mt-1 h-11 w-full cursor-pointer px-5 text-[15px] font-semibold"><T k="auto.add" /></button>
@@ -774,11 +770,18 @@ function SongDetails({ song, playsAt, label, status, actions = false }: { song: 
           {song.voiceStatus === "review" && <p className="text-[13px] leading-[18px] text-muted"><T k="voice.playsAfter" /></p>}
         </div>
       )}
-      {/* Stays at the bottom of the sheet: closes it, the same as the X at the top. */}
-      <div className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-app via-app to-transparent px-4 pt-6 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} className="b primary big w-full cursor-pointer gap-3">
-          <T k="common.close" />
-        </button>
+      {/* Stays at the bottom of the sheet: Support us (the animated button), then, on your waiting song with no message yet, Add a voice message. The X at the top closes it. */}
+      <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2.5 bg-gradient-to-t from-app via-app to-transparent px-4 pt-6 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <RingButton onClick={() => { document.querySelector<HTMLDialogElement>("dialog[open]")?.close(); window.dispatchEvent(new Event("kinsmusic:open-founder")); }} className="cta-lg w-full">
+          <Heart className="size-5" aria-hidden />
+          <T k="top.supportUs" />
+        </RingButton>
+        {song.moveUp && song.uid && !voice && (
+          <BottomSheetTile label={tr("vm.addLater")} className="filter-pill lit-pill h-12 w-full cursor-pointer gap-2 px-6 text-[16px] font-semibold" sheet={<LateVoiceSheet requestId={song.uid} title={song.title} />}>
+            <Volume2 className="size-5" aria-hidden />
+            <T k="vm.addLater" />
+          </BottomSheetTile>
+        )}
       </div>
     </div>
   );
