@@ -348,7 +348,7 @@ export const EN = {
  "snack.ask": "Love the music? Help keep it playing.",
  "snack.coffee": "Buy us a coffee",
  "hero.venue": "{status} @ {venue}",
- "vm.placeholderGuest": "Type a message, read out loud before your song",
+ "vm.placeholderGuest": "Add a voice message, read out loud before your song",
  "hold.keep": "Keep holding… {n}",
  "move.free.item": "move up"
 } as const;

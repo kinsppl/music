@@ -109,14 +109,13 @@ export function LiveSearchSheet() {
           }}
           className="h-[48px]! w-auto min-w-0 flex-1 cursor-pointer justify-start! gap-3 pe-4! ps-1.5! text-start"
         >
-          {/* A small CD: the shiny disc uses the button's own moving colours (its --ring), with the fine grooves and a
-              clear inner ring of a real disc. The magnifier sits white on a navy centre, so it stays easy to see on any colour. */}
-          <span aria-hidden className="relative grid size-9 shrink-0 place-items-center rounded-full [background:var(--ring)] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12),0_1px_2px_rgb(0_0_0/0.15)]">
-            <span className="absolute inset-0 rounded-full bg-[repeating-radial-gradient(circle,rgb(255_255_255/0.0)_0_1.5px,rgb(255_255_255/0.22)_1.5px_2px)]" />
+          {/* A small CD, no icon: the shiny disc uses the button's own moving colours (its --ring), with fine grooves,
+              a soft shine, and the clear centre and hole of a real disc. The words next to it say what the button does. */}
+          <span aria-hidden className="relative size-9 shrink-0 rounded-full [background:var(--ring)] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12),0_1px_2px_rgb(0_0_0/0.15)]">
+            <span className="absolute inset-0 rounded-full bg-[repeating-radial-gradient(circle,rgb(255_255_255/0)_0_1.5px,rgb(255_255_255/0.22)_1.5px_2px)]" />
             <span className="absolute inset-0 rounded-full bg-[linear-gradient(135deg,rgb(255_255_255/0.55),transparent_45%,transparent_60%,rgb(255_255_255/0.35))]" />
-            <span className="relative grid size-[22px] place-items-center rounded-full bg-[#000d33] text-white ring-[3px] ring-white/70">
-              <Search className="size-3.5" />
-            </span>
+            <span className="absolute inset-[11px] rounded-full bg-white/60 shadow-[0_0_0_1px_rgb(0_0_0/0.08)]" />
+            <span className="absolute inset-[15px] rounded-full bg-[#f4f4f4] shadow-[inset_0_1px_1px_rgb(0_0_0/0.25)]" />
           </span>
           <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-ink"><T k="search.button" /></span>
         </RingButton>
@@ -822,9 +821,8 @@ function VoiceBox({ note, setNote }: { note: string; setNote: (v: string) => voi
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <label className="flex items-center gap-2" htmlFor="voice-note">
-          <span className="kp-label"><T k="vm.add" /></span>
-        </label>
+        {/* No heading above the box: its placeholder says what it is, which saves a line. The label stays for screen readers. */}
+        <label className="sr-only" htmlFor="voice-note"><T k="vm.add" /></label>
         {/* The text box holds the listen button: hear the message read out loud, right where it is typed. */}
         <div className="kp-input relative flex h-auto! flex-col gap-1 py-2! focus-within:border-accent">
           <textarea id="voice-note" value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_LIMIT))} rows={3} placeholder={tr("vm.placeholderGuest")} className="w-full resize-none border-0 bg-transparent p-0 pe-8 text-[16px] leading-6 outline-none placeholder:text-muted" />
