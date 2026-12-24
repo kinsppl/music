@@ -53,7 +53,7 @@ export const EN = {
  "radio.listen": "Listen live on this phone",
  "radio.stopListen": "Stop listening on this phone",
  "radio.tapSound": "Tap the video once to turn the sound on.",
- "radio.pausedHost": "Paused by the host. The music carries on here when they press play.",
+ "radio.pausedHost": "Paused by the host.",
  "radio.tapAgain": "Tap Play again to hear the music.",
  "radio.tapAgainAnn": "Tap Play again to hear the announcement.",
  "queue.upNext": "Up next",
