@@ -656,14 +656,9 @@ function AddSongTile({ now = false, paused = false, number }: { now?: boolean; p
       <RingButton onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className={cn("min-w-0 flex-1 h-auto! items-start! justify-start! gap-3! rounded-[22px]! p-3! text-start whitespace-normal! font-normal! tracking-normal!", now && "bg-accent! text-white")}>
         {/* Same size as a song tile: the 16:9 picture spot. While it plays, the moving bars sit at the bottom right. */}
         {/* The picture spot is filled with the ring's own moving colours; the navy plus stays clear on them. */}
-        {/* A simple turntable line icon on the ring's moving colours: the deck, the record with a plus in its centre, and the arm. */}
-        <span aria-hidden className="relative aspect-video w-[112px] shrink-0 overflow-hidden rounded-xl [background:var(--ring)]">
-          <svg className="absolute inset-0 size-full text-[#000d33]" viewBox="0 0 112 63" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="33" y="10" width="46" height="43" rx="10" />
-            <circle cx="51" cy="33" r="12" />
-            <path d="M51 28.5v9M46.5 33h9" />
-            <path d="M70 17v13l-6 6" />
-          </svg>
+        {/* The picture spot is filled with the ring's moving colours, with a bold navy plus on it (no circle). */}
+        <span aria-hidden className="grid aspect-video w-[112px] shrink-0 place-items-center rounded-xl text-[#000d33] [background:var(--ring)]">
+          <Plus className="size-9" strokeWidth={3} />
         </span>
         {/* Each line fits on one line on a 360 px phone, with no "…". */}
         <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -723,7 +718,6 @@ function SongDetails({ song, playsAt, label, status, actions = false }: { song: 
   // Only the statuses a guest can't guess get a box that explains them: auto and paused. The rest are a plain status row.
   const about = song.paused ? "status.paused" : status === "Auto" ? "status.auto" : null;
   if (!about) rows.push([tr("details.status"), label]);
-  const voice = (song.voiceText || song.note || "").trim();
   if (playsAt !== null && status !== "Playing") rows.push([tr("details.plays"), <>{tr("details.around", { time: clock(playsAt) })} · <Countdown at={playsAt} /></>]);
   return (
     <div className="flex flex-col gap-3.5">
@@ -754,7 +748,7 @@ function SongDetails({ song, playsAt, label, status, actions = false }: { song: 
         </div>
       )}
       {/* Your song: the same buttons as on its card. */}
-      {actions && <SongActions song={song} playsAt={playsAt} />}
+      {actions && <SongActions song={song} playsAt={playsAt} inSheet />}
       <div className="card flex flex-col divide-y divide-black/5 px-4 py-1">
         {rows.map(([k, v]) => (
           <div key={k} className="flex items-center justify-between gap-4 py-3">
@@ -770,17 +764,18 @@ function SongDetails({ song, playsAt, label, status, actions = false }: { song: 
           {song.voiceStatus === "review" && <p className="text-[13px] leading-[18px] text-muted"><T k="voice.playsAfter" /></p>}
         </div>
       )}
-      {/* Stays at the bottom of the sheet: Support us (the animated button), then, on your waiting song with no message yet, Add a voice message. The X at the top closes it. */}
+      {/* Stays at the bottom of the sheet: Support us (the animated button), then Request this song. The X at the top closes it. */}
       <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2.5 bg-gradient-to-t from-app via-app to-transparent px-4 pt-6 pb-[max(12px,env(safe-area-inset-bottom))]">
         <RingButton onClick={() => { document.querySelector<HTMLDialogElement>("dialog[open]")?.close(); window.dispatchEvent(new Event("kinsmusic:open-founder")); }} className="cta-lg w-full">
           <Heart className="size-5" aria-hidden />
           <T k="top.supportUs" />
         </RingButton>
-        {song.moveUp && song.uid && !voice && (
-          <BottomSheetTile label={tr("vm.addLater")} className="filter-pill lit-pill h-12 w-full cursor-pointer gap-2 px-6 text-[16px] font-semibold" sheet={<LateVoiceSheet requestId={song.uid} title={song.title} />}>
-            <Volume2 className="size-5" aria-hidden />
-            <T k="vm.addLater" />
-          </BottomSheetTile>
+        {/* Request this song: the same steps as any request (the free song, or the banners). Not on your own song still waiting: it's already in the queue. */}
+        {song.videoId && !song.moveUp && (
+          <button type="button" onClick={() => { const found = { video_id: song.videoId, title: song.title, channel_title: song.artist, thumbnail_url: song.cover, duration_seconds: song.seconds }; document.querySelector<HTMLDialogElement>("dialog[open]")?.close(); window.setTimeout(() => window.dispatchEvent(new CustomEvent("kinsmusic:request-again", { detail: found })), 280); }} className="filter-pill lit-pill h-12 w-full cursor-pointer gap-2 px-6 text-[16px] font-semibold">
+            <Plus className="size-5" strokeWidth={2.5} aria-hidden />
+            <T k="details.requestThis" />
+          </button>
         )}
       </div>
     </div>
@@ -1031,7 +1026,7 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
  * in the song's sheet. */
 const ACTION = "filter-pill lit-pill h-10 w-[156px] shrink-0 cursor-pointer gap-1.5 px-3 text-[15px] font-semibold whitespace-nowrap text-ink";
 
-function SongActions({ song, playsAt }: { song: Song; playsAt: number | null }) {
+function SongActions({ song, playsAt, inSheet = false }: { song: Song; playsAt: number | null; inSheet?: boolean }) {
   useLang();
   const { priority, setPriority } = usePlayer();
   // Your message: the words waiting for the check, or the ones already checked.
@@ -1080,10 +1075,13 @@ function SongActions({ song, playsAt }: { song: Song; playsAt: number | null }) 
             {voice ? <MarqueeTitle className="min-w-0 flex-1 text-start font-medium">{`“${voice}”`}</MarqueeTitle> : <T k="vm.short" />}
           </BottomSheetTile>
         )}
+          {/* In the song's sheet, Support us is the big button at the bottom instead. */}
+          {!inSheet && (
           <button type="button" onClick={() => window.dispatchEvent(new Event("kinsmusic:open-founder"))} className={ACTION}>
             <Heart className="size-4 shrink-0" aria-hidden />
             <T k="top.supportUs" />
           </button>
+          )}
         </div>
   );
 }

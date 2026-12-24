@@ -79,6 +79,7 @@ export const EN = {
  "details.channel": "Channel",
  "details.length": "Length",
  "details.status": "Status",
+ "details.requestThis": "Request this song",
  "status.auto": "Our picks play on their own until someone adds a song.",
  "status.paused": "The host paused the music for everyone. It starts again from here.",
  "status.added": "Your song is in the queue. It plays at the time below.",
