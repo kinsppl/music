@@ -93,7 +93,7 @@ const PUBLIC_SOFT = "#fbeaf0";
 
 const PILL_STYLE: Record<Song["tag"], string> = {
   Playing: "bg-white text-accent",
-  "Your Request": "bg-accent-soft text-accent",
+  "Your Request": "bg-chip text-body",
   "New request": "bg-accent text-white",
   Requested: "bg-chip text-body",
   Auto: "bg-white text-accent",
@@ -687,6 +687,20 @@ function AddSongTile({ now = false, paused = false, number }: { now?: boolean; p
 }
 
 /** A live timer to when a song starts ("in 3:12"), ticking every second. While the host has paused the room it stands still. */
+/**
+ * The move up button doubles as your song's timer: "Move up · in 2:53". Seeing the wait right on the button is the
+ * reason to tap it. Without a time (for example while paused) it just says "Move up".
+ */
+function MoveUpCombo({ playsAt }: { playsAt: number | null }) {
+  useLang();
+  return (
+    <span className="tabular-nums">
+      <T k="mine.moveUpShort" />
+      {playsAt !== null && <span className="font-medium text-muted"> · <Countdown at={playsAt} /></span>}
+    </span>
+  );
+}
+
 function Countdown({ at, bare = false }: { at: number; bare?: boolean }) {useLang();
   const { queue } = useLiveQueue();
   const pausedAt = queue?.playback?.paused_at ? Date.parse(queue.playback.paused_at) : null;
@@ -959,7 +973,8 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
   const newest = yours && song.reqNumber === requests.length;
   const status: Song["tag"] = yours && newest && requestIsNew ? "New request" : song.tag;
   // Paused: the top song is waiting, so it says Paused, never Playing.
-  const label = song.paused ? tr("tag.paused") : yours ? tr("tag.yourSong", { n: song.reqNumber ?? 1 }) : tr(TAG_TEXT[song.tag]);
+  // Your own waiting song says "Added", the same as everyone's; the pink card and "Your song plays" show it is yours.
+  const label = song.paused ? tr("tag.paused") : yours ? tr("tag.added") : tr(TAG_TEXT[song.tag]);
   // The time on the right: when it was played (or asked for), or the estimated start for what is still to come.
   const time = song.playedAt ?? (!yours && !current && playsAt !== null ? <Countdown at={playsAt} /> : null);
   const showExtras = yours && !history;
@@ -1014,26 +1029,15 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
           </div>
         )
       )}
-      {/* The play time, only when there is one (while paused there is none, so no empty box). White on the pink card. */}
-      {showExtras && playsAt !== null && (
-        <div className="flex items-center justify-between gap-3 rounded-xl bg-white/70 px-3 py-2">
-          <div className="min-w-0">
-            <p className="text-[13px] leading-4 font-semibold text-ink"><T k="mine.plays" /></p>
-            <p className="text-[14px] leading-5 text-muted tabular-nums">{`around ${clock(playsAt)}`}</p>
-          </div>
-          <div className="shrink-0 text-right">
-            <p className="text-[12px] leading-4 text-muted"><T k="mine.startsIn" /></p>
-            <p className="text-[18px] leading-6 font-semibold text-accent tabular-nums"><Countdown at={playsAt} bare /></p>
-          </div>
-        </div>
-      )}
-      {showExtras &&
-        (priority ? (
+      {/* Your song's actions in one row that scrolls sideways: move up, add a voice message (if there is none yet), support us. */}
+      {showExtras && (
+        <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto overscroll-x-contain px-3 pb-0.5 [&>*]:shrink-0">
+        {(priority ? (
           // Moved up: this button moves the song back down. That is free, no banners needed.
           <button
             type="button"
             onClick={() => setPriority(false)}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 self-start rounded-full bg-accent-soft pe-4 ps-3 text-[14px] leading-5 font-semibold whitespace-nowrap text-accent active:scale-95"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-accent-soft pe-4 ps-3 text-[14px] leading-5 font-semibold whitespace-nowrap text-accent active:scale-95"
           >
             {/* The up arrow turned upside down: it points down. */}
             <ArrowUpFilled className="size-4 shrink-0 rotate-180" />
@@ -1041,34 +1045,39 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
           </button>
         ) : song.moveUp && song.onMoveUp ? (
           song.moveUp.moved ? (
-            <span className="kp-tag ok self-start">
+            <span className="kp-tag ok">
               <ArrowUpFilled className="size-3.5" />
               <T k="mine.movedUp" />
             </span>
           ) : (
             // Live: one bottom sheet step, free once a day when signed in, otherwise $1.
-            <BottomSheetTile label={tr("mine.moveUp")} className="b secondary compact cursor-pointer gap-1.5 self-start" sheet={<MoveUpSheet title={song.title} signedIn={song.moveUp.signedIn} freeLeft={song.moveUp.freeLeft} onMove={song.onMoveUp} onPay={song.moveUp.onPay} onSignUp={song.moveUp.onSignUp} />}>
+            <BottomSheetTile label={tr("mine.moveUp")} className="b secondary compact cursor-pointer gap-1.5" sheet={<MoveUpSheet title={song.title} signedIn={song.moveUp.signedIn} freeLeft={song.moveUp.freeLeft} onMove={song.onMoveUp} onPay={song.moveUp.onPay} onSignUp={song.moveUp.onSignUp} />}>
               <ArrowUpFilled className="size-4 shrink-0" />
-              <T k="mine.moveUp" />
+              <MoveUpCombo playsAt={playsAt} />
             </BottomSheetTile>
           )
         ) : (
           // Opens a bottom sheet: watch the partner banners to unlock moving your song up.
           <BottomSheetTile
             label="Move your song further up. Opens a list of partner banners to unlock priority"
-            className="b secondary compact cursor-pointer gap-1.5 self-start"
+            className="b secondary compact cursor-pointer gap-1.5"
             sheet={<PrioritySheetContent onUnlock={() => (song.onMoveUp ? void song.onMoveUp() : setPriority(true))} />}
           >
             <ArrowUpFilled className="size-4 shrink-0" />
-            <T k="mine.moveUp" />
+            <MoveUpCombo playsAt={playsAt} />
           </BottomSheetTile>
         ))}
-      {/* Your waiting song without a message: add one now. Free, and checked before it plays. */}
-      {showExtras && song.moveUp && !song.voiceText && !song.note && song.uid && (
-        <BottomSheetTile label={tr("vm.addLater")} className="b secondary compact cursor-pointer gap-1.5 self-start" sheet={<LateVoiceSheet requestId={song.uid} title={song.title} />}>
+        {/* Your waiting song without a message: add one now. Free, and checked before it plays. */}
+        {song.moveUp && !song.voiceText && !song.note && song.uid && (
+        <BottomSheetTile label={tr("vm.addLater")} className="b secondary compact cursor-pointer gap-1.5" sheet={<LateVoiceSheet requestId={song.uid} title={song.title} />}>
           <Mic className="size-4 shrink-0" aria-hidden />
           <T k="vm.addLater" />
         </BottomSheetTile>
+      )}
+          <button type="button" onClick={() => window.dispatchEvent(new Event("kinsmusic:open-founder"))} className="b secondary compact cursor-pointer">
+            <T k="top.supportUs" />
+          </button>
+        </div>
       )}
       </div>
     </li>

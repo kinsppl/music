@@ -95,6 +95,7 @@ export const EN = {
  "mine.moveDown": "Move song down",
  "mine.movedUp": "Moved up",
  "mine.moveUp": "Move your song further up",
+ "mine.moveUpShort": "Move up",
  "mine.notAhead": "Didn’t go ahead",
  "mine.notCharged": "Not charged",
  "toast.requested": "Song requested",
