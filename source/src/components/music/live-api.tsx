@@ -48,7 +48,7 @@ export function guestId(){try{let id=localStorage.getItem("kinsmusic_guest");if(
 
 export function useGuestAccount(){
  const [token,setToken]=useState("");
- useEffect(()=>{try{const hash=new URLSearchParams(location.hash.slice(1));const incoming=hash.get("access_token");if(incoming){sessionStorage.setItem("kinsmusic_guest_token",incoming);history.replaceState(null,"",location.pathname+location.search);}setToken(incoming||sessionStorage.getItem("kinsmusic_guest_token")||"");}catch{}},[]);
+ useEffect(()=>{try{const hash=new URLSearchParams(location.hash.slice(1));const incoming=hash.get("access_token");if(incoming){sessionStorage.setItem("kinsmusic_guest_token",incoming);localStorage.setItem("kinsmusic_signed_up","1");history.replaceState(null,"",location.pathname+location.search);}setToken(incoming||sessionStorage.getItem("kinsmusic_guest_token")||"");}catch{}},[]);
  function signIn(){if(!SUPABASE)return;const url=new URL("/auth/v1/authorize",SUPABASE);url.searchParams.set("provider","google");url.searchParams.set("redirect_to",location.href.split("#")[0]);location.assign(url.toString());}
  function signOut(){try{sessionStorage.removeItem("kinsmusic_guest_token");}catch{}setToken("");}
  return {token,signIn,signOut,configured:Boolean(SUPABASE&&ANON)};

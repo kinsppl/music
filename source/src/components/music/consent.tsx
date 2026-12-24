@@ -5,7 +5,8 @@ import { T, TR, tr, useLang } from "@/lib/i18n";
 // page; "Accept and continue" records the yes and unlocks everything (the queue only loads after it).
 // The record lives in this browser only (localStorage on this site), so it carries across every
 // QR code and location on the same phone, and asks again if it is cleared, withdrawn, or a policy
-// version below changes. No account, tracking or device ID is used for it.
+// version below changes. No account, tracking or device ID is used for it. Guests also see the sheet
+// again once per visit as a reminder; people who signed up on this phone don't.
 
 import Image from "next/image";
 import Link from "next/link";
@@ -45,6 +46,24 @@ export function withdrawConsent() {
     localStorage.removeItem(KEY);
   } catch {}
   window.dispatchEvent(new Event(EVENT));
+}
+
+/** Guests see the sheet again on every visit (a new opening of the page), as a reminder of the policies. People who
+ * have signed up on this phone never see it again. A "visit" is this browser tab: a reload in the same tab is not a new one. */
+const VISIT = "kinsmusic_consent_visit";
+const SIGNED_UP = "kinsmusic_signed_up";
+function remindedThisVisit(): boolean {
+  try {
+    if (localStorage.getItem(SIGNED_UP)) return true;
+    return Boolean(sessionStorage.getItem(VISIT));
+  } catch {
+    return true;
+  }
+}
+function markVisit() {
+  try {
+    sessionStorage.setItem(VISIT, "1");
+  } catch {}
 }
 
 /** null until the page has loaded in the browser (so the server page and the phone agree). */
@@ -124,7 +143,10 @@ export function ConsentGate() {
     opener.current?.click();
   };
   useEffect(() => {
-    if (agreed === false) show();
+    if (agreed === false || (agreed === true && !remindedThisVisit())) {
+      markVisit();
+      show();
+    }
   }, [agreed]);
   useEffect(() => {
     const onAsk = () => {
