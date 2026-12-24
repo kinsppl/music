@@ -1,7 +1,7 @@
 "use client";
 
 import { digits, getLang, T, tr, useLang } from "@/lib/i18n";
-import { Check, Clock, EllipsisVertical, Info, Plus } from "lucide-react"; // no design-system icons for these yet
+import { Check, Clock, EllipsisVertical, Heart, Info, Plus, X } from "lucide-react"; // no design-system icons for these yet
 import { MoveUpSheet } from "@/components/music/move-up-sheet";
 import { HistoryContent, SongMenu, useHostPin } from "@/components/music/admin-menu";
 import { noticeMoney, noticeText, useNotices } from "@/components/music/extras-notices";
@@ -602,7 +602,7 @@ function LiveAddedSnack() {useLang();
         const mins = at ? Math.max(1, Math.round((at - serverNow()) / 60000)) : null;
         setSnack({ id, canMove, mins });
         window.clearTimeout(hide);
-        hide = window.setTimeout(() => setSnack(null), 6000);
+        hide = window.setTimeout(() => setSnack(null), 10000);
       }, 200);
     };
     window.addEventListener("kinsmusic:added", onAdded);
@@ -615,17 +615,26 @@ function LiveAddedSnack() {useLang();
   if (!snack) return null;
   return (
     <div className="fixed inset-x-0 bottom-[calc(134px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
-      <div role="status" className="flex items-center gap-4 rounded-full bg-ink py-2 pe-2 ps-5 text-[15px] leading-5 font-medium text-white shadow-[0_8px_24px_rgb(0_0_0/0.28)]">
-        <span className="whitespace-nowrap">{snack.mins ? tr("snack.playsIn", { n: snack.mins }) : tr("tag.added")}</span>
+      {/* A bigger snack card: the song is in, then one ask, to support the music. The same blue gradient as the Resources card. */}
+      <div role="status" className="relative w-full max-w-[420px] overflow-hidden rounded-[24px] bg-gradient-to-br from-[#2e4b91] via-[#3f66c4] to-[#7fa8ff] p-4 text-white shadow-[0_12px_32px_rgb(0_13_51/0.35)]">
+        <button type="button" onClick={() => setSnack(null)} aria-label={tr("common.close")} className="absolute top-3 end-3 grid size-8 cursor-pointer place-items-center rounded-full bg-white/15 active:opacity-70">
+          <X className="size-4" strokeWidth={2.5} aria-hidden />
+        </button>
+        <div className="flex items-center gap-2.5 pe-10">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white text-[#2e4b91]"><Check className="size-4" strokeWidth={3} aria-hidden /></span>
+          <p className="m-0 text-[17px] leading-[22px] font-semibold">{snack.mins ? tr("snack.addedIn", { n: snack.mins }) : tr("snack.added")}</p>
+        </div>
+        <p className="mt-2 mb-0 text-[15px] leading-5 text-white/90"><T k="snack.ask" /></p>
         <button
           type="button"
           onClick={() => {
             window.dispatchEvent(new Event("kinsmusic:open-founder"));
             setSnack(null);
           }}
-          className="cursor-pointer rounded-full bg-white/15 px-3.5 py-1.5 text-[14px] font-semibold whitespace-nowrap text-white"
+          className="mt-3.5 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white text-[16px] font-semibold text-[#14284f] active:scale-[0.98]"
         >
-          <T k="top.supportUs" />
+          <Heart className="size-5 fill-[#e5484d] text-[#e5484d]" aria-hidden />
+          <T k="donate.button" />
         </button>
       </div>
     </div>
