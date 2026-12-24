@@ -198,16 +198,3 @@ function ConsentSheetBody() {
     </div>
   );
 }
-
-/** The banner above the playlist before the guest agrees: what is hidden, why, and a button that
- * opens the Privacy and Terms sheet (it does not agree by itself). */
-export function ConsentBanner() {useLang();
-  return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-accent-tint py-2 pe-2 ps-3">
-      <p className="truncate text-[14px] leading-5 font-semibold text-ink"><T k="banner.hidden" /></p>
-      <button type="button" onClick={() => askForConsent()} className="b primary compact shrink-0 cursor-pointer whitespace-nowrap">
-        <T k="banner.review" />
-      </button>
-    </div>
-  );
-}
