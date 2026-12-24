@@ -656,9 +656,9 @@ function AddSongTile({ now = false, paused = false, number }: { now?: boolean; p
       <RingButton onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className={cn("min-w-0 flex-1 h-auto! items-start! justify-start! gap-3! rounded-[22px]! p-3! text-start whitespace-normal! font-normal! tracking-normal!", now && "bg-accent! text-white")}>
         {/* Same size as a song tile: the 16:9 picture spot. While it plays, the moving bars sit at the bottom right. */}
         {/* The picture spot is filled with the ring's own moving colours; the navy plus stays clear on them. */}
-        {/* The ring's moving colours, dimmed with a light navy layer, and a white plus (no circle) that stays clear on them. */}
-        <span aria-hidden className="grid aspect-video w-[112px] shrink-0 place-items-center rounded-xl [background:linear-gradient(rgb(0_13_51/0.38),rgb(0_13_51/0.38)),var(--ring)]">
-          <Plus className="size-7 text-white drop-shadow-[0_1px_2px_rgb(0_13_51/0.45)]" strokeWidth={3} />
+        {/* The silver ring colours, bright and unchanged, with a white plus (no circle) and a soft shadow so it stands out. */}
+        <span aria-hidden className="grid aspect-video w-[112px] shrink-0 place-items-center rounded-xl [background:var(--ring)]">
+          <Plus className="size-8 text-white drop-shadow-[0_1px_3px_rgb(0_13_51/0.55)]" strokeWidth={3} />
         </span>
         {/* Each line fits on one line on a 360 px phone, with no "…". */}
         <span className="flex min-w-0 flex-1 flex-col gap-1">
