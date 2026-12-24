@@ -107,8 +107,6 @@ export const EN = {
  "toast.requested": "Song requested",
  "toast.movedUp": "Song moved up",
  "toast.movedDown": "Song moved down",
- "banner.hidden": "Song names are hidden",
- "banner.review": "Review and agree",
  "consent.agreeTo": "By continuing, you agree to our {privacy}, {terms} and {youtube}.",
  "consent.privacy": "Privacy Policy",
  "consent.terms": "Terms of Service",

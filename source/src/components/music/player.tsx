@@ -16,7 +16,7 @@ import { BottomSheetTile } from "@/components/music/bottom-sheet";
 import { PrioritySheetContent } from "@/components/music/priority-sheet";
 import { cn } from "@/lib/format";
 import { LateVoiceSheet } from "@/components/music/live-search-sheet";
-import { ConsentBanner, useConsent } from "@/components/music/consent";
+import { askForConsent, useConsent } from "@/components/music/consent";
 import { RadioButton, useRadio } from "@/components/music/radio";
 import { GLASS } from "@/components/music/glass";
 
@@ -1120,13 +1120,14 @@ function MyQueue(){useLang();const {token,signIn}=useGuestAccount();const signed
  </section>;}
 function LiveUpNext(){useLang();const agreed=useConsent();if(agreed===false)return <LockedUpNext/>;return <LiveUpNextOpen/>;}
 /** Before the guest agrees: the same playlist layout, with only the YouTube parts (song pictures,
- * names, channels) as blurred placeholders. The add-a-song tile stays as it is. */
+ * names, channels) as blurred placeholders. The add-a-song tile stays as it is. Tapping it, the search bar or any
+ * blurred song opens the welcome sheet again, so no banner is needed. */
 function LockedUpNext() {
   useLang();
   const placeholder = (i: number) => (
-    <li key={i} aria-hidden className="flex items-start gap-2">
+    <li key={i} aria-hidden onClick={() => askForConsent()} className="flex cursor-pointer items-start gap-2">
       <span data-step className="relative z-10 mt-7 grid size-6 shrink-0 place-items-center rounded-full border-2 border-accent bg-white text-[11px] leading-none font-semibold text-accent tabular-nums">{i + 1}</span>
-      <div className="card flex min-w-0 flex-1 items-start gap-3 p-3">
+      <div className="card flex min-w-0 flex-1 items-start gap-3 p-3 active:opacity-70">
         <div className="aspect-video w-[120px] shrink-0 rounded-lg bg-accent-soft blur-[3px]" />
         <div className="flex flex-1 flex-col gap-2 pt-1 blur-[3px]">
           <div className="h-3.5 w-4/5 rounded bg-black/15" />
@@ -1138,7 +1139,6 @@ function LockedUpNext() {
   );
   return (
     <section className="flex flex-col gap-3.5" aria-label={tr("queue.label")}>
-      <ConsentBanner />
       <h3 className="-mb-1 text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-muted uppercase"><T k="queue.upNext" /></h3>
       <StepperList>
         {placeholder(0)}
