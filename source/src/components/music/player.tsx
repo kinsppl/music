@@ -656,9 +656,9 @@ function AddSongTile({ now = false, paused = false, number }: { now?: boolean; p
       <RingButton onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className={cn("min-w-0 flex-1 h-auto! items-start! justify-start! gap-3! rounded-[22px]! p-3! text-start whitespace-normal! font-normal! tracking-normal!", now && "bg-accent! text-white")}>
         {/* Same size as a song tile: the 16:9 picture spot. While it plays, the moving bars sit at the bottom right. */}
         {/* The picture spot is filled with the ring's own moving colours; the navy plus stays clear on them. */}
-        {/* The picture spot is filled with the ring's moving colours, with a bold navy plus on it (no circle). */}
-        <span aria-hidden className="grid aspect-video w-[112px] shrink-0 place-items-center rounded-xl text-[#000d33] [background:var(--ring)]">
-          <Plus className="size-9" strokeWidth={3} />
+        {/* The silver ring colours, bright and unchanged, with a white plus (no circle) and a soft shadow so it stands out. */}
+        <span aria-hidden className="grid aspect-video w-[112px] shrink-0 place-items-center rounded-xl [background:var(--ring)]">
+          <Plus className="size-8 text-white drop-shadow-[0_1px_3px_rgb(0_13_51/0.55)]" strokeWidth={3} />
         </span>
         {/* Each line fits on one line on a 360 px phone, with no "…". */}
         <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -737,14 +737,11 @@ function SongDetails({ song, playsAt, label, status, actions = false }: { song: 
         )}
       </div>
       <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em]">{song.title}</h2>
-      {/* The status: its pill and what it means. Auto songs also get the button to add a song. */}
+      {/* The status: its pill and what it means. */}
       {about && (
         <div className="card flex flex-col items-start gap-2 p-4">
           <span className={cn("rounded-full px-2 py-0.5 text-[11px] leading-4 font-semibold tracking-[0.04em] uppercase", about === "status.auto" ? "bg-accent-soft text-accent" : "bg-chip text-body")}>{label}</span>
           <p className="text-[15px] leading-[22px] text-body"><T k={about} /></p>
-          {about === "status.auto" && (
-            <button type="button" onClick={(e) => { e.currentTarget.closest("dialog")?.close(); window.dispatchEvent(new Event("kinsmusic:open-search")); }} className="filter-pill lit-pill mt-1 h-11 w-full cursor-pointer px-5 text-[15px] font-semibold"><T k="auto.add" /></button>
-          )}
         </div>
       )}
       {/* Your song: the same buttons as on its card. */}
@@ -766,14 +763,12 @@ function SongDetails({ song, playsAt, label, status, actions = false }: { song: 
       )}
       {/* Stays at the bottom of the sheet: Support us (the animated button), then Request this song. The X at the top closes it. */}
       <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2.5 bg-gradient-to-t from-app via-app to-transparent px-4 pt-6 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <RingButton onClick={() => { document.querySelector<HTMLDialogElement>("dialog[open]")?.close(); window.dispatchEvent(new Event("kinsmusic:open-founder")); }} className="cta-lg w-full">
-          <Heart className="size-5" aria-hidden />
+        <RingButton onClick={() => { document.querySelector<HTMLDialogElement>("dialog[open]")?.close(); window.dispatchEvent(new Event("kinsmusic:open-founder")); }} className="cta-lg h-12! w-full text-[16px]! font-semibold">
           <T k="top.supportUs" />
         </RingButton>
         {/* Request this song: the same steps as any request (the free song, or the banners). Not on your own song still waiting: it's already in the queue. */}
         {song.videoId && !song.moveUp && (
           <button type="button" onClick={() => { const found = { video_id: song.videoId, title: song.title, channel_title: song.artist, thumbnail_url: song.cover, duration_seconds: song.seconds }; document.querySelector<HTMLDialogElement>("dialog[open]")?.close(); window.setTimeout(() => window.dispatchEvent(new CustomEvent("kinsmusic:request-again", { detail: found })), 280); }} className="filter-pill lit-pill h-12 w-full cursor-pointer gap-2 px-6 text-[16px] font-semibold">
-            <Plus className="size-5" strokeWidth={2.5} aria-hidden />
             <T k="details.requestThis" />
           </button>
         )}
