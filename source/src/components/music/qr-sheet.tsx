@@ -43,9 +43,9 @@ const POSTERS = [
     label: "revivalparty.io",
     img: "/preview/posters/revival.webp",
     imgClass: "object-top",
-    // The dove (with its glow) starts at 26.5% of the art. The art stays full size and is pinned so the dove rises
-    // from behind the bottom of the code, the way the picnic does on the kinsppl poster.
-    anchor: 0.265,
+    // The dove's wings start at 29% of the art. The art is sized to the code and pinned so the wing tips tuck under the
+    // bottom of the code, the way the kids' hair does on the kinsppl poster.
+    anchor: 0.29,
     logo: "/preview/posters/revival-logo.webp",
     logoName: "Revival",
     tagline: "Surrender Room",
@@ -63,6 +63,12 @@ const POSTERS = [
  */
 const TAGLINE = "text-[3.9cqw] leading-none font-semibold tracking-[0.08em] uppercase";
 const ADDRESS = "text-[3.6cqw] leading-none font-medium tracking-[0.02em] opacity-90";
+
+/**
+ * How big the Revival art is, as a multiple of the code's width. The dove's wings span 41% of the art, so this makes
+ * the wingspan 1.15 times the code, in proportion with the picnic group under the kinsppl code.
+ */
+const DOVE_ART = 2.8;
 
 /** One poster. The code is drawn straight on the picture: navy on the Kinsppl sky, light grey on the Revival black. */
 function Poster({ p }: { p: (typeof POSTERS)[number] }) {
@@ -88,8 +94,8 @@ function Poster({ p }: { p: (typeof POSTERS)[number] }) {
         </p>
         <div data-guide="code" className="relative mt-[3.6cqh] size-[min(74cqw,42cqh)]">
           {p.anchor > 0 && (
-            // eslint-disable-next-line @next/next/no-img-element -- static poster art, full size, pinned to the code
-            <img src={p.img} alt="" className="absolute left-1/2 -z-10 aspect-[9/16] w-[max(100cqw,56.25cqh)] max-w-none -translate-x-1/2" style={{ top: `calc(96% - ${p.anchor} * max(100cqw, 56.25cqh) / 0.5625)` }} />
+            // eslint-disable-next-line @next/next/no-img-element -- static poster art, sized and pinned to the code
+            <img src={p.img} alt="" className="absolute left-1/2 -z-10 aspect-[9/16] max-w-none -translate-x-1/2" style={{ width: `${DOVE_ART * 100}%`, top: `${(0.93 - (p.anchor * DOVE_ART) / 0.5625) * 100}%` }} />
           )}
           {/* A soft haze behind the code (light on Kinsppl, dark on Revival), so the trees or the clouds under it don't confuse a camera. */}
           <span aria-hidden className={cn("absolute -inset-[6%] rounded-[12%] blur-[12px]", p.dark ? "bg-black/80" : "bg-white/60")} />
