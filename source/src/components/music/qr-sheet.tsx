@@ -43,9 +43,8 @@ const POSTERS = [
     label: "revivalparty.io",
     img: "/preview/posters/revival.webp",
     imgClass: "object-top",
-    // The dove's wings start at 29% of the art. The art is sized to the code and pinned so the wing tips tuck under the
-    // bottom of the code, the way the kids' hair does on the kinsppl poster.
-    anchor: 0.29,
+    // Moved down so the dove sits where the picnic sits on the kinsppl poster (see DOVE_DROP).
+    anchor: 1,
     logo: "/preview/posters/revival-logo.webp",
     logoName: "Revival",
     tagline: "Surrender Room",
@@ -65,17 +64,25 @@ const TAGLINE = "text-[3.9cqw] leading-none font-semibold tracking-[0.08em] uppe
 const ADDRESS = "text-[3.6cqw] leading-none font-medium tracking-[0.02em] opacity-90";
 
 /**
- * How big the Revival art is, as a multiple of the code's width. The dove's wings span 41% of the art, so this makes
- * the wingspan 1.15 times the code, in proportion with the picnic group under the kinsppl code.
+ * Where the Revival art sits. Both pictures are shown at the same scale, just covering the poster (nothing is
+ * enlarged). On kinsppl the art ends at the bottom edge, so the kids' heads start 25.5% of the art's height above it.
+ * The dove (with its glow) starts at 27% of the Revival art, so moving that art down by 47.5% of its height puts the
+ * dove's top on the same line as the kids' heads: the same spot, the same size, the head above Close, the body behind.
  */
-const DOVE_ART = 2.8;
+const ART_W = "max(100cqw, (100cqh + 4rem) * 0.5625)";
+const DOVE_DROP = 0.475;
 
 /** One poster. The code is drawn straight on the picture: navy on the Kinsppl sky, light grey on the Revival black. */
 function Poster({ p }: { p: (typeof POSTERS)[number] }) {
   return (
     <div className="relative flex h-full w-full shrink-0 snap-center flex-col overflow-hidden pt-16 [container-type:size]">
-      {/* eslint-disable-next-line @next/next/no-img-element -- static poster art */}
-      {!p.anchor && <img src={p.img} alt="" className={cn("absolute inset-0 size-full object-cover", p.imgClass)} />}
+      {p.anchor ? (
+        // eslint-disable-next-line @next/next/no-img-element -- static poster art, moved down so the dove sits where the picnic does
+        <img src={p.img} alt="" className="absolute left-1/2 aspect-[9/16] max-w-none -translate-x-1/2" style={{ width: `calc(${ART_W})`, bottom: `calc(${ART_W} / 0.5625 * ${-DOVE_DROP})` }} />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element -- static poster art
+        <img src={p.img} alt="" className={cn("absolute inset-0 size-full object-cover", p.imgClass)} />
+      )}
       {/* The stack starts under the story bars: logo, tagline, address, then the code. Its gaps are the same on both
           posters, so the code sits in the same spot as you swipe. */}
       <div className="relative flex flex-col items-center">
@@ -93,10 +100,6 @@ function Poster({ p }: { p: (typeof POSTERS)[number] }) {
           {p.label}
         </p>
         <div data-guide="code" className="relative mt-[3.6cqh] size-[min(74cqw,42cqh)]">
-          {p.anchor > 0 && (
-            // eslint-disable-next-line @next/next/no-img-element -- static poster art, sized and pinned to the code
-            <img src={p.img} alt="" className="absolute left-1/2 -z-10 aspect-[9/16] max-w-none -translate-x-1/2" style={{ width: `${DOVE_ART * 100}%`, top: `${(0.93 - (p.anchor * DOVE_ART) / 0.5625) * 100}%` }} />
-          )}
           {/* A soft haze behind the code (light on Kinsppl, dark on Revival), so the trees or the clouds under it don't confuse a camera. */}
           <span aria-hidden className={cn("absolute -inset-[6%] rounded-[12%] blur-[12px]", p.dark ? "bg-black/80" : "bg-white/60")} />
           <svg viewBox={`0 0 ${p.size} ${p.size}`} shapeRendering="crispEdges" role="img" aria-label={tr("qr.codeFor", { site: p.label })} className="relative block size-full">
