@@ -498,9 +498,10 @@ export function LiveStatus({ live = true, paused = false }: { live?: boolean; pa
 }
 
 /**
- * The mode toggle, top left of the player card, in place of the Live pill: one glass track (the design system's glass pill,
+ * The mode toggle, top left of the player card, in place of the Live pill: one track,
  * for anything on top of something) with a white thumb that slides to the picked side, like a switch.
  * On Mine, the Live half goes quiet: grey dot with no glow (this phone is not following the show) and the same dim text as an unpicked Mine (both halves use one grey when not picked), still readable and still one tap away.
+ * The track is the Kinsppl secondary button (the lit pill, unchanged); the picked half is solid dark with white text, the filter pill's picked look.
  * 30px tall (each half 26px, the size of the old Live pill; WCAG 2.2 asks for at least 24px). Both halves are the same width, so the thumb moves a fixed distance. The Live half keeps the status dot and word.
  */
 export function ModeToggle({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {useLang();
@@ -512,12 +513,12 @@ export function ModeToggle({ live = true, paused = false }: { live?: boolean; pa
   return (
     <div role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className="filter-pill lit-pill relative grid! h-[30px]! w-max shrink-0 cursor-default! grid-cols-2 gap-0! p-[2px]! active:scale-100!">
       {/* The thumb: solid white, slides under the picked half. */}
-      <span aria-hidden className={cn("absolute inset-y-[2px] start-[2px] w-[calc(50%-2px)] rounded-full bg-[#dfdedc] shadow-[inset_0_2px_3px_rgb(0_0_0/0.2),inset_0_1px_1px_rgb(0_0_0/0.12)] transition-transform duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none", mine && "translate-x-full rtl:-translate-x-full")} />
-      <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, mine ? "text-[#666]" : "text-[#222]")}>
+      <span aria-hidden className={cn("absolute inset-y-[2px] start-[2px] w-[calc(50%-2px)] rounded-full bg-[#1a1a1a] transition-transform duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none", mine && "translate-x-full rtl:-translate-x-full")} />
+      <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, mine ? "text-[#1a1a1a]" : "text-white")}>
         <span aria-hidden className={cn("block size-[7px] rounded-full", mine ? "bg-black/25" : paused ? "bg-[#ffb020]" : live ? "bg-[#3d6fff] shadow-[0_0_6px_rgb(91_140_255/0.8)]" : "bg-current opacity-40")} />
         {paused ? tr("hero.paused") : live ? tr("hero.live") : tr("hero.offline")}
       </button>
-      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, mine ? "text-[#222]" : "text-[#666]")}>
+      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, mine ? "text-white" : "text-[#1a1a1a]")}>
         {tr("mode.mine")}
       </button>
     </div>
