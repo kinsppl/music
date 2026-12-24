@@ -156,7 +156,7 @@ export function ConsentGate() {
     return () => window.removeEventListener(OPEN, onAsk);
   }, []);
   return (
-    <BottomSheetTile triggerRef={opener} label={tr("consent.freeLabel")} className="hidden" sheet={<ConsentSheetBody />}>
+    <BottomSheetTile triggerRef={opener} label={tr("consent.freeLabel")} className="hidden" navy sheet={<ConsentSheetBody />}>
       <span />
     </BottomSheetTile>
   );
@@ -165,7 +165,7 @@ export function ConsentGate() {
 function ConsentSheetBody() {
   useLang();
   const root = useRef<HTMLDivElement>(null);
-  const link = "underline underline-offset-2";
+  const link = "text-white underline underline-offset-2";
   return (
     <div ref={root} className="flex flex-col items-center gap-3 text-center">
       {/* Airbnb's proven consent pattern: the button "Agree and continue", and directly below it, in smaller
@@ -173,7 +173,7 @@ function ConsentSheetBody() {
       {/* The moving DJ bunny (the same one as on the page), with its background cut out. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- animated bunny */}
       <img src="/music/dj-bunny-cut.webp" alt="" className="-mt-1 h-auto w-[150px]" />
-      <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em] whitespace-nowrap text-ink"><T k="consent.freeLabel" /></h2>
+      <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em] whitespace-nowrap text-white"><T k="consent.freeLabel" /></h2>
       <RingButton
         label={tr("consent.agree")}
         onClick={() => {
@@ -184,7 +184,7 @@ function ConsentSheetBody() {
       >
         <T k="consent.agree" />
       </RingButton>
-      <p className="text-[13px] leading-[18px] text-muted">
+      <p className="text-[13px] leading-[18px] text-white/70">
         <TR k="consent.bySelecting" parts={{ terms: <><br /><Link href="/terms" className={link}><T k="consent.terms" /></Link></>, privacy: <Link href="/privacy" className={link}><T k="consent.privacy" /></Link> }} />
       </p>
     </div>

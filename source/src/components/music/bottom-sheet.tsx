@@ -47,6 +47,7 @@ export function BottomSheetTile({
   onOpen,
   glass = false,
   bare = false,
+  navy = false,
 }: {
   label: string;
   className?: string;
@@ -60,6 +61,8 @@ export function BottomSheetTile({
   glass?: boolean;
   /** Full-bleed sheet: no padding, no grabber, the X floats over the content (for a picture that fills the sheet). */
   bare?: boolean;
+  /** The Kinsppl primary navy sheet with white text (the welcome sheet, so the moving bunny's cut-out edge doesn't show). */
+  navy?: boolean;
 }) {useLang();
   const dialog = useRef<HTMLDialogElement>(null);
   const [back, setBack] = useState<(() => void) | null>(null);
@@ -142,9 +145,9 @@ export function BottomSheetTile({
         onClick={(event) => {
           if (event.target === dialog.current) close();
         }}
-        className={cn("fixed inset-x-0 top-auto bottom-0 m-0 outline-none max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] p-0 text-ink shadow-[0_-8px_40px_rgb(0_0_0/0.25)] md:inset-0 md:m-auto md:h-fit md:max-h-[88dvh] md:max-w-[560px] md:rounded-[28px]", SHEET_BACKDROP, bare ? "overflow-hidden bg-black backdrop:bg-black/55 md:max-w-[440px]" : glass ? "kp-glass-sheet backdrop:bg-black/35" : "bg-app backdrop:bg-black/55")}
+        className={cn("fixed inset-x-0 top-auto bottom-0 m-0 outline-none max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] p-0 text-ink shadow-[0_-8px_40px_rgb(0_0_0/0.25)] md:inset-0 md:m-auto md:h-fit md:max-h-[88dvh] md:max-w-[560px] md:rounded-[28px]", SHEET_BACKDROP, bare ? "overflow-hidden bg-black backdrop:bg-black/55 md:max-w-[440px]" : glass ? "kp-glass-sheet backdrop:bg-black/35" : navy ? "bg-[#000d33] text-white backdrop:bg-black/55" : "bg-app backdrop:bg-black/55")}
       >
-        <SheetHeader onClose={close} back={back} glass={glass} bare={bare} />
+        <SheetHeader onClose={close} back={back} glass={glass || navy} bare={bare} navy={navy} />
         <SheetGuard.Provider value={registerGuard}>
         <SheetBack.Provider value={register}>
           {bare ? sheet : <div className="flex flex-col gap-8 px-4 pt-2 pb-[max(24px,env(safe-area-inset-bottom))]">{sheet}</div>}
@@ -160,7 +163,7 @@ export function BottomSheetTile({
  * anywhere on it moves the sheet with the finger; letting go far enough (or with a quick flick)
  * closes it, otherwise it springs back. This follows Apple's sheets: people expect to swipe down to dismiss.
  */
-export function SheetHeader({ onClose, back, glass = false, bare = false }: { onClose: () => void; back?: (() => void) | null; glass?: boolean; bare?: boolean }) {
+export function SheetHeader({ onClose, back, glass = false, bare = false, navy = false }: { onClose: () => void; back?: (() => void) | null; glass?: boolean; bare?: boolean; navy?: boolean }) {
   useLang();
   const drag = useRef<{ y: number; t: number; dy: number; el: HTMLElement } | null>(null);
   const settle = (el: HTMLElement, to: string, done?: () => void) => {
@@ -210,8 +213,8 @@ export function SheetHeader({ onClose, back, glass = false, bare = false }: { on
           <ChevronLeft className="size-5" aria-hidden />
         </button>
       )}
-      {!bare && <span aria-hidden className="h-1.5 w-10 rounded-full bg-black/20" />}
-      <button type="button" onClick={onClose} aria-label={tr("common.close")} className={cn("absolute top-2 end-3 grid size-9 cursor-pointer place-items-center active:opacity-60", bare ? "rounded-full border border-white/45 bg-black/35 text-white backdrop-blur-md" : "text-ink")}>
+      {!bare && <span aria-hidden className={cn("h-1.5 w-10 rounded-full", navy ? "bg-white/30" : "bg-black/20")} />}
+      <button type="button" onClick={onClose} aria-label={tr("common.close")} className={cn("absolute top-2 end-3 grid size-9 cursor-pointer place-items-center active:opacity-60", bare ? "rounded-full border border-white/45 bg-black/35 text-white backdrop-blur-md" : navy ? "text-white" : "text-ink")}>
         <X className="size-5" aria-hidden />
       </button>
     </div>
