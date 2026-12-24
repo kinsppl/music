@@ -577,6 +577,7 @@ function AutoInfo() {
 }
 
 function LiveAddedSnack() {useLang();
+  const account = useGuestAccount();
   const [snack, setSnack] = useState<{ id: string; canMove: boolean; mins: number | null } | null>(null);
   useEffect(() => {
     let hide: number | undefined;
@@ -635,6 +636,19 @@ function LiveAddedSnack() {useLang();
         >
           <T k="top.supportUs" />
         </RingButton>
+        {/* Guests: sign up, in the secondary glass style, under the animated Support us. */}
+        {!account.token && (
+          <button
+            type="button"
+            onClick={() => {
+              setSnack(null);
+              account.signIn();
+            }}
+            className="glass-pill mt-2.5 h-12! w-full text-[16px]! font-semibold!"
+          >
+            <T k="top.getStarted" />
+          </button>
+        )}
       </div>
     </div>
   );

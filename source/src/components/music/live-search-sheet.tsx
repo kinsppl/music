@@ -235,12 +235,6 @@ function SheetBody({ onDone }: { onDone: () => void }) {
     else setStep("ad");
   }
 
-  function signUpToSkip() {
-    try {
-      sessionStorage.setItem(PENDING, JSON.stringify({ picked, note, voice }));
-    } catch {}
-    account.signIn();
-  }
 
   async function request(_event?: MouseEvent<HTMLButtonElement>, adTicket = "", voiceNow: Voice | null | undefined = undefined) {
     const v = voiceNow === undefined ? voice : voiceNow;
@@ -345,7 +339,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
           </button>
         </section>
       ) : picked && step === "ad" ? (
-        <AdStep song={picked} busy={busy} status={status} onAdd={(ticket) => void request(undefined, ticket)} onSignUp={signUpToSkip} />
+        <AdStep song={picked} busy={busy} status={status} onAdd={(ticket) => void request(undefined, ticket)} />
       ) : picked ? (
         <div className="flex flex-col gap-4">
           <SongHeader song={picked} />
@@ -539,7 +533,7 @@ function SongList({ songs, onPick }: { songs: Found[]; onPick: (song: Found) => 
  * The step before a song is queued: a thin "skip ads" banner, the square partner ad, and a floating
  * button at the bottom that the guest holds down for 5 seconds to add the song.
  */
-function AdStep({ busy, status, onAdd, onSignUp }: { song: Found; busy: boolean; status: string; onAdd: (adTicket: string) => void; onSignUp: () => void }) {useLang();
+function AdStep({ busy, status, onAdd }: { song: Found; busy: boolean; status: string; onAdd: (adTicket: string) => void }) {useLang();
   // The server gives a ticket when this step opens, and only accepts it 4 seconds later.
   const [ticket, setTicket] = useState<string | null>(null);
   useEffect(() => {
@@ -568,10 +562,6 @@ function AdStep({ busy, status, onAdd, onSignUp }: { song: Found; busy: boolean;
   }, [showAd]);
   return (
     <div className="flex flex-col gap-3">
-      <button type="button" onClick={onSignUp} className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-full bg-accent-tint px-4 py-2 text-start">
-        <span className="text-[14px] leading-5 font-semibold text-ink"><T k="ad.skipFree" /></span>
-        <span className="text-[14px] leading-5 font-semibold text-accent underline underline-offset-2"><T k="ad.signUp" /></span>
-      </button>
       {/* One square spot: the hold demo, or the ad while the button is held. Both stay mounted so the ad picture is ready. */}
       <div className="relative aspect-square w-full">
         <div className={cn("absolute inset-0 transition-opacity duration-200", showAd ? "pointer-events-none opacity-0" : "opacity-100")} aria-hidden={showAd}>
@@ -607,7 +597,9 @@ function AdStep({ busy, status, onAdd, onSignUp }: { song: Found; busy: boolean;
         <HoldBar progress={busy ? 1 : progress} visible={showAd} />
       </div>
       <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>
-      <div className="sticky bottom-0 z-10 -mx-1 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-0 z-10 -mx-1 flex flex-col gap-2 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]">
+        {/* Just to let them know, right above the button: no link, so nothing pulls a finger away while holding. */}
+        <p className="m-0 rounded-full bg-accent-tint px-4 py-2 text-center text-[14px] leading-5 font-semibold text-ink"><T k="ad.skipInfo" /></p>
         <HoldButton disabled={busy || ticket === null} onHoldChange={setHolding} onProgress={setProgress} onDone={() => onAdd(ticket ?? "")} />
       </div>
     </div>

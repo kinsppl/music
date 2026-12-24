@@ -158,6 +158,7 @@ export const EN = {
  "pay.withStripe": "Pay ${price} with Stripe",
  "ad.skipFree": "Skip ads for free",
  "ad.signUp": "Sign up",
+ "ad.skipInfo": "Sign up for free to skip the ads",
  "ad.label": "Ad",
  "ad.kinsppl": "Like Uber or Airbnb, but for experiences: Kinsppl is an Experience Sharing platform.",
  "ad.tagline": "Experience Everything",
