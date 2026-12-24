@@ -345,7 +345,7 @@ export const EN = {
  "snack.playsIn": "Added · plays in {n} min",
  "snack.added": "Your song was added",
  "snack.addedIn": "Added · plays in about {n} min",
- "snack.ask": "Love the music? Help keep it playing.",
+ "snack.ask": "Made with love by the Holy Spirit",
  "snack.coffee": "Buy us a coffee",
  "hero.venue": "{status} @ {venue}",
  "vm.placeholderGuest": "Type a message, read out loud before your song",

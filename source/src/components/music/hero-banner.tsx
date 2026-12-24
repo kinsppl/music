@@ -110,7 +110,7 @@ function Card({
       className="cursor-pointer text-start text-[17px] leading-[22px] font-semibold [overflow-wrap:anywhere] [text-wrap:balance]"
       sheet={<MapSheet place={place} address={spot ? null : address} query={spot || address} />}
     >
-      <span className={cn("underline underline-offset-[3px]", tone)}>{place}</span>
+      <span className={tone}>{place}</span>
       {age}
     </BottomSheetTile>
   );
