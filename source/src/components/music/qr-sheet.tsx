@@ -25,6 +25,7 @@ const REVIVAL_PATH = "M0 0h7v1h-7zM8 0h2v1h-2zM14 0h1v1h-1zM16 0h5v1h-5zM22 0h7v
 const POSTERS = [
   {
     label: "music.kinsppl.com",
+    href: "https://music.kinsppl.com",
     img: "/preview/posters/kinsppl.webp",
     // Pinned to the bottom, so the picnic faces sit in the open space under the code.
     imgClass: "object-bottom",
@@ -41,6 +42,8 @@ const POSTERS = [
   },
   {
     label: "revivalparty.io",
+    // The same page the code opens.
+    href: "https://revival-in-toronto.vercel.app/",
     img: "/preview/posters/revival.webp",
     imgClass: "object-top",
     // Moved down so the dove sits where the picnic sits on the kinsppl poster (see DOVE_DROP).
@@ -96,8 +99,11 @@ function Poster({ p }: { p: (typeof POSTERS)[number] }) {
         <p data-guide="tagline" className={cn("relative mt-[2.2cqh] ps-[0.08em] text-center", TAGLINE, p.ink)}>
           {p.tagline}
         </p>
+        {/* The address is a link: it opens the same page as the code, in a new tab. */}
         <p data-guide="url" className={cn("relative mt-[1.4cqh] text-center", ADDRESS, p.ink)}>
-          {p.label}
+          <a href={p.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-[3px]">
+            {p.label}
+          </a>
         </p>
         <div data-guide="code" className="relative mt-[3.6cqh] size-[min(74cqw,42cqh)]">
           {/* A soft haze behind the code (light on Kinsppl, dark on Revival), so the trees or the clouds under it don't confuse a camera. */}

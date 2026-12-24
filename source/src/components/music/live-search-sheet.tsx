@@ -109,7 +109,8 @@ export function LiveSearchSheet() {
           }}
           className="h-[48px]! w-auto min-w-0 flex-1 cursor-pointer justify-start! gap-3 pe-4! ps-1.5! text-start"
         >
-          <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-[#000d33] text-white">
+          {/* The search circle is filled with the button's own moving colours (its --ring), so the two animate together. */}
+          <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full text-[#000d33] [background:var(--ring)] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.5)]">
             <Search className="size-5" />
           </span>
           <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-ink"><T k="search.button" /></span>
