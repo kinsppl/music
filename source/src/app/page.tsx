@@ -77,7 +77,7 @@ const BOOKING_URL = "https://koalendar.com/e/meet-with-jaywhy";
 /** Section titles: the same size as the row titles on Home. */
 const H2 = "text-[22px] leading-7 font-semibold tracking-[-0.02em] md:text-[26px] md:leading-8";
 /** The white-bordered photo card shell every card on Home uses. */
-const PHOTO_CARD = "@container relative overflow-hidden rounded-[26px] border-[3px] border-white bg-portrait shadow-[0_2px_12px_rgb(0_0_0/0.1)]";
+const HERO_CARD = "@container relative rounded-[26px] shadow-[0_2px_12px_rgb(0_0_0/0.1)]";
 /** Pill buttons: the lit white pill used for the filters and arrows on Home. */
 const PILL = "filter-pill lit-pill h-12 px-6 text-[16px] font-semibold w-full cursor-pointer gap-3";
 /** The main action: the app's solid filled purple button (ios-filled), white label. */
@@ -109,7 +109,7 @@ export default function MusicPage() {
         <header className="md:sticky md:top-[112px] land:sticky land:top-[88px]">
           {/* The hero: a short navy banner with the DJ bunny, and the Play button that plays the music on this phone. */}
           <h1 className="sr-only">Music player</h1>
-          <HeroBanner className={PHOTO_CARD} venue={VENUE} address={VENUE_ADDRESS}>
+          <HeroBanner className={HERO_CARD} venue={VENUE} address={VENUE_ADDRESS}>
             <LiveLine venue={VENUE} address={VENUE_ADDRESS} />
             <PlayerControls />
           </HeroBanner>
