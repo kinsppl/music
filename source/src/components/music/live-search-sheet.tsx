@@ -15,7 +15,6 @@ import { ScrollChevron } from "@/components/music/scroll-chevron";
 import { askForConsent, hasConsent } from "@/components/music/consent";
 import { speakAnnouncement } from "@/components/music/announcement-speech";
 import { cn } from "@/lib/format";
-import { LIGHT_GLASS } from "@/components/music/glass";
 import { ExtrasNoticeSheet } from "@/components/music/extras-notices";
 import { ListGhost } from "@/components/music/admin-menu";
 import { useTabs } from "@/components/music/tabs-context";
@@ -595,14 +594,17 @@ function AdStep({ busy, status, onAdd, onSignUp }: { song: Found; busy: boolean;
                 {/* The full kinsppl wordmark, in the middle. */}
                 <Image src="/music/kinsppl-wordmark.webp" alt="kinsppl" width={1200} height={376} sizes="220px" className="h-auto w-[48%]" />
                 <span className="mt-[1cqw] text-[max(18px,6.4cqw)] leading-[1.1] font-semibold tracking-[-0.02em] text-[#14284f]"><T k="ad.tagline" /></span>
-                <Typed progress={busy ? 1 : progress} />
+                {/* Static, at most 3 lines on any phone. */}
+                <span className="line-clamp-3 max-w-[94%] text-[max(12px,3.5cqw)] leading-[1.3] font-medium">
+                  {getLang() === "en" ? <>Like Uber or Airbnb, but for experiences: Kinsppl is an <strong className="font-bold text-[#14284f]">Experience Sharing</strong> platform.</> : tr("ad.kinsppl")}
+                </span>
                 <span className="text-[max(12px,3.5cqw)] leading-5 font-semibold underline underline-offset-2">www.kinsppl.com</span>
               </span>
             </a>
           )}
         </div>
-        {/* The 4-second timer, in light glass at the top right of the ad: a ring that fills and the seconds left. */}
-        <HoldTimer progress={busy ? 1 : progress} visible={showAd} />
+        {/* The 4 seconds as a thin bar along the top of the ad. */}
+        <HoldBar progress={busy ? 1 : progress} visible={showAd} />
       </div>
       <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>
       <div className="sticky bottom-0 z-10 -mx-1 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]">
@@ -649,49 +651,11 @@ function HoldDemo() {useLang();
   );
 }
 
-/**
- * The kinsppl line, typed out while the button is held: it finishes at 3 of the 4 seconds, so it can be read before
- * the song is added. The full line sits underneath, invisible, so the ad never jumps as the letters appear.
- */
-function Typed({ progress }: { progress: number }) {
-  useLang();
-  const en = getLang() === "en";
-  const parts: { text: string; bold?: boolean }[] = en
-    ? [{ text: "Like Uber/Airbnb but instead of ride or home sharing, Kinsppl is an " }, { text: "Experience Sharing", bold: true }, { text: " platform." }]
-    : [{ text: tr("ad.kinsppl") }];
-  const total = parts.reduce((n, x) => n + x.text.length, 0);
-  let left = Math.round(total * Math.min(1, progress / 0.75));
-  const typing = left > 0 && left < total;
-  const render = (cut: boolean) =>
-    parts.map((x, i) => {
-      const t = cut ? x.text.slice(0, Math.max(0, left)) : x.text;
-      if (cut) left -= x.text.length;
-      return x.bold ? <strong key={i} className="font-bold text-[#14284f]">{t}</strong> : <span key={i}>{t}</span>;
-    });
-  const full = render(false);
+/** A thin bar along the top of the ad that fills over the 4 seconds while the button is held. */
+function HoldBar({ progress, visible }: { progress: number; visible: boolean }) {
   return (
-    <span className="relative grid max-w-[94%] text-[max(12px,3.5cqw)] leading-[1.3] font-medium">
-      <span className="invisible col-start-1 row-start-1">{full}</span>
-      <span aria-hidden className="col-start-1 row-start-1">
-        {render(true)}
-        {typing && <span className="ms-px inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-current" />}
-      </span>
-      <span className="sr-only">{parts.map((x) => x.text).join("")}</span>
-    </span>
-  );
-}
-
-/** The seconds left while holding, as a light glass circle with a ring that fills over the 4 seconds. */
-function HoldTimer({ progress, visible }: { progress: number; visible: boolean }) {
-  const left = Math.ceil(AD_SECONDS * (1 - progress));
-  const C = 2 * Math.PI * 18;
-  return (
-    <div aria-hidden className={cn(LIGHT_GLASS, "pointer-events-none absolute top-2.5 end-2.5 z-10 grid size-12 place-items-center rounded-full transition-opacity duration-200", visible ? "opacity-100" : "opacity-0")}>
-      <svg viewBox="0 0 44 44" className="absolute inset-0 size-full -rotate-90">
-        <circle cx="22" cy="22" r="18" fill="none" stroke="rgb(13 31 77 / 0.15)" strokeWidth="3" />
-        <circle cx="22" cy="22" r="18" fill="none" stroke="#0d1f4d" strokeWidth="3" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - progress)} />
-      </svg>
-      <span className="relative text-[15px] leading-none font-bold text-[#0d1f4d] tabular-nums">{progress >= 1 ? "✓" : digits(String(left))}</span>
+    <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-0 z-10 h-1 overflow-hidden rounded-t-[22px] bg-black/10 transition-opacity duration-200", visible ? "opacity-100" : "opacity-0")}>
+      <div className="h-full bg-[#0d1f4d]" style={{ width: `${progress * 100}%` }} />
     </div>
   );
 }

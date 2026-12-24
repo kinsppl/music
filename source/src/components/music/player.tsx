@@ -1,7 +1,7 @@
 "use client";
 
 import { digits, getLang, T, tr, useLang } from "@/lib/i18n";
-import { Check, Clock, Coffee, EllipsisVertical, Info, Plus, X } from "lucide-react"; // no design-system icons for these yet
+import { Check, Clock, EllipsisVertical, Info, Plus, X } from "lucide-react"; // no design-system icons for these yet
 import { MoveUpSheet } from "@/components/music/move-up-sheet";
 import { HistoryContent, SongMenu, useHostPin } from "@/components/music/admin-menu";
 import { noticeMoney, noticeText, useNotices } from "@/components/music/extras-notices";
@@ -17,7 +17,7 @@ import { PrioritySheetContent } from "@/components/music/priority-sheet";
 import { cn } from "@/lib/format";
 import { ConsentBanner, useConsent } from "@/components/music/consent";
 import { RadioButton, useRadio } from "@/components/music/radio";
-import { GLASS, LIGHT_GLASS } from "@/components/music/glass";
+import { GLASS } from "@/components/music/glass";
 
 type Song = {
   title: string;
@@ -616,28 +616,25 @@ function LiveAddedSnack() {useLang();
   return (
     <div className="fixed inset-x-0 bottom-[calc(134px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
       {/* A bigger snack card: the song is in, then one ask, to support the music. The same blue gradient as the Resources card. */}
-      <div role="status" className="relative w-full max-w-[420px] overflow-hidden rounded-[24px] bg-gradient-to-br from-[#2e4b91] via-[#3f66c4] to-[#7fa8ff] p-4 text-white shadow-[0_12px_32px_rgb(0_13_51/0.35)]">
+      <div role="status" className="relative flex w-full max-w-[420px] flex-col items-center overflow-hidden rounded-[24px] bg-gradient-to-br from-[#2e4b91] via-[#3f66c4] to-[#7fa8ff] px-4 pt-3 pb-4 text-center text-white shadow-[0_12px_32px_rgb(0_13_51/0.35)]">
         <button type="button" onClick={() => setSnack(null)} aria-label={tr("common.close")} className="absolute top-3 end-3 grid size-8 cursor-pointer place-items-center rounded-full bg-white/15 active:opacity-70">
           <X className="size-4" strokeWidth={2.5} aria-hidden />
         </button>
-        <div className="flex items-center gap-2.5 pe-10">
-          {/* The happy DJ bunny from the welcome sheet, small, instead of a plain check. */}
-          {/* eslint-disable-next-line @next/next/no-img-element -- static bunny */}
-          <img src="/music/bunny-dj-accept.webp" alt="" className="-my-2 size-12 shrink-0 object-contain" />
-          <p className="m-0 text-[17px] leading-[22px] font-semibold">{snack.mins ? tr("snack.addedIn", { n: snack.mins }) : tr("snack.added")}</p>
-        </div>
-        <p className="mt-2 mb-0 text-[15px] leading-5 text-white/90"><T k="snack.ask" /></p>
-        <button
-          type="button"
+        {/* The moving DJ bunny from the top of the page, centred above the words. */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- animated bunny */}
+        <img src="/music/dj-bunny-cut.webp" alt="" className="h-[76px] w-auto" />
+        <p className="mt-1 mb-0 text-[17px] leading-[22px] font-semibold">{snack.mins ? tr("snack.addedIn", { n: snack.mins }) : tr("snack.added")}</p>
+        <p className="mt-1 mb-0 text-[14px] leading-5 text-white/85"><T k="snack.ask" /></p>
+        {/* The animated CTA (the same ring as Get started) opens the support sheet. */}
+        <RingButton
           onClick={() => {
             window.dispatchEvent(new Event("kinsmusic:open-founder"));
             setSnack(null);
           }}
-          className={cn(LIGHT_GLASS, "mt-3.5 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full text-[16px] font-semibold text-[#14284f] active:scale-[0.98]")}
+          className="mt-3.5 h-12! w-full text-[16px]!"
         >
-          <Coffee className="size-5" strokeWidth={2.2} aria-hidden />
-          <T k="snack.coffee" />
-        </button>
+          <T k="top.supportUs" />
+        </RingButton>
       </div>
     </div>
   );
@@ -654,7 +651,8 @@ function AddSongTile({ now = false, paused = false, number }: { now?: boolean; p
         {number ?? <Plus className="size-3.5" strokeWidth={3} />}
       </span>
       {/* While the voice ad plays here, this is number 1: a filled tile, like the song playing now. */}
-      <button type="button" onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className={cn("card flex min-w-0 flex-1 cursor-pointer items-start gap-3 border-2 p-3 text-start", now ? "border-accent bg-accent! text-white" : "border-accent/35")}>
+      {/* The outline is the animated CTA ring (the same as Get started), so the free request stands out in the list. */}
+      <RingButton onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className={cn("min-w-0 flex-1 h-auto! items-start! justify-start! gap-3! rounded-[22px]! p-3! text-start whitespace-normal! font-normal! tracking-normal!", now && "bg-accent! text-white")}>
         {/* Same size as a song tile: the 16:9 picture spot. While it plays, the moving bars sit at the bottom right. */}
         <span className="grid aspect-video w-[112px] shrink-0 place-items-center rounded-xl bg-accent-tint text-accent">
           <Plus className="size-8" aria-hidden />
@@ -668,7 +666,7 @@ function AddSongTile({ now = false, paused = false, number }: { now?: boolean; p
             {now && !paused && <span className="shrink-0 text-white"><MiniBars /></span>}
           </span>
         </span>
-      </button>
+      </RingButton>
     </li>
   );
 }
@@ -1001,15 +999,16 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
           </div>
         )
       )}
-      {showExtras && (
-        <div className="flex items-center justify-between gap-3 rounded-xl bg-accent-tint px-3 py-2">
+      {/* The play time, only when there is one (while paused there is none, so no empty box). White on the pink card. */}
+      {showExtras && playsAt !== null && (
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-white/70 px-3 py-2">
           <div className="min-w-0">
             <p className="text-[13px] leading-4 font-semibold text-ink"><T k="mine.plays" /></p>
-            <p className="text-[14px] leading-5 text-muted tabular-nums">{playsAt === null ? "\u00a0" : `around ${clock(playsAt)}`}</p>
+            <p className="text-[14px] leading-5 text-muted tabular-nums">{`around ${clock(playsAt)}`}</p>
           </div>
           <div className="shrink-0 text-right">
             <p className="text-[12px] leading-4 text-muted"><T k="mine.startsIn" /></p>
-            <p className="text-[18px] leading-6 font-semibold text-accent tabular-nums">{playsAt === null ? "\u00a0" : <Countdown at={playsAt} bare />}</p>
+            <p className="text-[18px] leading-6 font-semibold text-accent tabular-nums"><Countdown at={playsAt} bare /></p>
           </div>
         </div>
       )}
