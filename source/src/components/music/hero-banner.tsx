@@ -46,6 +46,8 @@ export function HeroBanner({
 }
 
 const NAVY = "bg-[linear-gradient(180deg,#000d33_0%,#000d33_30%,#06081a_100%)]";
+/** Cuts everything in the card (the moving bunny and the video) to the card's own curve. It sits inside the card, so the card's shadow is not cut. */
+const CUT = "overflow-hidden rounded-[26px] [clip-path:inset(0_round_26px)]";
 const BUNNY_FADE =
   "[mask-image:linear-gradient(to_right,transparent,black_18%),linear-gradient(to_bottom,transparent,black_14%)] [mask-composite:intersect] [-webkit-mask-composite:source-in]";
 
@@ -88,7 +90,7 @@ function Card({
   // Preview build (no server): the banner as it was, with the song and the sound wave.
   if (!available)
     return (
-      <div className={cn(className, "flex items-stretch", NAVY)}>
+      <div className={cn(className, "flex items-stretch overflow-hidden", NAVY)}>
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 py-4 ps-4 text-white">
           {children}
         </div>
@@ -121,19 +123,21 @@ function Card({
 
   // Design 1: classic navy banner, as it was. Bunny top right, circle and text on the left, player below.
   return (
-    <div className={cn(className, "relative flex flex-col", NAVY)}>
-      <div className="flex items-stretch">
-        <div className="flex min-w-0 flex-1 items-center gap-3 py-3 ps-4 text-white">
-          {circle()}
-          <div className="flex min-w-0 flex-1 flex-col items-stretch gap-2">
-            {pill}
-            {name("")}
-            {age}
+    <div className={className}>
+      <div className={cn("relative flex flex-col", CUT, NAVY)}>
+        <div className="flex items-stretch">
+          <div className="flex min-w-0 flex-1 items-center gap-3 py-3 ps-4 text-white">
+            {circle()}
+            <div className="flex min-w-0 flex-1 flex-col items-stretch gap-2">
+              {pill}
+              {name("")}
+              {age}
+            </div>
           </div>
+          {bunny}
         </div>
-        {bunny}
+        <RadioScreen placeholder={hint} />
       </div>
-      <RadioScreen placeholder={hint} />
     </div>
   );
 }
