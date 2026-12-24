@@ -1,4 +1,7 @@
 "use client";
+
+import { Gem, LayoutGrid, ListMusic } from "lucide-react";
+import type { ComponentType } from "react";
 import { tr, useLang } from "@/lib/i18n";
 import type { MessageId } from "@/lib/messages-en";
 
@@ -38,6 +41,9 @@ export function MusicTabs({
   );
 }
 
+/** One icon per tab: a music list for the Live Playlist, a crystal for Resources, four tiles for More. */
+const TAB_ICONS: Record<string, ComponentType<{ className?: string }>> = { request: ListMusic, resources: Gem, more: LayoutGrid };
+
 /** The 3 music tabs. */
 export const MUSIC_TABS = [
   { key: "request", label: "tab.live" },
@@ -51,7 +57,8 @@ export function MusicTabBar({ tabs }: { tabs: readonly { key: string; label: str
   const { active, setActive } = useTabs();
   return (
     <SectionTabs
-      sections={tabs.map((tab) => ({ ...tab, label: tr(tab.label as MessageId), Icon: null, soon: false }))}
+      sections={tabs.map((tab) => ({ ...tab, label: tr(tab.label as MessageId), Icon: TAB_ICONS[tab.key] ?? null, soon: false }))}
+      iconOnly
       active={active}
       onSelect={setActive}
       className="pointer-events-auto mx-auto max-sm:mx-0 max-sm:w-full max-sm:no-scrollbar max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:[&>*]:flex-auto max-sm:[&>*]:justify-center max-sm:[&>*]:h-[38px] max-sm:[&>*]:px-2.5 max-sm:[&>*]:gap-1 max-sm:[&>*]:text-[12.5px] land:mx-0 land:w-full land:p-1 land:[&>.liquid-glass]:top-1 land:[&>.liquid-glass]:bottom-1 land:[&>*]:flex-auto land:[&>*]:justify-center land:[&>*]:h-10 land:[&>*]:gap-1 land:[&>*]:px-2 land:[&>*]:text-[15px]"

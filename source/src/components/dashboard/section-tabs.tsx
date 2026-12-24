@@ -22,11 +22,14 @@ export function SectionTabs({
   active,
   onSelect,
   className,
+  iconOnly = false,
 }: {
   sections: readonly Section[];
   active: string;
   onSelect: (key: string) => void;
   className?: string;
+  /** Icons only, on every screen size; the label stays for screen readers. */
+  iconOnly?: boolean;
 }) {
   const barRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
@@ -79,8 +82,8 @@ export function SectionTabs({
         const content = (
           <>
             {/* Icons from sm up; on phones the bar is text only so it fits between the logo and the profile picture. */}
-            {s.Icon ? <s.Icon className="size-6 shrink-0 max-sm:hidden md:size-7" /> : null}
-            {s.label}
+            {s.Icon ? <s.Icon className={cn("size-6 shrink-0 md:size-7", !iconOnly && "max-sm:hidden")} aria-hidden /> : null}
+            {iconOnly ? <span className="sr-only">{s.label}</span> : s.label}
           </>
         );
         return s.soon ? (
