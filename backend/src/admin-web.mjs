@@ -8,6 +8,8 @@
 //     skip    — end the song that is playing now, for everyone (no id)
 //     pause / resume — freeze or carry on the queue for everyone (same as Telegram Pause/Resume)
 //     location — the host's phone says where the show is (lat, lng); saves the place name guests see
+//     requeue — a History song straight back into the queue (id = request uuid)
+//     add_default — a History song into the auto songs (id = request uuid)
 //   GET /api/sessions/:slug/history — guest requests of the last 14 days (no auto songs)
 //   GET /api/defaults/archived      — archived auto songs
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -88,7 +90,7 @@ export async function adminWebRoute(request, env, fetcher, respond) {
   let b; try { b = await request.json(); } catch { return respond({error: 'Invalid request'}, 400); }
   const password = typeof b?.password === 'string' ? b.password : '';
   const action = b?.action, id = String(b?.id || ''), slug = String(b?.slug || '');
-  if (!['remove', 'archive', 'restore', 'skip', 'pause', 'resume', 'erase', 'location'].includes(action)) return respond({error: 'Invalid action'}, 400);
+  if (!['remove', 'archive', 'restore', 'skip', 'pause', 'resume', 'erase', 'location', 'requeue', 'add_default'].includes(action)) return respond({error: 'Invalid action'}, 400);
   const key = hex(await sha('admin:' + (request.headers.get('cf-connecting-ip') || 'unknown'))).slice(0, 32);
   try {
     if (!(await d.rpc('admin_password_check', {p_key: key, p_failed: false}))) return respond({error: 'Too many wrong tries. Wait 15 minutes, then try again.'}, 429);
@@ -125,6 +127,21 @@ export async function adminWebRoute(request, env, fetcher, respond) {
       if (!uuid.test(id)) return respond({error: 'Invalid song'}, 400);
       const r = await d.rpc('admin_erase_request', {p_id: id});
       return respond({ok: true, ...r});
+    }
+    if (action === 'requeue') {
+      // A song from History, straight back into the queue (no ad: the owner is asking).
+      if (!uuid.test(id) || !slugPattern.test(slug)) return respond({error: 'Invalid song'}, 400);
+      const [s] = await d.read('song_requests', {select: 'video_id,title,channel_title,duration_seconds,thumbnail_url', id: 'eq.' + id, limit: '1'});
+      if (!s?.video_id) return respond({error: 'That song was already changed'}, 409);
+      const newId = await d.rpc('submit_noted_song', {p_slug: slug, p_video_id: s.video_id, p_title: s.title, p_channel: s.channel_title || '', p_duration: s.duration_seconds, p_thumbnail: s.thumbnail_url, p_guest_hash: 'admin:website', p_user: null, p_note: null});
+      return respond({ok: true, id: newId});
+    }
+    if (action === 'add_default') {
+      // A song from History into the auto songs (or back in, if it was hidden).
+      if (!uuid.test(id)) return respond({error: 'Invalid song'}, 400);
+      const r = await d.rpc('add_default_from_request', {p_request: id});
+      if (r === 'not_found') return respond({error: 'That song was already changed'}, 409);
+      return respond({ok: true, result: r});
     }
     if (action === 'remove') {
       if (!uuid.test(id) || !slugPattern.test(slug)) return respond({error: 'Invalid song'}, 400);

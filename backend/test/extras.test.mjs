@@ -107,3 +107,17 @@ test('settling takes holds that happened and drops the rest',async()=>{
   assert.deepEqual(settled,['a:captured','b:canceled','c:canceled']);
   assert.ok(calls.some(c=>c.url.endsWith('pi_a/capture'))&&calls.some(c=>c.url.endsWith('pi_b/cancel')));
 });
+
+test('a voice message can be added later to your own waiting song, and goes for review',async()=>{
+  const {fetcher,calls}=fake({rpc:{add_late_note:()=> 'Song'}});
+  const r=await createWorker(fetcher).fetch(post('/api/sessions/test-open/requests/'+REQ+'/note',{token:'t',guest_id:GUEST,note:'Happy birthday'}),env);
+  assert.equal(r.status,200);
+  const call=calls.find(c=>c.url.endsWith('/rpc/add_late_note'));assert.ok(call);
+  assert.equal(JSON.parse(call.init.body).p_note,'Happy birthday');
+});
+
+test('a late voice message for a song that is not yours (or not waiting) is refused',async()=>{
+  const {fetcher}=fake({rpc:{add_late_note:()=>null}});
+  const r=await createWorker(fetcher).fetch(post('/api/sessions/test-open/requests/'+REQ+'/note',{token:'t',guest_id:GUEST,note:'Hi'}),env);
+  assert.equal(r.status,409);
+});

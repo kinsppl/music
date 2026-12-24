@@ -16,7 +16,7 @@ export function durationSeconds(s) {const m=/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)
 export function normalizeVideo(v){const seconds=durationSeconds(v?.contentDetails?.duration);if(!ID.test(v?.id||'')||v.status?.embeddable!==true||v.status?.privacyStatus!=='public'||v.snippet?.liveBroadcastContent!=='none'||seconds<1||seconds>3600||!v.snippet?.title)return null;return {video_id:v.id,title:v.snippet.title.slice(0,300),channel_title:v.snippet.channelTitle||'',duration_seconds:seconds,thumbnail_url:v.snippet.thumbnails?.medium?.url||null};}
 class ApiError extends Error {constructor(status,message){super(message);this.status=status;}}
 export async function musicRoute(request,env,fetcher,respond,ctx){
- const u=new URL(request.url);const search=u.pathname==='/api/music/search';const match=/^\/api\/sessions\/([a-z0-9-]{3,80})\/requests$/.exec(u.pathname);
+ const u=new URL(request.url);const search=u.pathname==='/api/music/search';const late=/^\/api\/sessions\/([a-z0-9-]{3,80})\/requests\/([0-9a-f-]{36})\/note$/i.exec(u.pathname);const match=/^\/api\/sessions\/([a-z0-9-]{3,80})\/requests$/.exec(u.pathname)||late;
  if(!search&&!match)return null;
  try {
  if(request.method!=='POST')throw new ApiError(405,'Method not allowed');
@@ -37,7 +37,7 @@ export async function musicRoute(request,env,fetcher,respond,ctx){
  {const left=await waitLeft(false);if(left>0)throw paused(left);}
  if(search){const q=typeof body.query==='string'?body.query.trim():'';if(!q||q.length>200)throw new ApiError(400,'Enter a song or YouTube link');const id=videoId(q);if(id){const refused=[];const songs=await details([id],refused);if(!songs.length&&refused.length)await refuse(refused[0]);return respond({songs});}if(/^https?:\/\//i.test(q))throw new ApiError(400,'Invalid YouTube link');const d=await youtube('search',{part:'snippet',type:'video',videoCategoryId:'10',videoEmbeddable:'true',videoSyndicated:'true',maxResults:'10',q});const ids=(d.items||[]).map(x=>x.id?.videoId).filter(x=>ID.test(x||''));return respond({songs:await details(ids)});}
  if(body.note!==undefined&&(typeof body.note!=='string'||body.note.length>100))throw new ApiError(400,'Note must be 100 characters or fewer');
- if(!body.priority_id&&!ID.test(body.video_id||''))throw new ApiError(400,'Invalid song');
+ if(!late&&!body.priority_id&&!ID.test(body.video_id||''))throw new ApiError(400,'Invalid song');
  const ip=request.headers.get('CF-Connecting-IP');if(!ip)throw new ApiError(403,'Guest verification unavailable');
  if(typeof body.guest_id!=='string'||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.guest_id))throw new ApiError(400,'Guest identity required');
  let userId=null;const auth=request.headers.get('authorization');
@@ -45,6 +45,13 @@ export async function musicRoute(request,env,fetcher,respond,ctx){
 
  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(env.GUEST_HASH_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);const hash=Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(userId?'account:'+userId:ip+'|'+body.guest_id))),b=>b.toString(16).padStart(2,'0')).join('');
  const device=await deviceHash(env,body.guest_id);
+ // A voice message added later to the guest's own song that is still waiting. Free, and checked before it plays, like any message.
+ if(late){const note=typeof body.note==='string'?body.note.trim():'';if(!note||note.length>100)throw new ApiError(400,'Write a message of 100 characters or fewer');
+  const title=await rpc('add_late_note',{p_request:late[2],p_device:device,p_hash:hash,p_note:note});
+  if(!title)throw new ApiError(409,"This song can't take a message now");
+  if(ctx?.waitUntil)ctx.waitUntil(warmNoteAudio(env,fetcher,late[2]).catch(()=>null));
+  await notifyRequest(env,fetcher,{id:late[2],slug:late[1],song:{title:String(title),channel_title:'Message added later',duration_seconds:0},note});
+  return respond({ok:true});}
  // Moving up: a $1 hold from Stripe, or today's free one for a signed-in guest. Applied right away, no approval.
  if(body.priority_id){if(!/^[0-9a-f-]{36}$/i.test(body.priority_id))throw new ApiError(400,'Invalid request');
   let undo;
@@ -62,6 +69,8 @@ export async function musicRoute(request,env,fetcher,respond,ctx){
  const id=await rpc('submit_noted_song',{p_slug:match[1],p_video_id:song.video_id,p_title:song.title,p_channel:song.channel_title,p_duration:song.duration_seconds,p_thumbnail:song.thumbnail_url,p_guest_hash:hash,p_user:userId,p_note:note});
  
  // The spoken message is made now, in the background, so it is ready long before the song starts.
+ // Remember this phone for the song, so it can add a voice message later even from another network.
+ try{await rpc('set_request_device',{p_request:id,p_device:device});}catch{}
  if(note&&ctx?.waitUntil)ctx.waitUntil(warmNoteAudio(env,fetcher,String(id)).catch(()=>null));
  await notifyRequest(env,fetcher,{id,slug:match[1],song,note:typeof body.note==='string'?body.note.trim():''});
  return respond({id},201);

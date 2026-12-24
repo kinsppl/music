@@ -95,3 +95,25 @@ test('place name falls back to the street and area when the spot has no name', a
   const f = async () => new Response(JSON.stringify({name: '', address: {road: 'Yonge Street', neighbourhood: 'Willowdale'}}));
   assert.equal(await placeName(43.7, -79.4, f), 'Yonge Street, Willowdale');
 });
+test('History: the owner puts a song straight back into the queue', async () => {
+  const calls = [];
+  const f = async (u, o) => { const s = String(u); const name = s.split('/rpc/')[1]; const args = o?.body ? JSON.parse(o.body) : null; calls.push([name || s, args]);
+    if (name === 'admin_password_check') return new Response('true');
+    if (s.includes('/rest/v1/song_requests')) return new Response(JSON.stringify([{video_id: 'abcdefghijk', title: 'Song', channel_title: 'Artist', duration_seconds: 200, thumbnail_url: null}]));
+    if (name === 'submit_noted_song') return new Response(JSON.stringify('99999999-2222-3333-4444-555555555555'));
+    return new Response('[]'); };
+  const r = await adminWebRoute(req({password: 'secret-pass', action: 'requeue', id: RID, slug: 'mel-lastman-square'}), env, f, respond);
+  assert.equal(r.status, 200);
+  const sub = calls.find(([n]) => n === 'submit_noted_song')[1];
+  assert.equal(sub.p_video_id, 'abcdefghijk'); assert.equal(sub.p_guest_hash, 'admin:website');
+});
+test('History: the owner adds a song to the auto songs', async () => {
+  const calls = [];
+  const f = async (u, o) => { const name = String(u).split('/rpc/')[1]; const args = o?.body ? JSON.parse(o.body) : null; calls.push([name, args]);
+    if (name === 'admin_password_check') return new Response('true');
+    if (name === 'add_default_from_request') return new Response(JSON.stringify('added'));
+    return new Response('[]'); };
+  const r = await adminWebRoute(req({password: 'secret-pass', action: 'add_default', id: RID}), env, f, respond);
+  assert.equal(r.status, 200); assert.equal((await r.json()).result, 'added');
+  assert.deepEqual(calls.find(([n]) => n === 'add_default_from_request')[1], {p_request: RID});
+});
