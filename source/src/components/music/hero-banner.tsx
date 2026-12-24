@@ -101,13 +101,17 @@ function Card({
       </div>
     );
   // The place name opens a map sheet (the page stays open); Directions in the sheet hands off to the Maps app.
+  // Guests also see how fresh the shared place is, set inline at the end of the name's last line (like the time after a
+  // message), so the two read as one line instead of two stacked rows. The host sees only the name.
+  const age = !hostPin && mode !== "mine" ? <PlaceAge at={live?.place ? live.place_updated_at : null} /> : null;
   const name = (tone: string) => (
     <BottomSheetTile
       label={tr("map.label", { place })}
-      className={cn("cursor-pointer text-start text-[17px] leading-[22px] font-semibold underline underline-offset-[3px] [overflow-wrap:anywhere]", tone)}
+      className="cursor-pointer text-start text-[17px] leading-[22px] font-semibold [overflow-wrap:anywhere] [text-wrap:balance]"
       sheet={<MapSheet place={place} address={spot ? null : address} query={spot || address} />}
     >
-      {place}
+      <span className={cn("underline underline-offset-[3px]", tone)}>{place}</span>
+      {age}
     </BottomSheetTile>
   );
   const pill = <ModeToggle live={Boolean(queue)} paused={Boolean(queue?.playback?.paused_at)} />;
@@ -125,8 +129,6 @@ function Card({
           <div className="flex min-w-0 flex-col items-start gap-2">
             {pill}
             {name("decoration-white/30")}
-            {/* Guests: how fresh the shared place is. The host sees only the name. */}
-            {!hostPin && mode !== "mine" && <PlaceAge at={live?.place ? live.place_updated_at : null} />}
           </div>
         </div>
         {bunny}
@@ -136,7 +138,7 @@ function Card({
   );
 }
 
-/** "2 min ago" under the place, with a pin. Hidden when the place was not shared, or is older than 12 hours. */
+/** "2 min ago" after the place, with a pin. Hidden when the place was not shared, or is older than 12 hours. */
 function PlaceAge({ at }: { at: string | null | undefined }) {useLang();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -147,11 +149,13 @@ function PlaceAge({ at }: { at: string | null | undefined }) {useLang();
   const mins = Math.max(0, Math.round((now - Date.parse(at)) / 60_000));
   if (!Number.isFinite(mins) || mins > 12 * 60) return null;
   const text = mins < 1 ? tr("place.now") : mins < 60 ? tr("place.mins", { n: mins }) : tr("place.hours", { n: Math.round(mins / 60) });
+  // An inline block, so it never breaks in the middle and the name's underline does not run under it. It sits on the
+  // name's baseline; when the last line is too full, the whole piece moves down to its own line.
   return (
-    <p className="-mt-1 flex items-center gap-1 text-[12px] leading-4 font-medium text-white/65">
-      <MapPin aria-hidden className="size-3.5" />
+    <span className="ms-2 inline-block align-baseline text-[13px] leading-4 font-medium whitespace-nowrap text-white/65 no-underline">
+      <MapPin aria-hidden className="me-0.5 inline size-3.5 align-[-2px]" />
       {text}
-    </p>
+    </span>
   );
 }
 
