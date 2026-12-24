@@ -117,3 +117,13 @@ test('History: the owner adds a song to the auto songs', async () => {
   assert.equal(r.status, 200); assert.equal((await r.json()).result, 'added');
   assert.deepEqual(calls.find(([n]) => n === 'add_default_from_request')[1], {p_request: RID});
 });
+test('a hidden auto song can be deleted for good', async () => {
+  const calls = [];
+  const f = async (u, o) => { const name = String(u).split('/rpc/')[1]; const args = o?.body ? JSON.parse(o.body) : null; calls.push([name, args]);
+    if (name === 'admin_password_check') return new Response('true');
+    if (name === 'admin_delete_default') return new Response('true');
+    return new Response('[]'); };
+  const r = await adminWebRoute(req({password: 'secret-pass', action: 'purge', id: 'default-7'}), env, f, respond);
+  assert.equal(r.status, 200);
+  assert.deepEqual(calls.find(([n]) => n === 'admin_delete_default')[1], {p_id: 7});
+});

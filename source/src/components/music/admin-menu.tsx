@@ -16,7 +16,7 @@ import { createPortal } from "react-dom";
 import { cn } from "@/lib/format";
 import { musicApi, refreshQueue, sessionSlug, useGuestAccount, useLiveQueue } from "./live-api";
 
-type Action = "remove" | "archive" | "restore" | "skip" | "pause" | "resume" | "erase" | "requeue" | "add_default";
+type Action = "remove" | "archive" | "restore" | "skip" | "pause" | "resume" | "erase" | "requeue" | "add_default" | "purge";
 const words = (): Record<Action, { title: string; button: string; done: string }> => ({
   remove: { title: tr("admin.remove"), button: "Remove", done: "Song removed" },
   archive: { title: tr("admin.hide"), button: "Hide", done: "Song hidden" },
@@ -27,12 +27,13 @@ const words = (): Record<Action, { title: string; button: string; done: string }
   erase: { title: tr("admin.delete"), button: "Delete data", done: "Request and its message deleted" },
   requeue: { title: tr("hist.requeue"), button: "Add to queue", done: tr("hist.requeued") },
   add_default: { title: tr("hist.toAuto"), button: "Add to auto songs", done: tr("hist.addedAuto") },
+  purge: { title: tr("hist.deleteForever"), button: "Delete forever", done: tr("hist.deleted") },
 });
 
 /** A round icon button for History (one icon, its name for screen readers and as a tooltip). */
 function RoundIcon({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-black/5 text-ink active:scale-95 disabled:opacity-40">
+    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className="b secondary w-10 shrink-0 cursor-pointer text-ink [--button-height:40px] [--button-min-width:40px] [--button-padding-h:0px] disabled:opacity-40">
       {children}
     </button>
   );
@@ -422,7 +423,7 @@ export function HistoryContent() {
   const [tab, setTab] = useState<"requests" | "archived">("requests");
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState("");
-  const [asking, setAsking] = useState<Row | null>(null);
+  const [asking, setAsking] = useState<{ row: Row; action: "restore" | "purge" } | null>(null);
   const [round, setRound] = useState(0);
   const reload = () => {
     setRows(null);
@@ -545,15 +546,21 @@ export function HistoryContent() {
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="line-clamp-2 text-[14px] leading-[18px] font-semibold">{r.title}</span>
                 <span className="truncate text-[12px] leading-4 text-muted">{r.channel_title}</span>
+                {/* The same AUTO label as in the queue, so it is clear these are auto songs. */}
+                <span className="mt-0.5 self-start rounded-full bg-accent-tint px-2 py-0.5 text-[11px] leading-4 font-semibold tracking-[0.04em] text-accent uppercase"><T k="tag.auto" /></span>
               </span>
-              <RoundIcon label={tr("admin.bringBack")} onClick={() => setAsking(r)}>
+              <RoundIcon label={tr("admin.bringBack")} onClick={() => setAsking({ row: r, action: "restore" })}>
                 <RotateCcw className="size-[18px]" aria-hidden />
+              </RoundIcon>
+              {/* Delete forever: asks for the PIN again, because it can't be undone. */}
+              <RoundIcon label={tr("hist.deleteForever")} onClick={() => setAsking({ row: r, action: "purge" })}>
+                <Trash2 className="size-[18px] text-bad" aria-hidden />
               </RoundIcon>
             </li>
           ))}
         </ul>
       )}
-      {asking && <PasswordSheet action="restore" id={asking.id} title={asking.title} onClose={() => setAsking(null)} onDone={reload} />}
+      {asking && <PasswordSheet action={asking.action} id={asking.row.id} title={asking.row.title} onClose={() => setAsking(null)} onDone={reload} />}
     </div>
   );
 }
