@@ -18,7 +18,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // The same classes as page.tsx.
 const H2 = "text-[22px] leading-7 font-semibold tracking-[-0.02em] md:text-[26px] md:leading-8";
 const PHOTO_CARD = "@container relative overflow-hidden rounded-[26px] border-[3px] border-white bg-portrait shadow-[0_2px_12px_rgb(0_0_0/0.1)]";
-const PILL = "b secondary big w-full cursor-pointer gap-3";
+const PILL = "filter-pill lit-pill h-12 px-6 text-[16px] font-semibold w-full cursor-pointer gap-3";
 
 const LINKS = [
   { label: "jaywhyk@gmail", href: "mailto:jaywhyk@gmail.com", Icon: Mail },

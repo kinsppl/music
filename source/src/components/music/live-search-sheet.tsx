@@ -4,7 +4,7 @@ import { prefetchNote } from "@/components/music/radio";
 import { digits, getLang, T, tr, useLang } from "@/lib/i18n";
 import Image from "next/image";
 
-import { ClipboardPaste, Copy, Link2, Music, Pencil, Play, Share, Square, Undo2, X } from "lucide-react"; // no design-system icons for these yet
+import { Check, ClipboardPaste, Clock, Copy, Link2, Music, Pencil, Play, Share, Square, Undo2, X } from "lucide-react"; // no design-system icons for these yet
 import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { Search } from "@/components/icons";
@@ -357,7 +357,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
           >
             <T k="done.see" />
           </button>
-          <button type="button" onClick={() => { setDone(null); setPicked(null); setStep("song"); setVoice(null); setNote(""); }} className="b secondary w-full cursor-pointer">
+          <button type="button" onClick={() => { setDone(null); setPicked(null); setStep("song"); setVoice(null); setNote(""); }} className="filter-pill lit-pill h-11 px-5 text-[15px] font-semibold w-full cursor-pointer">
             <T k="done.another" />
           </button>
         </section>
@@ -409,7 +409,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
               </li>
             ))}
           </ol>
-          <a href={youtube} target="_blank" rel="noopener noreferrer" onClick={() => remember(true)} className="b secondary w-full cursor-pointer gap-2">
+          <a href={youtube} target="_blank" rel="noopener noreferrer" onClick={() => remember(true)} className="filter-pill lit-pill h-11 px-5 text-[15px] font-semibold w-full cursor-pointer gap-2">
             <Search className="size-5" aria-hidden />
             <T k="search.openYouTube" />{query.trim() ? `: “${query.trim()}”` : ""}
           </a>
@@ -430,7 +430,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
                   if (isLink(e.target.value)) void search(e.target.value);
                 }} inputMode="url" enterKeyHint="go" placeholder="youtu.be/…" className="kp-input ps-12! text-[16px]!" />
             </div>
-            <button type="button" onClick={() => void pasteFromClipboard()} className="b secondary w-full cursor-pointer gap-2">
+            <button type="button" onClick={() => void pasteFromClipboard()} className="filter-pill lit-pill h-11 px-5 text-[15px] font-semibold w-full cursor-pointer gap-2">
               <ClipboardPaste className="size-5" aria-hidden />
               <T k="search.pasteBtn" />
             </button>
@@ -839,7 +839,7 @@ function VoiceBox({ note, setNote }: { note: string; setNote: (v: string) => voi
  * and checked before it plays, like any message.
  */
 /** Add a voice message to your waiting song, or change the one you added (it gets checked again before it plays). */
-export function LateVoiceSheet({ requestId, title, initial = "" }: { requestId: string; title: string; initial?: string }) {
+export function LateVoiceSheet({ requestId, title, initial = "", check }: { requestId: string; title: string; initial?: string; check?: "review" | "approved" }) {
   useLang();
   const root = useRef<HTMLDivElement>(null);
   const account = useGuestAccount();
@@ -876,6 +876,9 @@ export function LateVoiceSheet({ requestId, title, initial = "" }: { requestId: 
         <p className="text-[20px] leading-[26px] font-semibold text-ink"><T k={editing ? "vm.editTitle" : "vm.addLaterTitle"} /></p>
         <p className="mt-1 truncate text-[14px] leading-5 text-muted">{title}</p>
       </div>
+      {/* Where your message is: being checked, or approved to play. */}
+      {check === "review" && <span className="kp-tag wait -mt-1 self-start"><Clock className="size-3.5" aria-hidden /><T k="voice.inReview" /></span>}
+      {check === "approved" && <span className="kp-tag ok -mt-1 self-start"><Check className="size-3.5" aria-hidden /><T k="voice.approved" /></span>}
       <VoiceBox note={note} setNote={setNote} />
       <p className="kp-help m-0!"><T k="vm.addLaterBody" /></p>
       <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>

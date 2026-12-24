@@ -79,7 +79,7 @@ const H2 = "text-[22px] leading-7 font-semibold tracking-[-0.02em] md:text-[26px
 /** The white-bordered photo card shell every card on Home uses. */
 const PHOTO_CARD = "@container relative overflow-hidden rounded-[26px] border-[3px] border-white bg-portrait shadow-[0_2px_12px_rgb(0_0_0/0.1)]";
 /** Pill buttons: the lit white pill used for the filters and arrows on Home. */
-const PILL = "b secondary big w-full cursor-pointer gap-3";
+const PILL = "filter-pill lit-pill h-12 px-6 text-[16px] font-semibold w-full cursor-pointer gap-3";
 /** The main action: the app's solid filled purple button (ios-filled), white label. */
 const PILL_FILLED = "b primary big w-full cursor-pointer gap-3";
 
@@ -225,7 +225,7 @@ export default function MusicPage() {
                   <div className="overflow-hidden rounded-[22px] border-[3px] border-white bg-white shadow-[0_2px_12px_rgb(0_0_0/0.1)]">
                     <Image src="/music/busker-permit-top.webp" alt="The City of Toronto busker permit: business type Busker, the permit number, the expiry date, the name it is issued to, and the conditions: performance, musician, non-amplified" width={1275} height={775} sizes="(max-width: 430px) 100vw, 640px" className="h-auto w-full" />
                   </div>
-                  <a href="/music/busker-permit.pdf" download="busker-permit.pdf" className="b secondary w-full cursor-pointer gap-2">
+                  <a href="/music/busker-permit.pdf" download="busker-permit.pdf" className="filter-pill lit-pill h-11 px-5 text-[15px] font-semibold w-full cursor-pointer gap-2">
                     <Download className="size-5" aria-hidden />
                     <T k="res.downloadPermit" />
                   </a>

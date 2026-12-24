@@ -79,7 +79,7 @@ function ReportForm() {
         <p className="max-w-[340px] text-[16px] leading-6 text-body">
           <T k="report.thanksBody" />
         </p>
-        <button type="button" onClick={reset} className="b secondary mt-3 w-full cursor-pointer">
+        <button type="button" onClick={reset} className="filter-pill lit-pill h-11 px-5 text-[15px] font-semibold mt-3 w-full cursor-pointer">
           <T k="report.another" />
         </button>
       </div>

@@ -33,7 +33,7 @@ const words = (): Record<Action, { title: string; button: string; done: string }
 /** A round icon button for History (one icon, its name for screen readers and as a tooltip). */
 function RoundIcon({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className="b secondary w-10 shrink-0 cursor-pointer text-ink [--button-height:40px] [--button-min-width:40px] [--button-padding-h:0px] disabled:opacity-40">
+    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className="filter-pill lit-pill size-10 shrink-0 cursor-pointer text-ink disabled:opacity-40">
       {children}
     </button>
   );
