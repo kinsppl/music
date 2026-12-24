@@ -6,6 +6,9 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { ChevronLeft, X } from "@/components/icons";
 import { slideDownOnClose, slideUp } from "@/components/music/sheet-motion";
 
+/** Behind every bottom sheet: the page is blurred and dimmed, so the eye goes to the sheet. */
+export const SHEET_BACKDROP = "backdrop:backdrop-blur-[10px]";
+
 /** Lets what is inside a sheet show a back button in the sheet's own top row, lined up with Close. */
 const SheetBack = createContext<(back: (() => void) | null) => void>(() => {});
 
@@ -139,7 +142,7 @@ export function BottomSheetTile({
         onClick={(event) => {
           if (event.target === dialog.current) close();
         }}
-        className={cn("fixed inset-x-0 top-auto bottom-0 m-0 outline-none max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] p-0 text-ink shadow-[0_-8px_40px_rgb(0_0_0/0.25)] md:inset-0 md:m-auto md:h-fit md:max-h-[88dvh] md:max-w-[560px] md:rounded-[28px]", bare ? "overflow-hidden bg-black backdrop:bg-black/45 md:max-w-[440px]" : glass ? "kp-glass-sheet backdrop:bg-black/25" : "bg-app backdrop:bg-black/45")}
+        className={cn("fixed inset-x-0 top-auto bottom-0 m-0 outline-none max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] p-0 text-ink shadow-[0_-8px_40px_rgb(0_0_0/0.25)] md:inset-0 md:m-auto md:h-fit md:max-h-[88dvh] md:max-w-[560px] md:rounded-[28px]", SHEET_BACKDROP, bare ? "overflow-hidden bg-black backdrop:bg-black/55 md:max-w-[440px]" : glass ? "kp-glass-sheet backdrop:bg-black/35" : "bg-app backdrop:bg-black/55")}
       >
         <SheetHeader onClose={close} back={back} glass={glass} bare={bare} />
         <SheetGuard.Provider value={registerGuard}>

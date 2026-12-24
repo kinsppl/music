@@ -242,7 +242,7 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
       }}
       aria-label={w.title}
       tabIndex={-1}
-      className="fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none rounded-t-[28px] outline-none bg-app p-0 text-ink shadow-[0_-8px_40px_rgb(0_0_0/0.25)] backdrop:bg-black/45 md:inset-0 md:m-auto md:h-fit md:max-w-[480px] md:rounded-[28px]"
+      className="fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none rounded-t-[28px] outline-none bg-app p-0 text-ink shadow-[0_-8px_40px_rgb(0_0_0/0.25)] backdrop:bg-black/55 backdrop:backdrop-blur-[10px] md:inset-0 md:m-auto md:h-fit md:max-w-[480px] md:rounded-[28px]"
     >
       {/* The same top as every bottom sheet: grabber (drag down to close) and X. */}
       <SheetHeader onClose={() => dialog.current?.close()} />
