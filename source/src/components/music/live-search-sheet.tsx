@@ -109,9 +109,14 @@ export function LiveSearchSheet() {
           }}
           className="h-[48px]! w-auto min-w-0 flex-1 cursor-pointer justify-start! gap-3 pe-4! ps-1.5! text-start"
         >
-          {/* The search circle is filled with the button's own moving colours (its --ring), so the two animate together. */}
-          <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full text-[#000d33] [background:var(--ring)] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.5)]">
-            <Search className="size-5" />
+          {/* A small CD: the shiny disc uses the button's own moving colours (its --ring), with the fine grooves and a
+              clear inner ring of a real disc. The magnifier sits white on a navy centre, so it stays easy to see on any colour. */}
+          <span aria-hidden className="relative grid size-9 shrink-0 place-items-center rounded-full [background:var(--ring)] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12),0_1px_2px_rgb(0_0_0/0.15)]">
+            <span className="absolute inset-0 rounded-full bg-[repeating-radial-gradient(circle,rgb(255_255_255/0.0)_0_1.5px,rgb(255_255_255/0.22)_1.5px_2px)]" />
+            <span className="absolute inset-0 rounded-full bg-[linear-gradient(135deg,rgb(255_255_255/0.55),transparent_45%,transparent_60%,rgb(255_255_255/0.35))]" />
+            <span className="relative grid size-[22px] place-items-center rounded-full bg-[#000d33] text-white ring-[3px] ring-white/70">
+              <Search className="size-3.5" />
+            </span>
           </span>
           <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-ink"><T k="search.button" /></span>
         </RingButton>
