@@ -10,13 +10,13 @@ import { T, tr, useLang } from "@/lib/i18n";
 
 import { SheetHeader } from "@/components/music/bottom-sheet";
 import Link from "next/link";
-import { Archive, EllipsisVertical, Pause, Play, RotateCcw, SkipForward, Trash2 } from "lucide-react"; // no design-system icons for these yet
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { Archive, EllipsisVertical, ListPlus, Pause, Play, RotateCcw, SkipForward, Trash2 } from "lucide-react"; // no design-system icons for these yet
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/format";
 import { musicApi, refreshQueue, sessionSlug, useGuestAccount, useLiveQueue } from "./live-api";
 
-type Action = "remove" | "archive" | "restore" | "skip" | "pause" | "resume" | "erase";
+type Action = "remove" | "archive" | "restore" | "skip" | "pause" | "resume" | "erase" | "requeue" | "add_default";
 const words = (): Record<Action, { title: string; button: string; done: string }> => ({
   remove: { title: tr("admin.remove"), button: "Remove", done: "Song removed" },
   archive: { title: tr("admin.hide"), button: "Hide", done: "Song hidden" },
@@ -25,7 +25,18 @@ const words = (): Record<Action, { title: string; button: string; done: string }
   pause: { title: tr("admin.pause"), button: "Pause queue", done: "Queue paused for everyone" },
   resume: { title: tr("admin.start"), button: "Start queue", done: "Queue started for everyone" },
   erase: { title: tr("admin.delete"), button: "Delete data", done: "Request and its message deleted" },
+  requeue: { title: tr("hist.requeue"), button: "Add to queue", done: tr("hist.requeued") },
+  add_default: { title: tr("hist.toAuto"), button: "Add to auto songs", done: tr("hist.addedAuto") },
 });
+
+/** A round icon button for History (one icon, its name for screen readers and as a tooltip). */
+function RoundIcon({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
+  return (
+    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-black/5 text-ink active:scale-95 disabled:opacity-40">
+      {children}
+    </button>
+  );
+}
 
 /**
  * Host mode: once the admin PIN works on this phone, it is kept for this tab only (sessionStorage, cleared when the tab closes),
@@ -404,6 +415,10 @@ function CleanupCard() {useLang();
 /** History: guest requests by day (no auto songs), and the archived auto songs with Bring back. */
 export function HistoryContent() {
   useLang();
+  // Only the host (admin PIN on this phone) sees the Hidden auto songs tab and the admin buttons.
+  const pin = useHostPin();
+  const [note, setNote] = useState("");
+  const [working, setWorking] = useState("");
   const [tab, setTab] = useState<"requests" | "archived">("requests");
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState("");
@@ -428,6 +443,27 @@ export function HistoryContent() {
       alive = false;
     };
   }, [tab, round]);
+  async function hostDo(action: "requeue" | "add_default", r: Row) {
+    if (!pin) return;
+    setWorking(r.id);
+    setNote("");
+    setError("");
+    try {
+      const d = await adminAction(pin, action, r.id);
+      setNote(action === "add_default" && d?.result === "already" ? tr("hist.alreadyAuto") : words()[action].done);
+      if (action === "requeue") refreshQueue();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : tr("admin.failed"));
+    } finally {
+      setWorking("");
+    }
+  }
+  function requestAgain(r: Row) {
+    if (!r.video_id) return;
+    const song = { video_id: r.video_id, title: r.title, channel_title: r.channel_title, thumbnail_url: r.thumbnail_url, duration_seconds: r.duration_seconds ?? 0 };
+    document.querySelector<HTMLDialogElement>("dialog[open]")?.close();
+    window.setTimeout(() => window.dispatchEvent(new CustomEvent("kinsmusic:request-again", { detail: song })), 280);
+  }
   const groups: { day: string; items: Row[] }[] = [];
   if (tab === "requests")
     for (const r of rows || []) {
@@ -439,7 +475,7 @@ export function HistoryContent() {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-[20px] leading-[26px] font-semibold"><T k="queue.history" /></p>
-      <div role="tablist" aria-label={tr("queue.history")} className="grid grid-cols-2 gap-1 rounded-full bg-black/5 p-1">
+      {pin && <div role="tablist" aria-label={tr("queue.history")} className="grid grid-cols-2 gap-1 rounded-full bg-black/5 p-1">
         {(["requests", "archived"] as const).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => {
               if (t !== tab) {
@@ -451,7 +487,8 @@ export function HistoryContent() {
             {t === "requests" ? "Added songs" : "Hidden auto songs"}
           </button>
         ))}
-      </div>
+      </div>}
+      {note && <p role="status" className="m-0 rounded-xl bg-[#e3f5e8] px-3 py-2 text-[14px] leading-5 font-semibold text-[#1d6b34]">{note}</p>}
       {tab === "requests" && <CleanupCard />}
       {error && <p role="alert" className="m-0 text-[14px] text-bad">{error}</p>}
       {rows === null ? (
@@ -476,6 +513,22 @@ export function HistoryContent() {
                       </span>
                       {r.created_at && <span className="truncate text-[12px] leading-4 text-muted">Clears {deleteDay(r.created_at)}</span>}
                     </span>
+                    {r.video_id && (pin ? (
+                      <>
+                        {/* Host: straight back into the queue, or into the auto songs. */}
+                        <RoundIcon label={tr("hist.requeue")} disabled={working === r.id} onClick={() => void hostDo("requeue", r)}>
+                          <RotateCcw className="size-[18px]" aria-hidden />
+                        </RoundIcon>
+                        <RoundIcon label={tr("hist.toAuto")} disabled={working === r.id} onClick={() => void hostDo("add_default", r)}>
+                          <ListPlus className="size-[18px]" aria-hidden />
+                        </RoundIcon>
+                      </>
+                    ) : (
+                      // Guest: request it again, through the same steps (and the 4-second ad) as any request.
+                      <RoundIcon label={tr("hist.again")} onClick={() => requestAgain(r)}>
+                        <RotateCcw className="size-[18px]" aria-hidden />
+                      </RoundIcon>
+                    ))}
                   </li>
                 ))}
               </ul>
@@ -493,10 +546,9 @@ export function HistoryContent() {
                 <span className="line-clamp-2 text-[14px] leading-[18px] font-semibold">{r.title}</span>
                 <span className="truncate text-[12px] leading-4 text-muted">{r.channel_title}</span>
               </span>
-              <button type="button" onClick={() => setAsking(r)} className="b secondary compact shrink-0 cursor-pointer gap-1.5">
-                <RotateCcw className="size-4" aria-hidden />
-                Bring back
-              </button>
+              <RoundIcon label={tr("admin.bringBack")} onClick={() => setAsking(r)}>
+                <RotateCcw className="size-[18px]" aria-hidden />
+              </RoundIcon>
             </li>
           ))}
         </ul>

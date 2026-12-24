@@ -1,7 +1,7 @@
 "use client";
 
 import { digits, getLang, T, tr, useLang } from "@/lib/i18n";
-import { Check, Clock, Coffee, EllipsisVertical, Info, Plus, X } from "lucide-react"; // no design-system icons for these yet
+import { Check, Clock, Coffee, EllipsisVertical, Info, Mic, Plus, X } from "lucide-react"; // no design-system icons for these yet
 import { MoveUpSheet } from "@/components/music/move-up-sheet";
 import { HistoryContent, SongMenu, useHostPin } from "@/components/music/admin-menu";
 import { noticeMoney, noticeText, useNotices } from "@/components/music/extras-notices";
@@ -15,6 +15,7 @@ import { ArrowUpFilled, PauseFilled, PlayFilled } from "@/components/icons";
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
 import { PrioritySheetContent } from "@/components/music/priority-sheet";
 import { cn } from "@/lib/format";
+import { LateVoiceSheet } from "@/components/music/live-search-sheet";
 import { ConsentBanner, useConsent } from "@/components/music/consent";
 import { RadioButton, useRadio } from "@/components/music/radio";
 import { GLASS, LIGHT_GLASS } from "@/components/music/glass";
@@ -1049,6 +1050,13 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
             <T k="mine.moveUp" />
           </BottomSheetTile>
         ))}
+      {/* Your waiting song without a message: add one now. Free, and checked before it plays. */}
+      {showExtras && song.moveUp && !song.voiceText && !song.note && song.uid && (
+        <BottomSheetTile label={tr("vm.addLater")} className="b secondary compact cursor-pointer gap-1.5 self-start" sheet={<LateVoiceSheet requestId={song.uid} title={song.title} />}>
+          <Mic className="size-4 shrink-0" aria-hidden />
+          <T k="vm.addLater" />
+        </BottomSheetTile>
+      )}
       </div>
     </li>
   );

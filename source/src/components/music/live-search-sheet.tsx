@@ -82,6 +82,16 @@ export function LiveSearchSheet() {
     window.addEventListener("kinsmusic:open-search", open);
     return () => window.removeEventListener("kinsmusic:open-search", open);
   }, []);
+  // History's "Request this song again": open this sheet with that song already picked (same steps and ad as any request).
+  useEffect(() => {
+    const again = (e: Event) => {
+      if (!(e as CustomEvent<Found>).detail?.video_id) return;
+      if (!hasConsent()) return askForConsent();
+      opener.current?.click();
+    };
+    window.addEventListener("kinsmusic:request-again", again);
+    return () => window.removeEventListener("kinsmusic:request-again", again);
+  }, []);
   const [round, setRound] = useState(0);
   // Coming back from YouTube with the search-full state saved: open the sheet again.
   useEffect(() => {
@@ -169,6 +179,17 @@ function SheetBody({ onDone }: { onDone: () => void }) {
   const recommended: Found[] = (liveQueue?.defaults || []).filter((d) => d.video_id).map((d) => ({ video_id: d.video_id as string, title: d.title, channel_title: d.channel_title, thumbnail_url: d.thumbnail_url, duration_seconds: d.duration_seconds }));
   const [picked, setPicked] = useState<Found | null>(null);
   const [step, setStep] = useState<Step>("song");
+  // History's "Request this song again" picks that song here (the outer sheet opens).
+  useEffect(() => {
+    const again = (e: Event) => {
+      const song = (e as CustomEvent<Found>).detail;
+      if (!song?.video_id || !hasConsent()) return;
+      setPicked(song);
+      setStep("song");
+    };
+    window.addEventListener("kinsmusic:request-again", again);
+    return () => window.removeEventListener("kinsmusic:request-again", again);
+  }, []);
   // The song that was just added: shows the confirmation screen.
   const [done, setDone] = useState<Found | null>(null);
   const [voice, setVoice] = useState<Voice | null>(null);
@@ -855,3 +876,53 @@ function VoiceBox({ note, setNote }: { note: string; setNote: (v: string) => voi
   );
 }
 
+
+/**
+ * "Add a voice message" on the guest's own song that is still waiting: a short sheet with the same message box. Free,
+ * and checked before it plays, like any message.
+ */
+export function LateVoiceSheet({ requestId, title }: { requestId: string; title: string }) {
+  useLang();
+  const root = useRef<HTMLDivElement>(null);
+  const account = useGuestAccount();
+  const [note, setNote] = useState("");
+  const [token, setToken] = useState("");
+  const [round, setRound] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("");
+  async function send() {
+    const text = note.trim();
+    if (!text || busy) return;
+    if (!token) return setStatus(tr("common.oneMoment"));
+    setBusy(true);
+    setStatus("");
+    try {
+      await musicApi("/api/sessions/" + encodeURIComponent(sessionSlug()) + "/requests/" + encodeURIComponent(requestId) + "/note", { token, guest_id: guestId(), note: text }, account.token || undefined);
+      rememberVoice(requestId, text);
+      prefetchNote(requestId);
+      refreshQueue();
+      root.current?.closest("dialog")?.close();
+    } catch (e) {
+      setStatus(e instanceof Error ? e.message : tr("search.failed"));
+    } finally {
+      setBusy(false);
+      setToken("");
+      setRound((v) => v + 1);
+    }
+  }
+  return (
+    <div ref={root} className="flex flex-col gap-4">
+      <Verification key={round} quiet onToken={setToken} />
+      <div>
+        <p className="text-[20px] leading-[26px] font-semibold text-ink"><T k="vm.addLaterTitle" /></p>
+        <p className="mt-1 truncate text-[14px] leading-5 text-muted">{title}</p>
+      </div>
+      <VoiceBox note={note} setNote={setNote} />
+      <p className="kp-help m-0!"><T k="vm.addLaterBody" /></p>
+      <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>
+      <button type="button" disabled={busy || !note.trim()} onClick={() => void send()} className="b primary big w-full">
+        <T k="vm.send" />
+      </button>
+    </div>
+  );
+}
