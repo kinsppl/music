@@ -4,6 +4,7 @@ import { cn } from "@/lib/format";
 import { tr, useLang } from "@/lib/i18n";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { ChevronLeft, X } from "@/components/icons";
+import { slideDownOnClose, slideUp } from "@/components/music/sheet-motion";
 
 /** Lets what is inside a sheet show a back button in the sheet's own top row, lined up with Close. */
 const SheetBack = createContext<(back: (() => void) | null) => void>(() => {});
@@ -103,10 +104,14 @@ export function BottomSheetTile({
     el.focus({ preventScroll: true });
     trackKeyboard(true);
     document.body.style.overflow = "hidden";
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.animate([{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-    }
+    slideUp(el);
   }
+
+  // Every way of closing (X, Close buttons, a tap outside, Escape, code) slides the sheet back down.
+  useEffect(() => {
+    const el = dialog.current;
+    return el ? slideDownOnClose(el) : undefined;
+  }, []);
 
   function close() {
     if (guard.current?.()) return;
