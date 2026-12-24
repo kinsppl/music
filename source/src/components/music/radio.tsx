@@ -38,6 +38,25 @@ import { cn } from "@/lib/format";
  */
 
 const API = process.env.NEXT_PUBLIC_MUSIC_API_URL || "";
+/** A 0.05 s silent sound. Played inside the tap, it unlocks the sound player on iPhones, so voice messages can play later without a tap. */
+const SILENT = "data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
+/** Voice messages already downloaded on this phone (song id to a local sound), so the message starts at once. */
+const NOTES = new Map<string, string>();
+/** Tells the server this phone played the guest's message, so their $1 is taken only after it was really heard. */
+function notePlayed(id: string) {
+  try {
+    void fetch(`${API}/api/notes/${id}/played`, { method: "POST", keepalive: true }).catch(() => {});
+  } catch {}
+}
+/** Gets a song's voice message ready ahead of time: the server makes the voice now, and this phone keeps a copy. */
+export function prefetchNote(id: string) {
+  if (NOTES.has(id) || !API) return;
+  NOTES.set(id, "");
+  fetch(`${API}/api/notes/${id}/audio`)
+    .then((r) => (r.ok ? r.blob() : Promise.reject(new Error("no voice"))))
+    .then((b) => NOTES.set(id, URL.createObjectURL(b)))
+    .catch(() => NOTES.delete(id));
+}
 /** Seconds the server keeps free before a song for its voice message (see supabase/shared-radio.sql). */
 const NOTE_SECONDS = 8;
 
@@ -149,6 +168,12 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
     upNext.current = next && next.video_id && !next.public_note?.trim() ? next.video_id : null;
   }, [queue]);
 
+  // While listening: get the next voice messages ready ahead of time (the server makes the voice, this phone keeps a copy).
+  useEffect(() => {
+    if (!listening) return;
+    for (const s of queue?.songs ?? []) if (s.public_note?.trim() && (s.status === "queued" || s.status === "playing")) prefetchNote(s.id);
+  }, [queue, listening]);
+
   // The next song arrived: stop asking.
   useEffect(() => {
     if (nextTimer.current) clearInterval(nextTimer.current);
@@ -203,10 +228,14 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
       wake.volume = 0;
       window.speechSynthesis?.speak(wake);
     } catch {}
+    // A real (silent) sound, not an empty player: iPhones only count a play that has something to play.
     audio.current ??= new Audio();
-    audio.current.muted = true;
-    void audio.current.play().catch(() => {});
-    audio.current.muted = false;
+    const unlock = audio.current;
+    unlock.src = SILENT;
+    void unlock
+      .play()
+      .then(() => unlock.pause())
+      .catch(() => {});
     setListening(true);
     if (player.current) return;
     void loadYouTube().then((YT) => {
@@ -349,9 +378,19 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
       } catch {}
       // The guest's message in the natural Aura-2 voice from the server; the phone's own voice if that fails.
       const said = (audio.current ??= new Audio());
-      said.src = `${API}/api/notes/${current.id}/audio`;
-      said.onerror = () => void speakAnnouncement(note).catch(() => {});
-      void said.play().catch(() => void speakAnnouncement(note).catch(() => {}));
+      const id = current.id;
+      // The copy downloaded ahead of time if there is one, so the message starts right away.
+      said.src = NOTES.get(id) || `${API}/api/notes/${id}/audio`;
+      let fellBack = false;
+      const fallback = () => {
+        if (fellBack) return;
+        fellBack = true;
+        // The phone's own voice if the natural voice can't play; it still counts as heard once it finishes.
+        void speakAnnouncement(note).then(() => notePlayed(id)).catch(() => {});
+      };
+      said.onended = () => notePlayed(id);
+      said.onerror = fallback;
+      void said.play().catch(fallback);
       timers.push(
         setTimeout(
           () => p.loadVideoById({ videoId: video }),

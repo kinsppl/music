@@ -51,7 +51,7 @@ export function createWorker(fetcher = fetch) {
     if (playback) return playback;
     const extras = await extrasRoute(request, env, fetcher, respond);
     if (extras) return extras;
-    const music = await musicRoute(request, env, fetcher, respond);
+    const music = await musicRoute(request, env, fetcher, respond, ctx);
     if (music) return music;
     if (request.method !== 'GET') return respond({error:'Method not allowed'},405,{allow:'GET, OPTIONS'});
     if (url.pathname === '/api/health') return respond({status:'ok'});
