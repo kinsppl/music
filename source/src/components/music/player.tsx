@@ -92,7 +92,7 @@ const PUBLIC_SOFT = "#fbeaf0";
 
 const PILL_STYLE: Record<Song["tag"], string> = {
   Playing: "bg-white text-accent",
-  "Your Request": "bg-accent-soft text-accent",
+  "Your Request": "bg-chip text-body",
   "New request": "bg-accent text-white",
   Requested: "bg-chip text-body",
   Auto: "bg-white text-accent",
@@ -944,7 +944,8 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
   const newest = yours && song.reqNumber === requests.length;
   const status: Song["tag"] = yours && newest && requestIsNew ? "New request" : song.tag;
   // Paused: the top song is waiting, so it says Paused, never Playing.
-  const label = song.paused ? tr("tag.paused") : yours ? tr("tag.yourSong", { n: song.reqNumber ?? 1 }) : tr(TAG_TEXT[song.tag]);
+  // Your own waiting song says "Added", the same as everyone's; the pink card and "Your song plays" show it is yours.
+  const label = song.paused ? tr("tag.paused") : yours ? tr("tag.added") : tr(TAG_TEXT[song.tag]);
   // The time on the right: when it was played (or asked for), or the estimated start for what is still to come.
   const time = song.playedAt ?? (!yours && !current && playsAt !== null ? <Countdown at={playsAt} /> : null);
   const showExtras = yours && !history;
