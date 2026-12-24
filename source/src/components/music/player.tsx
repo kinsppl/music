@@ -669,8 +669,9 @@ function AddSongTile({ now = false, paused = false, number }: { now?: boolean; p
       {/* The outline is the animated CTA ring (the same as Get started), so the free request stands out in the list. */}
       <RingButton onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className={cn("min-w-0 flex-1 h-auto! items-start! justify-start! gap-3! rounded-[22px]! p-3! text-start whitespace-normal! font-normal! tracking-normal!", now && "bg-accent! text-white")}>
         {/* Same size as a song tile: the 16:9 picture spot. While it plays, the moving bars sit at the bottom right. */}
-        <span className="grid aspect-video w-[112px] shrink-0 place-items-center rounded-xl bg-accent-tint text-accent">
-          <Plus className="size-8" aria-hidden />
+        {/* The picture spot is filled with the ring's own moving colours; the navy plus stays clear on them. */}
+        <span className="grid aspect-video w-[112px] shrink-0 place-items-center rounded-xl text-[#000d33] [background:var(--ring)]">
+          <span className="grid size-10 place-items-center rounded-full bg-white/80 shadow-[0_1px_3px_rgb(0_0_0/0.15)]"><Plus className="size-6" strokeWidth={2.5} aria-hidden /></span>
         </span>
         {/* Each line fits on one line on a 360 px phone, with no "…". */}
         <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -721,7 +722,7 @@ function Countdown({ at, bare = false }: { at: number; bare?: boolean }) {useLan
 /** The song details sheet: the big video picture, title and channel, how long it is, when it plays,
  * the guest's voice message if there is one, and a link to watch it on YouTube. Built from the page's
  * pieces: the photo card shell, the H2 heading, the white Card and the pill buttons. */
-function SongDetails({ song, playsAt, label, status }: { song: Song; playsAt: number | null; label: string; status: Song["tag"] }) {useLang();
+function SongDetails({ song, playsAt, label, status, actions = false }: { song: Song; playsAt: number | null; label: string; status: Song["tag"]; actions?: boolean }) {useLang();
   const rows: [string, ReactNode][] = [
     [tr("details.channel"), song.artist],
     [tr("details.length"), mmss(song.seconds)],
@@ -746,6 +747,8 @@ function SongDetails({ song, playsAt, label, status }: { song: Song; playsAt: nu
         )}
       </div>
       <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em]">{song.title}</h2>
+      {/* Your song: the same buttons as on its card. */}
+      {actions && <SongActions song={song} playsAt={playsAt} />}
       <div className="card flex flex-col divide-y divide-black/5 px-4 py-1">
         {rows.map(([k, v]) => (
           <div key={k} className="flex items-center justify-between gap-4 py-3">
@@ -881,7 +884,7 @@ const marquee = (() => {
  * and can be dragged left and right with a finger. Up and down still scrolls the page, and a drag
  * never opens the song details; a plain tap still does.
  */
-function MarqueeTitle({ children, className }: { children: string; className?: string }) {useLang();
+export function MarqueeTitle({ children, className }: { children: string; className?: string }) {useLang();
   const box = useRef<HTMLSpanElement>(null);
   const [shift, setShift] = useState(0);
   useLayoutEffect(() => {
@@ -962,7 +965,7 @@ function MarqueeTitle({ children, className }: { children: string; className?: s
 
 function SongTile({ song, order, current = false, playsAt = null, history = false }: { song: Song; order: number; current?: boolean; playsAt?: number | null; history?: boolean }) {
   useLang();
-  const { priority, setPriority, requestIsNew, requests } = usePlayer();
+  const { requestIsNew, requests } = usePlayer();
   // Room for the host's ⋮ only when it shows; guests get the full width for the title.
   const host = Boolean(useHostPin()) && Boolean(song.admin);
   const yours = song.tag === "Your Request";
@@ -987,7 +990,7 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
       <div className={cn("card relative flex min-w-0 flex-1 flex-col gap-3 p-3", current && (pub ? "bg-[#c2416e]! text-white" : "bg-accent! text-white"), !current && pub && "bg-[#fbeaf0]!", auto && "bg-accent-soft!")}>
       {song.admin && <SongMenu kind={song.admin.kind} id={song.admin.id} title={song.title} onDark={current} />}
       {/* YouTube's own "Up next" layout: the wide video picture on the left, the title (up to 2 lines) and channel beside it. Tapping it opens the song's details. */}
-      <BottomSheetTile label={`${song.title}. Opens the song details`} className="flex w-full cursor-pointer items-start gap-3 text-start" sheet={<SongDetails song={song} playsAt={playsAt} label={label} status={status} />}>
+      <BottomSheetTile label={`${song.title}. Opens the song details`} className="flex w-full cursor-pointer items-start gap-3 text-start" sheet={<SongDetails song={song} playsAt={playsAt} label={label} status={status} actions={showExtras} />}>
         <VideoThumb cover={song.cover} seconds={song.seconds} progress={current ? song.progress : undefined} dim={auto} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <MarqueeTitle className={cn("text-[15px] leading-5 font-semibold", host && "mr-7 rtl:mr-0 rtl:ml-7", current && "text-white")}>{song.title}</MarqueeTitle>
@@ -1029,8 +1032,18 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
           </div>
         )
       )}
-      {/* Your song's actions in one row that scrolls sideways: move up, add a voice message (if there is none yet), support us. */}
-      {showExtras && (
+      {showExtras && <SongActions song={song} playsAt={playsAt} />}
+      </div>
+    </li>
+  );
+}
+
+/** Your song's actions in one row that scrolls sideways: move up (with the timer), add a voice message (if there is none
+ * yet), support us. Shown on the card and again in the song's sheet. */
+function SongActions({ song, playsAt }: { song: Song; playsAt: number | null }) {
+  useLang();
+  const { priority, setPriority } = usePlayer();
+  return (
         <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto overscroll-x-contain px-3 pb-0.5 [&>*]:shrink-0">
         {(priority ? (
           // Moved up: this button moves the song back down. That is free, no banners needed.
@@ -1078,9 +1091,6 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
             <T k="top.supportUs" />
           </button>
         </div>
-      )}
-      </div>
-    </li>
   );
 }
 

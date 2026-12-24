@@ -1,6 +1,6 @@
 "use client";
 
-import { Gem, LayoutGrid, ListMusic } from "lucide-react";
+import { Carrot, LayoutGrid, ListMusic } from "lucide-react";
 import type { ComponentType } from "react";
 import { tr, useLang } from "@/lib/i18n";
 import type { MessageId } from "@/lib/messages-en";
@@ -41,8 +41,8 @@ export function MusicTabs({
   );
 }
 
-/** One icon per tab: a music list for the Live Playlist, a crystal for Resources, four tiles for More. */
-const TAB_ICONS: Record<string, ComponentType<{ className?: string }>> = { request: ListMusic, resources: Gem, more: LayoutGrid };
+/** One icon per tab: a music list for the Live Playlist, a carrot for Resources, four tiles for More. */
+const TAB_ICONS: Record<string, ComponentType<{ className?: string }>> = { request: ListMusic, resources: Carrot, more: LayoutGrid };
 
 /** The 3 music tabs. */
 export const MUSIC_TABS = [
