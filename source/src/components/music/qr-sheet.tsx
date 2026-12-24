@@ -4,7 +4,7 @@ import { T, tr, useLang } from "@/lib/i18n";
 // The QR button beside the profile circle: opens a sheet with the site's QR code, so a friend can scan it.
 import { QrCode } from "lucide-react"; // no design-system icon for a QR code yet
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
-import { TOP_CIRCLE } from "@/components/music/glass";
+import { GLASS, TOP_CIRCLE } from "@/components/music/glass";
 import { useState } from "react";
 import { cn } from "@/lib/format";
 
@@ -45,8 +45,8 @@ const POSTERS = [
     img: "/preview/posters/revival.webp",
     // Moved up 13%, so the dove ends where the logo starts (the bottom is black, like the art).
     imgClass: "object-top",
-    // The dove starts at 26% of the art, so the art is pinned there, just under the address, on every screen.
-    anchor: 0.26,
+    // The dove (with its glow) starts at 26.5% of the art; the art is fitted so it shows whole under the code.
+    anchor: 0.265,
     logo: "/preview/posters/revival-logo.webp",
     logoName: "Revival",
     tagline: "Surrender Room",
@@ -61,38 +61,40 @@ const POSTERS = [
 /** One poster. The code is drawn straight on the picture: navy on the Kinsppl sky, light grey on the Revival black. */
 function Poster({ p }: { p: (typeof POSTERS)[number] }) {
   return (
-    <div className="relative h-full w-full shrink-0 snap-center overflow-hidden [container-type:size]">
+    <div className="relative flex h-full w-full shrink-0 snap-center flex-col overflow-hidden pt-16 [container-type:size]">
       {/* eslint-disable-next-line @next/next/no-img-element -- static poster art */}
       {!p.anchor && <img src={p.img} alt="" className={cn("absolute inset-0 size-full object-cover", p.imgClass)} />}
-      {/* The stack starts under the story bars, so the bottom of the picture (the picnic faces, the dove) stays open
-          above Close. Its gaps are the same on both posters. */}
-      <div className="absolute inset-x-0 top-16 flex flex-col items-center">
-        {/* eslint-disable-next-line @next/next/no-img-element -- the official logo */}
-        {/* Same box for both logos (the height of the taller one), with each logo on its bottom line, so the code
-            starts at the same spot on both posters. A soft light haze keeps the navy logo clear of the leaves. */}
+      {/* The stack starts under the story bars: logo, tagline, address, then the code. Its gaps are the same on both
+          posters, so the code sits in the same spot as you swipe. */}
+      <div className="relative flex flex-col items-center">
+        {/* Same box for both logos (the height of the taller one), with each logo on its bottom line. A soft light haze
+            keeps the navy logo clear of the leaves. */}
         <div className="relative flex h-[calc(56cqw/3.06)] w-full flex-col items-center justify-end">
           {!p.dark && <span aria-hidden className="absolute inset-x-[16%] -top-[10%] -bottom-[60%] rounded-full bg-white/45 blur-[18px]" />}
+          {/* eslint-disable-next-line @next/next/no-img-element -- the official logo */}
           <img src={p.logo} alt={p.logoName} data-guide="logo" className="relative block w-[56cqw]" />
         </div>
         <p data-guide="tagline" className={cn("relative mt-[1.6cqh] text-center leading-[1.2]", p.taglineClass)}>
           {p.tagline}
         </p>
-        <div data-guide="code" className="relative mt-[3.6cqh] size-[min(74cqw,38cqh)]">
+        <p data-guide="url" className={cn("relative mt-[1.2cqh] text-center text-[4.8cqw] leading-[1.3] font-semibold", p.urlClass)}>
+          {p.label}
+        </p>
+        <div data-guide="code" className="relative mt-[3.6cqh] size-[min(74cqw,42cqh)]">
           {/* A soft haze behind the code (light on Kinsppl, dark on Revival), so the trees or the clouds under it don't confuse a camera. */}
           <span aria-hidden className={cn("absolute -inset-[6%] rounded-[12%] blur-[12px]", p.dark ? "bg-black/80" : "bg-white/60")} />
           <svg viewBox={`0 0 ${p.size} ${p.size}`} shapeRendering="crispEdges" role="img" aria-label={tr("qr.codeFor", { site: p.label })} className="relative block size-full">
             <path d={p.path} fill={p.fg} />
           </svg>
         </div>
-        <div className="relative mt-[3.6cqh] w-full">
-          {p.anchor > 0 && (
-            // eslint-disable-next-line @next/next/no-img-element -- static poster art, pinned under the address
-            <img src={p.img} alt="" className="absolute left-1/2 -z-10 aspect-[9/16] w-[max(100cqw,56.25cqh)] max-w-none -translate-x-1/2" style={{ top: `calc(100% - ${p.anchor} * max(100cqw, 56.25cqh) / 0.5625)` }} />
-          )}
-          <p data-guide="url" className={cn("text-center text-[4.8cqw] leading-[1.3] font-semibold", p.urlClass)}>
-            {p.label}
-          </p>
-        </div>
+      </div>
+      {/* The open space between the code and Close. On Revival the art is scaled so the whole dove (and its glow,
+          which is 19% of the art's height, from 26.5%) fits this space on every phone. */}
+      <div data-guide="open" className="relative mt-[2cqh] mb-[calc(max(16px,env(safe-area-inset-bottom))+62px)] flex-1">
+        {p.anchor > 0 && (
+          // eslint-disable-next-line @next/next/no-img-element -- static poster art, fitted to the open space
+          <img src={p.img} alt="" className="absolute left-1/2 -z-10 aspect-[9/16] h-[calc(100%/0.19)] w-auto max-w-none -translate-x-1/2" style={{ top: `calc(-${p.anchor / 0.19} * 100%)` }} />
+        )}
       </div>
     </div>
   );
@@ -113,7 +115,6 @@ export function QrButton() {
  */
 function Codes() {useLang();
   const [at, setAt] = useState(0);
-  const dark = POSTERS[at].dark;
   return (
     <div className="relative h-[92dvh] w-full">
       <div
@@ -133,7 +134,7 @@ function Codes() {useLang();
       </div>
       <p className="sr-only" aria-live="polite">{tr("qr.codeFor", { site: POSTERS[at].label })}</p>
       <div className="absolute inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-30">
-        <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} className={cn("b primary big w-full cursor-pointer gap-3", dark && "ring-1 ring-white/55")}>
+        <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} data-guide="close" className={cn(GLASS, "flex h-[54px] w-full cursor-pointer items-center justify-center rounded-full text-[17px] font-semibold active:scale-[0.98]")}>
           <T k="common.close" />
         </button>
       </div>
