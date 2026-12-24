@@ -360,6 +360,11 @@ export const EN = {
  "hero.venue": "{status} @ {venue}",
  "vm.paid": "Paid ${price}",
  "vm.placeholderPaid": "Type a message, read out loud before your song (${price})",
+ "vm.freeDaily": "1 free a day",
+ "vm.placeholderGuest": "Type a message, read out loud before your song",
+ "search.signUpFree": "Sign up free",
+ "search.orPay": "Or pay ${price} without an account",
+ "search.request": "Request song",
  "hold.keep": "Keep holding… {n}",
  "move.free.item": "move up"
 } as const;

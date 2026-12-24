@@ -440,9 +440,22 @@ function SheetBody({ onDone }: { onDone: () => void }) {
           ) : (
             <VoiceBox note={note} setNote={setNote} signedIn={Boolean(account.token)} freeLeft={freeLeft} />
           )}
-          <button type="button" disabled={busy} onClick={requestTapped} className="b primary big w-full">
-            {!voice && note.trim() && !(account.token && (freeLeft ?? 0) > 0) ? tr("search.requestPaid", { price: VOICE_PRICE }) : tr("search.requestFree")}
-          </button>
+          {/* A guest who typed a message: signing up makes it free (one a day), so that comes first; paying stays one tap below. */}
+          {!account.token && !voice && note.trim() ? (
+            <div className="flex flex-col items-center gap-3">
+              <button type="button" disabled={busy} onClick={signUpToSkip} className="b primary big w-full">
+                {tr("search.signUpFree")}
+              </button>
+              <button type="button" disabled={busy} onClick={() => void payForMessage()} className="kp-link cursor-pointer text-[15px] leading-5 font-semibold">
+                {tr("search.orPay", { price: VOICE_PRICE })}
+              </button>
+            </div>
+          ) : (
+            <button type="button" disabled={busy || (Boolean(account.token) && !voice && Boolean(note.trim()) && freeLeft === null)} onClick={requestTapped} className="b primary big w-full">
+              {/* While today's free message is being checked, the button says only "Request song", never "$1". */}
+              {!voice && note.trim() ? (freeLeft === null ? tr("search.request") : (freeLeft ?? 0) > 0 ? tr("search.requestFree") : tr("search.requestPaid", { price: VOICE_PRICE })) : tr("search.requestFree")}
+            </button>
+          )}
           {account.token && restored && <p className="kp-help m-0! text-center"><T k="search.signedIn" /></p>}
           <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>
         </div>
@@ -808,6 +821,9 @@ function VoiceBox({ note, setNote, signedIn, freeLeft }: { note: string; setNote
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState("");
   const free = signedIn && (freeLeft ?? 0) > 0;
+  // Guests: one free message a day once they sign up. Signed in: nothing until today's free one is checked.
+  const badge = !signedIn ? tr("vm.freeDaily") : freeLeft === null ? null : free ? tr("vm.freeToday") : `$${VOICE_PRICE}`;
+  const green = !signedIn || free;
   const text = note.trim();
   async function preview() {
     if (playing) {
@@ -831,14 +847,16 @@ function VoiceBox({ note, setNote, signedIn, freeLeft }: { note: string; setNote
         <label className="flex items-center gap-2" htmlFor="voice-note">
           <span className="kp-label"><T k="vm.add" /></span>
           {/* Payment is plain to see: a coloured badge with a card icon (green when today's free one is left). */}
-          <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] leading-4 font-bold", free ? "bg-[#e3f5e8] text-[#1d6b34]" : "bg-[#fff1cc] text-[#7a4b00]")}>
-            <CreditCard className="size-3.5" aria-hidden />
-            {free ? tr("vm.freeToday") : `$${VOICE_PRICE}`}
-          </span>
+          {badge && (
+            <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] leading-4 font-bold", green ? "bg-[#e3f5e8] text-[#1d6b34]" : "bg-[#fff1cc] text-[#7a4b00]")}>
+              <CreditCard className="size-3.5" aria-hidden />
+              {badge}
+            </span>
+          )}
         </label>
         {/* The text box holds the listen button: hear the message read out loud, right where it is typed. */}
         <div className="kp-input relative flex h-auto! flex-col gap-1 py-2! focus-within:border-accent">
-          <textarea id="voice-note" value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_LIMIT))} rows={3} placeholder={free ? tr("vm.placeholder") : tr("vm.placeholderPaid", { price: VOICE_PRICE })} className="w-full resize-none border-0 bg-transparent p-0 pe-8 text-[16px] leading-6 outline-none placeholder:text-muted" />
+          <textarea id="voice-note" value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_LIMIT))} rows={3} placeholder={free ? tr("vm.placeholder") : !signedIn || freeLeft === null ? tr("vm.placeholderGuest") : tr("vm.placeholderPaid", { price: VOICE_PRICE })} className="w-full resize-none border-0 bg-transparent p-0 pe-8 text-[16px] leading-6 outline-none placeholder:text-muted" />
           {note && (
             <button type="button" onClick={() => { setNote(""); window.speechSynthesis?.cancel(); }} aria-label={tr("vm.clear")} className="absolute top-2.5 end-2.5 grid size-6 cursor-pointer place-items-center rounded-full bg-black/45 text-white active:opacity-70">
               <X className="size-3.5" strokeWidth={3} aria-hidden />
