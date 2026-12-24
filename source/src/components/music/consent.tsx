@@ -8,7 +8,6 @@ import { T, TR, tr, useLang } from "@/lib/i18n";
 // version below changes. No account, tracking or device ID is used for it. Guests also see the sheet
 // again once per visit as a reminder; people who signed up on this phone don't.
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
@@ -171,7 +170,9 @@ function ConsentSheetBody() {
     <div ref={root} className="flex flex-col items-center gap-3 text-center">
       {/* Airbnb's proven consent pattern: the button "Agree and continue", and directly below it, in smaller
           type, a sentence that names the button and links the documents (as on Airbnb's sign-up screen). */}
-      <Image src="/music/bunny-dj-accept.webp" alt="" width={480} height={480} priority className="-mt-2 h-auto w-[150px]" />
+      {/* The moving DJ bunny (the same one as on the page), with its background cut out. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- animated bunny */}
+      <img src="/music/dj-bunny-cut.webp" alt="" className="-mt-1 h-auto w-[150px]" />
       <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em] whitespace-nowrap text-ink"><T k="consent.freeLabel" /></h2>
       <RingButton
         label={tr("consent.agree")}
