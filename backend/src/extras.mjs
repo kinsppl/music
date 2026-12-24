@@ -1,4 +1,4 @@
-// Paid extras: a $1 voice message or a $1 move up, or 1 free of each a day for signed-in guests.
+// Paid extras: a $1 move up, or 1 free a day for signed-in guests. (Voice messages are free for everyone.)
 // The $1 is only HELD on the card (Stripe manual capture). It is taken when the extra happens
 // (the song plays) and the hold is cancelled otherwise, so nothing is ever refunded.
 const enc = new TextEncoder();
@@ -122,7 +122,7 @@ function safeReturn(env, value) {
   return u.href;
 }
 
-const PATHS = new Set(['/api/voice/checkout', '/api/priority/checkout', '/api/extras/allowance', '/api/extras/notices', '/api/extras/notices/seen', '/api/ads/ticket']);
+const PATHS = new Set(['/api/priority/checkout', '/api/extras/allowance', '/api/extras/notices', '/api/extras/notices/seen', '/api/ads/ticket']);
 
 export async function extrasRoute(request, env, fetcher, respond) {
   const path = new URL(request.url).pathname;
@@ -151,13 +151,6 @@ export async function extrasRoute(request, env, fetcher, respond) {
 
     if (!env.STRIPE_SECRET_KEY) throw new ExtraError(503, 'Payments not configured');
     const returnUrl = safeReturn(env, b.return_url);
-    if (path === '/api/voice/checkout') {
-      const note = typeof b.note === 'string' ? b.note.trim() : '';
-      if (!note || note.length > 100) throw new ExtraError(400, 'Write a message of 100 characters or fewer');
-      const s = await openCheckout(env, fetcher, { kind: 'voice', returnUrl, metadata: {} });
-      await rpc(env, fetcher, 'extras_open_checkout', { p_kind: 'voice', p_checkout: s.id, p_user: user, p_device: device, p_note: note, p_request: null });
-      return respond({ url: s.url });
-    }
     // Move up: only for the guest's own song, and only once per song (checked again when it is applied).
     if (!UUID.test(b.priority_id || '')) throw new ExtraError(400, 'Invalid request');
     const s = await openCheckout(env, fetcher, { kind: 'move_up', returnUrl, metadata: { request_id: b.priority_id } });
