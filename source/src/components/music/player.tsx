@@ -625,16 +625,16 @@ function LiveAddedSnack() {useLang();
         <img src="/music/dj-bunny-cut.webp" alt="" className="h-[76px] w-auto" />
         <p className="mt-1 mb-0 text-[17px] leading-[22px] font-semibold">{snack.mins ? tr("snack.addedIn", { n: snack.mins }) : tr("snack.added")}</p>
         <p className="mt-1 mb-0 text-[14px] leading-5 text-white/85"><T k="snack.ask" /></p>
-        <button
-          type="button"
+        {/* The animated CTA (the same ring as Get started) opens the support sheet. */}
+        <RingButton
           onClick={() => {
             window.dispatchEvent(new Event("kinsmusic:open-founder"));
             setSnack(null);
           }}
-          className="glass-pill mt-3.5 h-12! w-full text-[16px]! font-semibold!"
+          className="mt-3.5 h-12! w-full text-[16px]!"
         >
           <T k="top.supportUs" />
-        </button>
+        </RingButton>
       </div>
     </div>
   );

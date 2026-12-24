@@ -159,7 +159,7 @@ export const EN = {
  "ad.skipFree": "Skip ads for free",
  "ad.signUp": "Sign up",
  "ad.label": "Ad",
- "ad.kinsppl": "Like Uber/Airbnb but instead of ride or home sharing, Kinsppl is an Experience Sharing platform.",
+ "ad.kinsppl": "Like Uber or Airbnb, but for experiences: Kinsppl is an Experience Sharing platform.",
  "ad.tagline": "Experience Everything",
  "hold.title": "Press and hold the button below",
  "hold.button": "Hold for 4 seconds to add your song",
