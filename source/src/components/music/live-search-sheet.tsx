@@ -15,6 +15,7 @@ import { ScrollChevron } from "@/components/music/scroll-chevron";
 import { askForConsent, hasConsent } from "@/components/music/consent";
 import { speakAnnouncement } from "@/components/music/announcement-speech";
 import { cn } from "@/lib/format";
+import { LIGHT_GLASS } from "@/components/music/glass";
 import { ExtrasNoticeSheet } from "@/components/music/extras-notices";
 import { ListGhost } from "@/components/music/admin-menu";
 import { useTabs } from "@/components/music/tabs-context";
@@ -627,7 +628,21 @@ function AdStep({ busy, status, onAdd, onSignUp }: { song: Found; busy: boolean;
   const ad = (queue?.ads || []).find((a) => /^https:\/\//.test(a.banner_url) && /^https:\/\//.test(a.destination_url));
   // The demo shows until the guest presses the real button; the ad shows only while they hold it.
   const [holding, setHolding] = useState(false);
+  const [progress, setProgress] = useState(0);
   const showAd = holding || busy;
+  // The picnic video is loaded with the step (behind the demo), so it starts at once when the hold begins.
+  const video = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    if (!showAd) {
+      v.pause();
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    v.currentTime = 0;
+    void v.play().catch(() => {});
+  }, [showAd]);
   return (
     <div className="flex flex-col gap-3">
       <button type="button" onClick={onSignUp} className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-full bg-accent-tint px-4 py-2 text-start">
@@ -649,24 +664,25 @@ function AdStep({ busy, status, onAdd, onSignUp }: { song: Found; busy: boolean;
           ) : (
             <a href="https://www.kinsppl.com" target="_blank" rel="noopener noreferrer" tabIndex={showAd ? 0 : -1} aria-label="Kinsppl, Experience Everything. Opens kinsppl.com" className="@container relative block size-full overflow-hidden rounded-[22px] bg-[#cfe6fb]">
               {/* The picnic picture, cropped so the people sit along the bottom; the sky fades to a soft haze at the top so the navy text reads clearly. */}
-              <Image src="/music/ad-picnic.webp" alt="" fill sizes="(max-width: 430px) 100vw, 400px" className="object-cover object-bottom" />
+              {/* The picnic, moving: the same crop as the still picture, which shows until the first frame is ready. */}
+              <video ref={video} src="/music/ad-picnic.mp4" poster="/music/ad-picnic.webp" muted playsInline loop preload="auto" aria-hidden className="absolute inset-0 size-full object-cover object-bottom" />
               <span aria-hidden className="absolute inset-x-0 top-0 h-[62%] bg-[linear-gradient(to_bottom,rgb(240_247_255/0.96)_0%,rgb(234_244_255/0.9)_70%,rgb(234_244_255/0)_100%)]" />
               <span className="relative flex flex-col items-center gap-[1.6cqw] px-[6cqw] pt-[9cqw] text-center text-[#1b3566]">
                 {/* The full kinsppl wordmark, in the middle. */}
                 <Image src="/music/kinsppl-wordmark.webp" alt="kinsppl" width={1200} height={376} sizes="220px" className="h-auto w-[48%]" />
                 <span className="mt-[1cqw] text-[max(18px,6.4cqw)] leading-[1.1] font-semibold tracking-[-0.02em] text-[#14284f]"><T k="ad.tagline" /></span>
-                <span className="max-w-[94%] text-[max(12px,3.5cqw)] leading-[1.3] font-medium">
-                  {getLang() === "en" ? <>Like Uber/Airbnb but instead of ride or home sharing, Kinsppl is an <strong className="font-bold text-[#14284f]">Experience Sharing</strong> platform.</> : tr("ad.kinsppl")}
-                </span>
+                <Typed progress={busy ? 1 : progress} />
                 <span className="text-[max(12px,3.5cqw)] leading-5 font-semibold underline underline-offset-2">www.kinsppl.com</span>
               </span>
             </a>
           )}
         </div>
+        {/* The 4-second timer, in light glass at the top right of the ad: a ring that fills and the seconds left. */}
+        <HoldTimer progress={busy ? 1 : progress} visible={showAd} />
       </div>
       <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>
       <div className="sticky bottom-0 z-10 -mx-1 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]">
-        <HoldButton disabled={busy || ticket === null} onHoldChange={setHolding} onDone={() => onAdd(ticket ?? "")} />
+        <HoldButton disabled={busy || ticket === null} onHoldChange={setHolding} onProgress={setProgress} onDone={() => onAdd(ticket ?? "")} />
       </div>
     </div>
   );
@@ -709,9 +725,56 @@ function HoldDemo() {useLang();
   );
 }
 
+/**
+ * The kinsppl line, typed out while the button is held: it finishes at 3 of the 4 seconds, so it can be read before
+ * the song is added. The full line sits underneath, invisible, so the ad never jumps as the letters appear.
+ */
+function Typed({ progress }: { progress: number }) {
+  useLang();
+  const en = getLang() === "en";
+  const parts: { text: string; bold?: boolean }[] = en
+    ? [{ text: "Like Uber/Airbnb but instead of ride or home sharing, Kinsppl is an " }, { text: "Experience Sharing", bold: true }, { text: " platform." }]
+    : [{ text: tr("ad.kinsppl") }];
+  const total = parts.reduce((n, x) => n + x.text.length, 0);
+  let left = Math.round(total * Math.min(1, progress / 0.75));
+  const typing = left > 0 && left < total;
+  const render = (cut: boolean) =>
+    parts.map((x, i) => {
+      const t = cut ? x.text.slice(0, Math.max(0, left)) : x.text;
+      if (cut) left -= x.text.length;
+      return x.bold ? <strong key={i} className="font-bold text-[#14284f]">{t}</strong> : <span key={i}>{t}</span>;
+    });
+  const full = render(false);
+  return (
+    <span className="relative grid max-w-[94%] text-[max(12px,3.5cqw)] leading-[1.3] font-medium">
+      <span className="invisible col-start-1 row-start-1">{full}</span>
+      <span aria-hidden className="col-start-1 row-start-1">
+        {render(true)}
+        {typing && <span className="ms-px inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-current" />}
+      </span>
+      <span className="sr-only">{parts.map((x) => x.text).join("")}</span>
+    </span>
+  );
+}
+
+/** The seconds left while holding, as a light glass circle with a ring that fills over the 4 seconds. */
+function HoldTimer({ progress, visible }: { progress: number; visible: boolean }) {
+  const left = Math.ceil(AD_SECONDS * (1 - progress));
+  const C = 2 * Math.PI * 18;
+  return (
+    <div aria-hidden className={cn(LIGHT_GLASS, "pointer-events-none absolute top-2.5 end-2.5 z-10 grid size-12 place-items-center rounded-full transition-opacity duration-200", visible ? "opacity-100" : "opacity-0")}>
+      <svg viewBox="0 0 44 44" className="absolute inset-0 size-full -rotate-90">
+        <circle cx="22" cy="22" r="18" fill="none" stroke="rgb(13 31 77 / 0.15)" strokeWidth="3" />
+        <circle cx="22" cy="22" r="18" fill="none" stroke="#0d1f4d" strokeWidth="3" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - progress)} />
+      </svg>
+      <span className="relative text-[15px] leading-none font-bold text-[#0d1f4d] tabular-nums">{progress >= 1 ? "✓" : digits(String(left))}</span>
+    </div>
+  );
+}
+
 const HOLD_MS = AD_SECONDS * 1000;
 /** Press and hold for 4 seconds: the button fills up while held, the phone buzzes each second (Android), and it starts over if let go early. */
-function HoldButton({ disabled, onDone, onHoldChange }: { disabled: boolean; onDone: () => void; onHoldChange?: (holding: boolean) => void }) {
+function HoldButton({ disabled, onDone, onHoldChange, onProgress }: { disabled: boolean; onDone: () => void; onHoldChange?: (holding: boolean) => void; onProgress?: (p: number) => void }) {
   useLang();
   const [progress, setProgress] = useState(0);
   const start = useRef<number | null>(null);
@@ -725,9 +788,10 @@ function HoldButton({ disabled, onDone, onHoldChange }: { disabled: boolean; onD
     start.current = null;
     if (!finished.current) {
       setProgress(0);
+      onProgress?.(0);
       onHoldChange?.(false);
     }
-  }, [onHoldChange]);
+  }, [onHoldChange, onProgress]);
   useEffect(() => stop, [stop]);
   function begin() {
     if (disabled || finished.current || start.current !== null) return;
@@ -744,6 +808,7 @@ function HoldButton({ disabled, onDone, onHoldChange }: { disabled: boolean; onD
         navigator.vibrate?.(25);
       }
       setProgress(p);
+      onProgress?.(p);
       if (p >= 1) {
         finished.current = true;
         start.current = null;
