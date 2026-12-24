@@ -24,6 +24,7 @@ import {
   useLiveQueue,
 } from "@/components/music/live-api";
 import { cn } from "@/lib/format";
+import { LIGHT_GLASS } from "@/components/music/glass";
 
 /*
  * Kinsmusic radio: anyone can tap Play and hear the music on their own phone.
@@ -498,10 +499,9 @@ export function LiveStatus({ live = true, paused = false }: { live?: boolean; pa
 }
 
 /**
- * The mode toggle, top left of the player card, in place of the Live pill: one track,
- * for anything on top of something) with a white thumb that slides to the picked side, like a switch.
- * On Mine, the Live half goes quiet: grey dot with no glow (this phone is not following the show) and the same dim text as an unpicked Mine (both halves use one grey when not picked), still readable and still one tap away.
- * The track is the Kinsppl secondary button (the lit pill, unchanged); the picked half is solid dark with white text, the filter pill's picked look.
+ * The mode toggle, top left of the player card, in place of the Live pill. The track is the Kins light liquid glass
+ * (see-through, as in the top row); the part that slides to the picked side is the Kinsppl secondary button (the lit pill, unchanged).
+ * On Mine, the Live half goes quiet: grey dot with no glow (this phone is not following the show), still readable and still one tap away.
  * 30px tall (each half 26px, the size of the old Live pill; WCAG 2.2 asks for at least 24px). Both halves are the same width, so the thumb moves a fixed distance. The Live half keeps the status dot and word.
  */
 export function ModeToggle({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {useLang();
@@ -511,14 +511,14 @@ export function ModeToggle({ live = true, paused = false }: { live?: boolean; pa
   const mine = mode === "mine";
   const seg = "relative z-10 flex h-[26px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] leading-[18px] font-semibold transition-colors duration-300";
   return (
-    <div role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className="filter-pill lit-pill relative grid! h-[30px]! w-max shrink-0 cursor-default! grid-cols-2 gap-0! p-[2px]! active:scale-100!">
-      {/* The thumb: solid white, slides under the picked half. */}
-      <span aria-hidden className={cn("absolute inset-y-[2px] start-[2px] w-[calc(50%-2px)] rounded-full bg-[#1a1a1a] transition-transform duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none", mine && "translate-x-full rtl:-translate-x-full")} />
-      <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, mine ? "text-[#1a1a1a]" : "text-white")}>
+    <div role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className={cn("relative grid h-[30px] w-max shrink-0 grid-cols-2 items-center rounded-full p-[2px]", LIGHT_GLASS)}>
+      {/* The thumb: the secondary button itself, slides under the picked half. */}
+      <span aria-hidden className={cn("lit-pill absolute! inset-y-[1px] start-[1px] h-auto! w-[calc(50%-1px)] p-0! transition-transform! duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none", mine && "translate-x-full rtl:-translate-x-full")} />
+      <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, mine ? "text-[#000d33]" : "text-[#1a1a1a]")}>
         <span aria-hidden className={cn("block size-[7px] rounded-full", mine ? "bg-black/25" : paused ? "bg-[#ffb020]" : live ? "bg-[#3d6fff] shadow-[0_0_6px_rgb(91_140_255/0.8)]" : "bg-current opacity-40")} />
         {paused ? tr("hero.paused") : live ? tr("hero.live") : tr("hero.offline")}
       </button>
-      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, mine ? "text-white" : "text-[#1a1a1a]")}>
+      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, mine ? "text-[#1a1a1a]" : "text-[#000d33]")}>
         {tr("mode.mine")}
       </button>
     </div>
