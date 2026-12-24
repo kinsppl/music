@@ -318,7 +318,7 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
     const offset = (serverNow() - startedAt) / 1000;
 
     if (!current.video_id && (current as { is_default?: boolean }).is_default) {
-      // The voice ad every 4 songs: the voice over "Sacred Night", which fades out when the voice ends.
+      // The voice ad every 2 songs: the voice over "Sacred Night", which fades out when the voice ends.
       try {
         p.stopVideo();
       } catch {}

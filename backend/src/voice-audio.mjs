@@ -1,5 +1,5 @@
 // Natural voice (Cloudflare Workers AI, Deepgram Aura-2, free daily allowance) for:
-//   GET /api/voice-ad/audio        — the voice ad that plays every 4 songs (made once, kept 30 days)
+//   GET /api/voice-ad/audio        — the voice ad that plays every 2 songs (made once, kept 30 days)
 //   GET /api/notes/:request/audio  — a guest's voice message, read before their song (made once per song)
 //   POST /api/notes/:request/played — a listening phone says the message was heard, so the guest's $1 can be taken
 // Each sound is made once and kept in Cloudflare's cache, so replays and other phones cost nothing.

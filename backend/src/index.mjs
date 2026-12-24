@@ -103,7 +103,7 @@ export function createWorker(fetcher = fetch) {
         read('song_requests',{...filter,select:'id,title,channel_title,duration_seconds,finished_at,public_note',status:'eq.played',order:'finished_at.desc',limit:'50'}),
         upcomingDefaults(session.id)
       ]);
-      // How many songs have started since the last voice ad (it plays after every 4), so the queue can
+      // How many songs have started since the last voice ad (it plays after every 2), so the queue can
       // show the "add your song" tile exactly where the ad will play.
       let songs_since_ad = 0;
       try {
@@ -115,7 +115,7 @@ export function createWorker(fetcher = fetch) {
         const from = [lastAd[0]?.started_at, resumed].filter(Boolean).sort((a,b)=>Date.parse(a)-Date.parse(b)).pop();
         if (states[0]?.paused_at) songs_since_ad = songs.some(x=>x.status==='playing'&&x.video_id) ? 1 : 0;
         else {
-          const since = {...filter,select:'id',video_id:'not.is.null',status:'in.(played,skipped,playing)',limit:'4'};
+          const since = {...filter,select:'id',video_id:'not.is.null',status:'in.(played,skipped,playing)',limit:'2'};
           if (from) since.started_at = `gte.${from}`;
           songs_since_ad = (await read('song_requests',since)).length;
         }
