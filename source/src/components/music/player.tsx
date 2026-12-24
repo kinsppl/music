@@ -1,7 +1,7 @@
 "use client";
 
 import { digits, getLang, T, tr, useLang } from "@/lib/i18n";
-import { Check, Clock, EllipsisVertical, Heart, Info, Plus, X } from "lucide-react"; // no design-system icons for these yet
+import { Check, Clock, Coffee, EllipsisVertical, Info, Plus, X } from "lucide-react"; // no design-system icons for these yet
 import { MoveUpSheet } from "@/components/music/move-up-sheet";
 import { HistoryContent, SongMenu, useHostPin } from "@/components/music/admin-menu";
 import { noticeMoney, noticeText, useNotices } from "@/components/music/extras-notices";
@@ -17,7 +17,7 @@ import { PrioritySheetContent } from "@/components/music/priority-sheet";
 import { cn } from "@/lib/format";
 import { ConsentBanner, useConsent } from "@/components/music/consent";
 import { RadioButton, useRadio } from "@/components/music/radio";
-import { GLASS } from "@/components/music/glass";
+import { GLASS, LIGHT_GLASS } from "@/components/music/glass";
 
 type Song = {
   title: string;
@@ -621,7 +621,9 @@ function LiveAddedSnack() {useLang();
           <X className="size-4" strokeWidth={2.5} aria-hidden />
         </button>
         <div className="flex items-center gap-2.5 pe-10">
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white text-[#2e4b91]"><Check className="size-4" strokeWidth={3} aria-hidden /></span>
+          {/* The happy DJ bunny from the welcome sheet, small, instead of a plain check. */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- static bunny */}
+          <img src="/music/bunny-dj-accept.webp" alt="" className="-my-2 size-12 shrink-0 object-contain" />
           <p className="m-0 text-[17px] leading-[22px] font-semibold">{snack.mins ? tr("snack.addedIn", { n: snack.mins }) : tr("snack.added")}</p>
         </div>
         <p className="mt-2 mb-0 text-[15px] leading-5 text-white/90"><T k="snack.ask" /></p>
@@ -631,10 +633,10 @@ function LiveAddedSnack() {useLang();
             window.dispatchEvent(new Event("kinsmusic:open-founder"));
             setSnack(null);
           }}
-          className="mt-3.5 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white text-[16px] font-semibold text-[#14284f] active:scale-[0.98]"
+          className={cn(LIGHT_GLASS, "mt-3.5 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full text-[16px] font-semibold text-[#14284f] active:scale-[0.98]")}
         >
-          <Heart className="size-5 fill-[#e5484d] text-[#e5484d]" aria-hidden />
-          <T k="donate.button" />
+          <Coffee className="size-5" strokeWidth={2.2} aria-hidden />
+          <T k="snack.coffee" />
         </button>
       </div>
     </div>
