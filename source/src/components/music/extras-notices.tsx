@@ -16,6 +16,8 @@ export function noticeText(n: Notice) {
   if (n.reason === "not_approved") return { title: tr("notice.notApproved"), body: tr("notice.notApprovedBody", { song }) };
   if (n.reason === "removed") return { title: tr("notice.removed"), body: tr("notice.removedBody", { song }) };
   if (n.reason === "expired") return { title: tr("notice.expired"), body: tr("notice.expiredBody", { song }) };
+  // A voice message that was never read out (the song may still have played): not charged.
+  if (n.kind === "voice") return { title: tr("notice.voiceDidnt"), body: tr("notice.voiceDidntBody", { song }) };
   return { title: tr("notice.didnt"), body: tr("notice.didntBody", { song }) };
 }
 export function noticeMoney(n: Notice) {

@@ -357,7 +357,9 @@
 "mine.play": "내 대기열 재생",
 "map.label": "{place}: 지도 열기",
 "map.title": "{place} 지도",
-"map.directions": "길찾기"
+"map.directions": "길찾기",
+"notice.voiceDidnt": "메시지가 재생되지 않았어요",
+"notice.voiceDidntBody": "{song}의 메시지가 읽히지 않았어요."
 },
 "fa": {
 "top.back": "بازگشت به Kinsppl",
@@ -717,6 +719,8 @@
 "mine.play": "پخش صف من",
 "map.label": "{place}: باز کردن نقشه",
 "map.title": "نقشهٔ {place}",
-"map.directions": "مسیریابی"
+"map.directions": "مسیریابی",
+"notice.voiceDidnt": "پیام شما پخش نشد",
+"notice.voiceDidntBody": "پیام شما برای {song} خوانده نشد."
 }
 }

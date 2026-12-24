@@ -1,5 +1,6 @@
 "use client";
 
+import { prefetchNote } from "@/components/music/radio";
 import { digits, getLang, T, tr, useLang } from "@/lib/i18n";
 import Image from "next/image";
 
@@ -302,7 +303,11 @@ function SheetBody({ onDone }: { onDone: () => void }) {
     try {
       const result = await musicApi("/api/sessions/" + encodeURIComponent(sessionSlug()) + "/requests", { video_id: picked.video_id, token, guest_id: guestId(), note: v?.text ?? "", voice_paid: v?.paid ?? null, voice_session: v?.session ?? null, ad_ticket: adTicket || undefined }, account.token);
       if (result?.id) rememberRequest(result.id);
-      if (result?.id && v?.text) rememberVoice(result.id, v.text);
+      if (result?.id && v?.text) {
+        rememberVoice(result.id, v.text);
+        // Make the spoken message now, not when the song starts, so it is ready in time.
+        prefetchNote(String(result.id));
+      }
       try {
         sessionStorage.removeItem(PENDING);
       } catch {}

@@ -123,7 +123,7 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
     return (
       <button
         type="button"
-        aria-label={paused ? tr("host.start") : tr("host.pause")}
+        aria-label={paused || !listening ? tr("host.start") : tr("host.pause")}
         disabled={busy}
         // Holding the host's button for 0.7 s leaves host mode: back to the guest's headphones.
         onPointerDown={() => {
@@ -141,8 +141,13 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
         onContextMenu={(e) => e.preventDefault()}
         onClick={async () => {
           if (held.current) return;
-          // Starting the show also starts the sound on this phone (the one on the speaker), inside the tap, as phones require.
-          if (paused && !listening) toggle();
+          // This phone is the one on the speaker. If it isn't playing sound yet, the tap starts the sound here
+          // (inside the tap, as phones require), and starts the show too if it was paused. It never pauses
+          // the show just because the sound was off here.
+          if (!listening) {
+            toggle();
+            if (!paused) return;
+          }
           setBusy(true);
           try {
             await adminAction(pin, paused ? "resume" : "pause", "");
@@ -157,7 +162,7 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
         }}
         className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[#000d33] shadow-[0_2px_8px_rgb(0_0_0/0.35)] select-none [-webkit-touch-callout:none] active:scale-95 disabled:opacity-70"
       >
-        {paused ? <PlayFilled aria-hidden className="size-[45%] translate-x-[6%]" /> : <PauseFilled aria-hidden className="size-[45%]" />}
+        {paused || !listening ? <PlayFilled aria-hidden className="size-[45%] translate-x-[6%]" /> : <PauseFilled aria-hidden className="size-[45%]" />}
       </button>
     );
   return (

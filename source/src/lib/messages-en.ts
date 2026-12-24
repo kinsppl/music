@@ -199,6 +199,8 @@ export const EN = {
  "notice.expiredBody": "{song} didn’t play within the time we can hold a payment.",
  "notice.didnt": "Your song didn’t play",
  "notice.didntBody": "{song} didn’t get to play.",
+ "notice.voiceDidnt": "Your message didn’t play",
+ "notice.voiceDidntBody": "Your message for {song} wasn’t read out.",
  "notice.freeBack": "You get today’s free {item} back.",
  "notice.notCharged": "You weren’t charged. The $1 hold on your card is gone.",
  "notice.gotIt": "Got it",

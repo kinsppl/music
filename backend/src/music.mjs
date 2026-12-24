@@ -1,4 +1,5 @@
 import {reviewSong} from './song-check.mjs';
+import {warmNoteAudio} from './voice-audio.mjs';
 import {notifyRequest} from './telegram-requests.mjs';
 import {checkAdTicket,confirmHold,deviceHash,stripe as stripeApi} from './extras.mjs';
 const ID=/^[A-Za-z0-9_-]{11}$/;
@@ -14,7 +15,7 @@ export function videoId(input) {
 export function durationSeconds(s) {const m=/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(s||'');return m?Number(m[1]||0)*3600+Number(m[2]||0)*60+Number(m[3]||0):0;}
 export function normalizeVideo(v){const seconds=durationSeconds(v?.contentDetails?.duration);if(!ID.test(v?.id||'')||v.status?.embeddable!==true||v.status?.privacyStatus!=='public'||v.snippet?.liveBroadcastContent!=='none'||seconds<1||seconds>3600||!v.snippet?.title)return null;return {video_id:v.id,title:v.snippet.title.slice(0,300),channel_title:v.snippet.channelTitle||'',duration_seconds:seconds,thumbnail_url:v.snippet.thumbnails?.medium?.url||null};}
 class ApiError extends Error {constructor(status,message){super(message);this.status=status;}}
-export async function musicRoute(request,env,fetcher,respond){
+export async function musicRoute(request,env,fetcher,respond,ctx){
  const u=new URL(request.url);const search=u.pathname==='/api/music/search';const match=/^\/api\/sessions\/([a-z0-9-]{3,80})\/requests$/.exec(u.pathname);
  if(!search&&!match)return null;
  try {
@@ -66,6 +67,8 @@ export async function musicRoute(request,env,fetcher,respond){
  catch(e){try{if(voiceHold?.payment_intent){await stripeApi(env,fetcher,'payment_intents/'+encodeURIComponent(voiceHold.payment_intent)+'/cancel');await rpc('extras_settled',{p_id:voiceHold.id,p_status:'canceled',p_reason:'not_used'});}if(freeVoice)await rpc('extras_settled',{p_id:freeVoice,p_status:'canceled',p_reason:'not_used'});}catch{}throw e;}
  if(voiceHold)await rpc('extras_attach',{p_checkout:voiceHold.checkout_id,p_request:id,p_device:device});
  if(freeVoice)await rpc('extras_link',{p_id:freeVoice,p_request:id});
+ // The spoken message is made now, in the background, so it is ready long before the song starts.
+ if(note&&ctx?.waitUntil)ctx.waitUntil(warmNoteAudio(env,fetcher,String(id)).catch(()=>null));
  await notifyRequest(env,fetcher,{id,slug:match[1],song,note:typeof body.note==='string'?body.note.trim():''});
  return respond({id},201);
  }catch(e){return respond({error:e instanceof ApiError?e.message:'Music service temporarily unavailable'},e instanceof ApiError?e.status:502);}
