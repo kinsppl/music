@@ -17,6 +17,8 @@ export const EN = {
  "tab.live": "Live Playlist",
  "tab.resources": "Resources",
  "tab.more": "More",
+ "qr.codeFor": "QR code for {site}",
+ "qr.which": "Choose a QR code",
  "qr.code": "QR code that opens music.kinsppl.com",
  "common.close": "Close",
  "common.free": "Free",
