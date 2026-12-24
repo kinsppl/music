@@ -5,8 +5,9 @@ import { T, TR, tr, useLang } from "@/lib/i18n";
 // page; "Accept and continue" records the yes and unlocks everything (the queue only loads after it).
 // The record lives in this browser only (localStorage on this site), so it carries across every
 // QR code and location on the same phone, and asks again if it is cleared, withdrawn, or a policy
-// version below changes. No account, tracking or device ID is used for it. Guests also see the sheet
-// again once per visit as a reminder; people who signed up on this phone don't.
+// version below changes. No account, tracking or device ID is used for it. Guests are asked again on
+// every visit: until they agree on this visit, the songs stay blurred, however they close the sheet.
+// People who signed up on this phone are asked only once.
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -21,7 +22,7 @@ const EVENT = "kinsmusic:consent";
 
 type ConsentRecord = { accepted: true; acceptedAt: string; privacyVersion: string; termsVersion: string; youtubeTerms: true };
 
-export function hasConsent(): boolean {
+function hasRecord(): boolean {
   try {
     const r = JSON.parse(localStorage.getItem(KEY) || "null") as ConsentRecord | null;
     return Boolean(r?.accepted && r.youtubeTerms && r.privacyVersion === PRIVACY_VERSION && r.termsVersion === TERMS_VERSION);
@@ -30,9 +31,18 @@ export function hasConsent(): boolean {
   }
 }
 
-/** Records the yes once. Calling it again while a valid record exists changes nothing. */
+/** True when this phone has a valid yes and, for guests, the yes was also given on this visit. */
+export function hasConsent(): boolean {
+  return hasRecord() && agreedThisVisit();
+}
+
+/** Records the yes. The first yes keeps its date; on later visits only this visit is marked as agreed. */
 export function acceptConsent() {
-  if (hasConsent()) return;
+  markVisit();
+  if (hasRecord()) {
+    window.dispatchEvent(new Event(EVENT));
+    return;
+  }
   const record: ConsentRecord = { accepted: true, acceptedAt: new Date().toISOString(), privacyVersion: PRIVACY_VERSION, termsVersion: TERMS_VERSION, youtubeTerms: true };
   try {
     localStorage.setItem(KEY, JSON.stringify(record));
@@ -43,17 +53,18 @@ export function acceptConsent() {
 export function withdrawConsent() {
   try {
     localStorage.removeItem(KEY);
+    sessionStorage.removeItem(VISIT);
   } catch {}
   window.dispatchEvent(new Event(EVENT));
 }
 
-/** Guests see the sheet again on every visit (a new opening of the page), as a reminder of the policies. People who
- * have signed up on this phone never see it again. A "visit" is this browser tab: a reload in the same tab is not a new one. */
-const VISIT = "kinsmusic_consent_visit";
+/** Guests agree again on every visit (a new opening of the page). People who have signed up on this phone don't, also
+ * not while they are coming back from the sign-in link. A "visit" is this browser tab: a reload in the same tab is not a new one. */
+const VISIT = "kinsmusic_agreed_visit";
 const SIGNED_UP = "kinsmusic_signed_up";
-function remindedThisVisit(): boolean {
+function agreedThisVisit(): boolean {
   try {
-    if (localStorage.getItem(SIGNED_UP)) return true;
+    if (localStorage.getItem(SIGNED_UP) || location.hash.includes("access_token=")) return true;
     return Boolean(sessionStorage.getItem(VISIT));
   } catch {
     return true;
@@ -131,7 +142,7 @@ export function askForConsent(next: Next = "search") {
 type Next = "search" | "play";
 const OPEN = "kinsmusic:open-consent";
 
-/** The Privacy and Terms sheet: a regular bottom sheet that slides up on a first visit. It can be
+/** The Privacy and Terms sheet: a regular bottom sheet that slides up on every guest visit. It can be
  * closed with the X or by dragging it down; the page then stays visible, with the YouTube parts
  * locked (blurred placeholders), and any of them opens this sheet again. */
 export function ConsentGate() {
@@ -142,10 +153,7 @@ export function ConsentGate() {
     opener.current?.click();
   };
   useEffect(() => {
-    if (agreed === false || (agreed === true && !remindedThisVisit())) {
-      markVisit();
-      show();
-    }
+    if (agreed === false) show();
   }, [agreed]);
   useEffect(() => {
     const onAsk = () => {
