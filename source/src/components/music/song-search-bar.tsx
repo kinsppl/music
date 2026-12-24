@@ -196,7 +196,7 @@ function PreviewSearch() {
                     // Tapping this opens the partner banners sheet. Viewing all of them unlocks the text box.
                     <BottomSheetTile
                       label="Add a voice message. Opens a list of partner banners to unlock it"
-                      className="b secondary compact w-full cursor-pointer gap-2"
+                      className="filter-pill lit-pill h-10 px-5 text-[15px] font-semibold w-full cursor-pointer gap-2"
                       sheet={<PrioritySheetContent key={round} unlocks="your voice message" cta="Unlock my voice message" onUnlock={() => setVoiceUnlocked(true)} />}
                     >
                       <Lock className="size-4" aria-hidden />

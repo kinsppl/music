@@ -116,7 +116,7 @@ export function PrivacyChoices() {useLang();
   return (
     <div className="flex flex-col gap-3">
       <p className="text-[15px] leading-[22px] text-body"><T k="consent.withdraw" /></p>
-      <a href="mailto:jaywhyk@gmail.com?subject=Kinsmusic%20privacy%20request" className="b secondary big w-full cursor-pointer gap-3">
+      <a href="mailto:jaywhyk@gmail.com?subject=Kinsmusic%20privacy%20request" className="filter-pill lit-pill h-12 px-6 text-[16px] font-semibold w-full cursor-pointer gap-3">
         <T k="consent.ask" />
       </a>
     </div>

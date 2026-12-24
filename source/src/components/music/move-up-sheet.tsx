@@ -79,7 +79,7 @@ export function MoveUpSheet({ title, signedIn, freeLeft, onMove, onPay, onSignUp
             <p className="text-[15px] leading-5 font-semibold text-ink"><T k="move.getFree" /></p>
             <p className="mt-0.5 text-[14px] leading-5 text-muted"><T k="move.signupBody" /></p>
           </div>
-          <button type="button" onClick={onSignUp} className="b secondary w-full cursor-pointer">
+          <button type="button" onClick={onSignUp} className="filter-pill lit-pill h-11 px-5 text-[15px] font-semibold w-full cursor-pointer">
             <T k="move.google" />
           </button>
         </div>

@@ -38,7 +38,7 @@ export function NoiseTile() {useLang();
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls="sound-tracker"
-        className="b secondary mt-3 w-full cursor-pointer gap-2"
+        className="filter-pill lit-pill h-11 px-5 text-[15px] font-semibold mt-3 w-full cursor-pointer gap-2"
       >
         {open ? tr("noise.hide") : tr("noise.check")}
       </button>

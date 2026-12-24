@@ -197,7 +197,7 @@ function MapSheet({ place, address, query }: { place: string; address: string | 
         )}
       </div>
       <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 bg-gradient-to-t from-app via-app to-transparent px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <a href={directions} target="_blank" rel="noopener noreferrer" className="b secondary big w-full gap-2">
+        <a href={directions} target="_blank" rel="noopener noreferrer" className="filter-pill lit-pill h-12 px-6 text-[16px] font-semibold w-full gap-2">
           <Navigation aria-hidden className="size-5" />
           <T k="map.directions" />
         </a>

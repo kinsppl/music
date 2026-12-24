@@ -30,7 +30,7 @@ function AnnouncementForm(){
  {preview&&<audio controls preload="metadata" className="w-full" src={"data:audio/mpeg;base64,"+preview.audio}/>}
  {preview&&!submitted&&<button type="button" disabled={busy} onClick={()=>void submit()} className="b primary big w-full disabled:opacity-50">Submit for approval</button>}
  <p role="status" aria-live="polite" className="text-sm text-body">{status}</p>
- {submitted&&<button type="button" className="b secondary" onClick={()=>{setSubmitted(false);setPreview(null);setMessage("");setStatus("");}}>Write another message</button>}
+ {submitted&&<button type="button" className="filter-pill lit-pill h-11 px-5 text-[15px] font-semibold" onClick={()=>{setSubmitted(false);setPreview(null);setMessage("");setStatus("");}}>Write another message</button>}
  </section>;
 }
-export function AnnouncementTile(){return <BottomSheetTile label="Send a voice announcement" className="b secondary w-full cursor-pointer" sheet={<AnnouncementForm/>}>Send a voice announcement</BottomSheetTile>;}
+export function AnnouncementTile(){return <BottomSheetTile label="Send a voice announcement" className="filter-pill lit-pill h-11 px-5 text-[15px] font-semibold w-full cursor-pointer" sheet={<AnnouncementForm/>}>Send a voice announcement</BottomSheetTile>;}

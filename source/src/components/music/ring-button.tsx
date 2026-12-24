@@ -75,8 +75,8 @@ function gradient({ data, w, h }: Ring, seconds: number) {
   return s + ")";
 }
 
-export function RingButton({ children, onClick, href, className, label, box = false }: { children: ReactNode; onClick?: () => void; href?: string; className?: string; label?: string; box?: boolean }) {
-  const ref = useRef<HTMLElement>(null);
+/** Plays the ring's moving colours into --ring on any element, so a circle or a picture can use the same iridescent colours. */
+export function useRing(ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -111,6 +111,11 @@ export function RingButton({ children, onClick, href, className, label, box = fa
       seen.disconnect();
     };
   }, []);
+}
+
+export function RingButton({ children, onClick, href, className, label, box = false }: { children: ReactNode; onClick?: () => void; href?: string; className?: string; label?: string; box?: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  useRing(ref);
   const cls = cn("ws-cta cta-md", className);
   if (box) return <div ref={ref as React.RefObject<HTMLDivElement>} className={cls}>{children}</div>;
   return href ? (
