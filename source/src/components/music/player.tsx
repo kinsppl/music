@@ -648,12 +648,12 @@ function AddSongTile({ now = false, paused = false, number }: { now?: boolean; p
   return (
     <li ref={row} className="flex items-start gap-2">
       {/* Same circle as the songs, with its place in the queue (the rail always counts 1, 2, 3, 4), drawn in the iridescent ring colours. Without a number (the locked preview) it shows a plus. */}
-      <span aria-hidden data-step data-tone="ring" className={cn("relative z-10 mt-7 grid size-6 shrink-0 place-items-center rounded-full border-2 border-transparent text-[11px] leading-none font-semibold text-ink tabular-nums", now ? "[background:var(--ring)_border-box]" : "[background:linear-gradient(#fff,#fff)_padding-box,var(--ring)_border-box]")}>
+      <span aria-hidden data-step data-tone="ring" className={cn("relative z-10 mt-7 grid size-6 shrink-0 place-items-center rounded-full border-2 border-transparent text-[11px] leading-none font-semibold text-ink tabular-nums", now ? "font-bold text-white [background:var(--ring)_border-box] [text-shadow:0_0_2px_rgb(0_13_51/0.9),0_1px_3px_rgb(0_13_51/0.7)]" : "[background:linear-gradient(#fff,#fff)_padding-box,var(--ring)_border-box]")}>
         {number ?? <Plus className="size-3.5" strokeWidth={3} />}
       </span>
-      {/* While the voice ad plays here, this is number 1: a filled tile, like the song playing now. */}
+      {/* While the voice ad plays here, this is number 1: a filled tile, like the song playing now. The fill replaces the ring button's light background; the ring stays around it. */}
       {/* The outline is the animated CTA ring (the same as Get started), so the free request stands out in the list. */}
-      <RingButton onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className={cn("min-w-0 flex-1 h-auto! items-start! justify-start! gap-3! rounded-[22px]! p-3! text-start whitespace-normal! font-normal! tracking-normal!", now && "bg-accent! text-white")}>
+      <RingButton onClick={() => window.dispatchEvent(new Event("kinsmusic:open-search"))} className={cn("min-w-0 flex-1 h-auto! items-start! justify-start! gap-3! rounded-[22px]! p-3! text-start whitespace-normal! font-normal! tracking-normal!", now && "text-white [background:linear-gradient(var(--color-accent),var(--color-accent))_padding-box,var(--ring)_border-box]!")}>
         {/* Same size as a song tile: the 16:9 picture spot. While it plays, the moving bars sit at the bottom right. */}
         {/* The picture spot is filled with the ring's own moving colours; the navy plus stays clear on them. */}
         {/* The silver ring colours, bright and unchanged, with a white plus (no circle) and a soft shadow so it stands out. */}
