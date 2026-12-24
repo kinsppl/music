@@ -1,5 +1,6 @@
 "use client";
 
+import { slideDownOnClose, slideUp } from "@/components/music/sheet-motion";
 import { ListenButton, useRadio } from "@/components/music/radio";
 import { PauseFilled, PlayFilled } from "@/components/icons";
 import { T, tr, useLang } from "@/lib/i18n";
@@ -186,9 +187,16 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
   const [error, setError] = useState("");
   useEffect(() => {
     const d = dialog.current;
-    d?.showModal();
-    d?.focus({ preventScroll: true });
-    return () => d?.close();
+    if (!d) return;
+    d.showModal();
+    d.focus({ preventScroll: true });
+    // The same motion as every bottom sheet: up when it opens, back down when it closes.
+    slideUp(d);
+    const plain = slideDownOnClose(d);
+    return () => {
+      plain();
+      d.close();
+    };
   }, []);
   async function submit(e: FormEvent) {
     e.preventDefault();
