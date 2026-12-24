@@ -55,18 +55,12 @@ export async function musicRoute(request,env,fetcher,respond,ctx){
   return respond({ok:true});}
  // Not signed in: the short partner ad must have been shown first.
  if(!userId&&!await checkAdTicket(env,body.guest_id,body.ad_ticket))throw new ApiError(403,'Watch the short ad first');
- if(!body.voice_session&&typeof body.note==='string'&&body.note.trim()&&(!userId||body.voice_paid!=='free'))throw new ApiError(402,'A voice message costs $1');
  // The song is checked before any payment is touched: only real, clean songs of song length.
  const refused=[];const [song]=await details([body.video_id],refused);if(!song){if(refused.length&&refused[0].reason!=='unplayable')await refuse(refused[0]);throw new ApiError(422,'Song unavailable for playback');}
- // A voice message: a $1 hold from Stripe, or today's free one for a signed-in guest.
- let note=null,voiceHold=null,freeVoice=null;
- if(body.voice_session){if(!env.STRIPE_SECRET_KEY)throw new ApiError(503,'Payments not configured');const {session,intentId}=await confirmHold(env,fetcher,body.voice_session,'voice');const row=await rpc('extras_mark_held',{p_checkout:session.id,p_intent:intentId});voiceHold=Array.isArray(row)?row[0]:row;if(!voiceHold?.note)throw new ApiError(402,'Payment not found');note=voiceHold.note;}
- else if(typeof body.note==='string'&&body.note.trim()){if(!userId||body.voice_paid!=='free')throw new ApiError(402,'A voice message costs $1');try{freeVoice=await rpc('extras_use_free',{p_kind:'voice',p_user:userId,p_device:device,p_request:null,p_note:body.note.trim()});}catch(e){if(e instanceof ApiError&&e.status===409)throw new ApiError(402,"Today's free voice message is used");throw e;}note=body.note.trim();}
-
- let id;try{id=await rpc('submit_noted_song',{p_slug:match[1],p_video_id:song.video_id,p_title:song.title,p_channel:song.channel_title,p_duration:song.duration_seconds,p_thumbnail:song.thumbnail_url,p_guest_hash:hash,p_user:userId,p_note:note});}
- catch(e){try{if(voiceHold?.payment_intent){await stripeApi(env,fetcher,'payment_intents/'+encodeURIComponent(voiceHold.payment_intent)+'/cancel');await rpc('extras_settled',{p_id:voiceHold.id,p_status:'canceled',p_reason:'not_used'});}if(freeVoice)await rpc('extras_settled',{p_id:freeVoice,p_status:'canceled',p_reason:'not_used'});}catch{}throw e;}
- if(voiceHold)await rpc('extras_attach',{p_checkout:voiceHold.checkout_id,p_request:id,p_device:device});
- if(freeVoice)await rpc('extras_link',{p_id:freeVoice,p_request:id});
+ // A voice message is free for everyone: it goes with the song and is checked before it plays.
+ const note=typeof body.note==='string'&&body.note.trim()?body.note.trim():null;
+ const id=await rpc('submit_noted_song',{p_slug:match[1],p_video_id:song.video_id,p_title:song.title,p_channel:song.channel_title,p_duration:song.duration_seconds,p_thumbnail:song.thumbnail_url,p_guest_hash:hash,p_user:userId,p_note:note});
+ 
  // The spoken message is made now, in the background, so it is ready long before the song starts.
  if(note&&ctx?.waitUntil)ctx.waitUntil(warmNoteAudio(env,fetcher,String(id)).catch(()=>null));
  await notifyRequest(env,fetcher,{id,slug:match[1],song,note:typeof body.note==='string'?body.note.trim():''});

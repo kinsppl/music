@@ -40,10 +40,17 @@ test('a guest who is not signed in cannot add a song without the ad',async()=>{
   assert.equal(r.status,403);assert.match((await r.json()).error,/ad/);
 });
 
-test('a voice message without payment is refused',async()=>{
-  const {fetcher}=fake();const ticket=await adTicket(env,GUEST,Date.now()-6000);
+test('a voice message is free for everyone, with no payment and no extras record',async()=>{
+  const {fetcher,calls}=fake();const ticket=await adTicket(env,GUEST,Date.now()-6000);
   const r=await createWorker(fetcher).fetch(post('/api/sessions/test-open/requests',{token:'t',guest_id:GUEST,video_id:'abcdefghijk',note:'Hi mom',ad_ticket:ticket}),env);
-  assert.equal(r.status,402);
+  assert.notEqual(r.status,402);
+  assert.ok(!calls.some(c=>String(c.url||c).includes('extras_')),'no extras call for a voice message');
+});
+
+test('the old voice checkout is gone',async()=>{
+  const {fetcher}=fake();
+  const r=await createWorker(fetcher).fetch(post('/api/voice/checkout',{guest_id:GUEST,note:'Hi',return_url:'https://kinsppl.github.io/music/'}),env);
+  assert.notEqual(r.status,200);
 });
 
 test('moving up without payment or a free one is refused',async()=>{
@@ -84,15 +91,8 @@ test('Stripe hold must really be on hold for $1',async()=>{
 
 test('the Stripe page only returns to your own site',async()=>{
   const {fetcher}=fake();
-  const r=await createWorker(fetcher).fetch(post('/api/voice/checkout',{guest_id:GUEST,note:'Hi',return_url:'https://evil.example/'}),env);
+  const r=await createWorker(fetcher).fetch(post('/api/priority/checkout',{guest_id:GUEST,priority_id:REQ,return_url:'https://evil.example/'}),env);
   assert.equal(r.status,400);
-});
-
-test('voice checkout holds $1 with manual capture',async()=>{
-  let sent;const {fetcher}=fake({rpc:{extras_open_checkout:()=>'e1'},stripe:{'POST checkout/sessions':init=>{sent=new URLSearchParams(init.body);return {id:'cs_test_x',url:'https://checkout.stripe.com/x'};}}});
-  const r=await createWorker(fetcher).fetch(post('/api/voice/checkout',{guest_id:GUEST,note:'Happy birthday',return_url:'https://kinsppl.github.io/music/'}),env);
-  assert.equal(r.status,200);assert.equal(sent.get('payment_intent_data[capture_method]'),'manual');assert.equal(sent.get('line_items[0][price_data][unit_amount]'),'100');
-  assert.match(sent.get('success_url'),/voice_session=\{CHECKOUT_SESSION_ID\}/);
 });
 
 test('settling takes holds that happened and drops the rest',async()=>{

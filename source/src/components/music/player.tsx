@@ -1072,7 +1072,7 @@ function MyQueue(){useLang();const {token,signIn}=useGuestAccount();const signed
   <h3 className="text-[20px] leading-[26px] font-semibold text-ink"><T k="mine.makeOwn"/></h3>
   <div className="flex flex-col gap-2">
    <p className="text-[13px] leading-[18px] text-muted"><T k="top.signupHead"/></p>
-   {(["mine.ownQueue","top.noAds","top.oneVoice"] as const).map(k=><p key={k} className="flex items-center gap-2 text-[15px] leading-5 text-ink"><Check className="size-4 shrink-0 text-accent" strokeWidth={2.5} aria-hidden/>{tr(k)}</p>)}
+   {(["mine.ownQueue","top.noAds","top.oneMove"] as const).map(k=><p key={k} className="flex items-center gap-2 text-[15px] leading-5 text-ink"><Check className="size-4 shrink-0 text-accent" strokeWidth={2.5} aria-hidden/>{tr(k)}</p>)}
   </div>
   <RingButton onClick={()=>{if(liveConfigured)signIn();}} className="mt-1 h-[54px]! w-full cursor-pointer text-[17px] font-semibold text-ink"><T k="top.getStarted"/></RingButton>
  </section>;

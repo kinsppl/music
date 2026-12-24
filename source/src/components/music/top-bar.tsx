@@ -40,11 +40,11 @@ function Account() {
   const { active, setActive } = useTabs();
   const signedIn = liveConfigured && Boolean(token);
   // Signed in: what is left today, read each time the sheet opens.
-  const [left, setLeft] = useState<{ voice: number; move: number } | null>(null);
+  const [left, setLeft] = useState<{ move: number } | null>(null);
   const onOpen = () => {
     if (!signedIn) return;
     musicApi("/api/extras/allowance", { guest_id: guestId() }, token as string)
-      .then((d) => setLeft({ voice: Number(d.voice_left) || 0, move: Number(d.move_up_left) || 0 }))
+      .then((d) => setLeft({ move: Number(d.move_up_left) || 0 }))
       .catch(() => setLeft(null));
   };
   const close = (el: HTMLElement) => el.closest("dialog")?.close();
@@ -76,7 +76,7 @@ function Account() {
           {signedIn ? (
             <>
               <p className="px-1 text-[13px] leading-[18px] text-muted">
-                {left ? tr("top.today", { voice: left.voice, move: left.move }) : tr("top.checking")}
+                {left ? tr("top.today", { move: left.move }) : tr("top.checking")}
               </p>
               <button type="button" onClick={(e) => { close(e.currentTarget); signOut(); }} className="card flex h-[52px] cursor-pointer items-center gap-3 px-4 text-[17px] font-semibold text-muted active:opacity-60">
                 <LogOut className="size-[22px]" aria-hidden />
@@ -87,7 +87,7 @@ function Account() {
             // Why sign up: the condition first, then the perks (NN/g: explain the benefits of registration).
             <div className="flex flex-col gap-2">
               <p className="px-1 text-[13px] leading-[18px] text-muted"><T k="top.signupHead" /></p>
-              {(["top.noAds", "top.oneVoice", "top.oneMove"] as const).map((perk) => (
+              {(["top.noAds", "top.oneMove"] as const).map((perk) => (
                 <p key={perk} className="flex items-center gap-2 px-1 text-[15px] leading-5 text-ink">
                   <Check className="size-4 shrink-0 text-accent" strokeWidth={2.5} aria-hidden />
                   {tr(perk)}
