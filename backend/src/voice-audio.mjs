@@ -20,18 +20,29 @@ async function cached(key, make, respond) {
   return new Response(keep.body, {headers});
 }
 
+/** The approved words of a guest's message, read fresh each time, so an edited message is never read with its old words. */
+async function approvedNote(env, fetcher, id) {
+  const u = new URL('/rest/v1/song_requests', env.SUPABASE_URL);
+  u.search = new URLSearchParams({select: 'public_note', id: 'eq.' + id, limit: '1'}).toString();
+  const r = await fetcher(u, {headers: {apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY, 'Accept-Profile': 'kinsmusic'}});
+  return (r.ok ? (await r.json())[0]?.public_note?.trim() : '')?.slice(0, 200) || '';
+}
+/** The sound is kept under the song and its exact words: new words get a new sound. */
+async function noteKey(id, note) {
+  const sum = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(note));
+  return 'note/' + id + '/' + Array.from(new Uint8Array(sum), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 /** Makes a guest's message audio as soon as their song is added, so it is ready (and cached) long before the song starts. */
 export async function warmNoteAudio(env, fetcher, id) {
   if (!uuid.test(id || '') || !env.AI) return;
   const cache = globalThis.caches?.default;
-  const req = new Request('https://voice.kinsmusic/note/' + id);
-  if (!cache || await cache.match(req)) return;
-  const u = new URL('/rest/v1/song_requests', env.SUPABASE_URL);
-  u.search = new URLSearchParams({select: 'public_note', id: 'eq.' + id, limit: '1'}).toString();
-  const r = await fetcher(u, {headers: {apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY, 'Accept-Profile': 'kinsmusic'}});
-  const note = r.ok ? (await r.json())[0]?.public_note?.trim() : '';
+  if (!cache) return;
+  const note = await approvedNote(env, fetcher, id);
   if (!note) return;
-  const blob = await generateAnnouncementAudio(env.AI, note.slice(0, 200));
+  const req = new Request('https://voice.kinsmusic/' + await noteKey(id, note));
+  if (await cache.match(req)) return;
+  const blob = await generateAnnouncementAudio(env.AI, note);
   await cache.put(req, new Response(blob, {headers: {'content-type': 'audio/mpeg', 'cache-control': 'public, max-age=2592000'}}));
 }
 
@@ -51,14 +62,9 @@ export async function voiceAudioRoute(request, env, fetcher, respond) {
     if (path === '/api/voice-ad/audio') return await cached('ad/v1', () => generateAnnouncementAudio(env.AI, AD_TEXT), respond);
     const m = /^\/api\/notes\/([0-9a-f-]{36})\/audio$/i.exec(path);
     if (!m || !uuid.test(m[1])) return null;
-    return await cached('note/' + m[1], async () => {
-      const u = new URL('/rest/v1/song_requests', env.SUPABASE_URL);
-      u.search = new URLSearchParams({select: 'public_note', id: 'eq.' + m[1], limit: '1'}).toString();
-      const r = await fetcher(u, {headers: {apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY, 'Accept-Profile': 'kinsmusic'}});
-      const note = r.ok ? (await r.json())[0]?.public_note?.trim() : '';
-      if (!note) throw new Error('no message');
-      return generateAnnouncementAudio(env.AI, note.slice(0, 200));
-    }, respond);
+    const note = await approvedNote(env, fetcher, m[1]);
+    if (!note) throw new Error('no message');
+    return await cached(await noteKey(m[1], note), () => generateAnnouncementAudio(env.AI, note), respond);
   } catch {
     return respond({error: 'Voice unavailable'}, 502);
   }

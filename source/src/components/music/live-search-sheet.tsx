@@ -273,7 +273,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
       if (result?.id && v?.text) {
         rememberVoice(result.id, v.text);
         // Make the spoken message now, not when the song starts, so it is ready in time.
-        prefetchNote(String(result.id));
+        prefetchNote(String(result.id), v.text);
       }
       try {
         sessionStorage.removeItem(PENDING);
@@ -858,7 +858,7 @@ export function LateVoiceSheet({ requestId, title, initial = "", check }: { requ
     try {
       await musicApi("/api/sessions/" + encodeURIComponent(sessionSlug()) + "/requests/" + encodeURIComponent(requestId) + "/note", { token, guest_id: guestId(), note: text }, account.token || undefined);
       rememberVoice(requestId, text);
-      prefetchNote(requestId);
+      prefetchNote(requestId, text);
       refreshQueue();
       root.current?.closest("dialog")?.close();
     } catch (e) {
