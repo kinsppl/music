@@ -4,7 +4,7 @@ import { T, tr, useLang } from "@/lib/i18n";
 // The QR button beside the profile circle: opens a sheet with the site's QR code, so a friend can scan it.
 import { QrCode } from "lucide-react"; // no design-system icon for a QR code yet
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
-import { TOP_CIRCLE } from "@/components/music/glass";
+import { GLASS, TOP_CIRCLE } from "@/components/music/glass";
 import { useState } from "react";
 import { cn } from "@/lib/format";
 
@@ -18,7 +18,7 @@ const REVIVAL_PATH = "M0 0h7v1h-7zM8 0h2v1h-2zM14 0h1v1h-1zM16 0h5v1h-5zM22 0h7v
 
 /**
  * The posters in the sheet, in order. Each one fills the whole sheet, like a story. Both use the same stack, measured
- * from the bottom, so nothing moves as you swipe: the logo (same width on both, same bottom line), the tagline, the
+ * from the top, so nothing moves as you swipe and the bottom of the picture stays open: the logo (same width on both, same bottom line), the tagline, the
  * code (as big as the screen allows, with the same space above and below it), the address, then Close. The pictures
  * are the art with the old logo, tagline and code taken out; everything on top is drawn by the page, so it stays sharp.
  */
@@ -26,66 +26,86 @@ const POSTERS = [
   {
     label: "music.kinsppl.com",
     img: "/preview/posters/kinsppl.webp",
-    // Zoomed from the top, so the picnic sits between the address and Close.
-    imgClass: "object-top",
+    // Pinned to the bottom, so the picnic faces sit in the open space under the code.
+    imgClass: "object-bottom",
     anchor: 0,
     logo: "/preview/posters/kinsppl-logo.webp",
     logoName: "kinsppl",
     tagline: "Experience Everything",
-    taglineClass: "font-normal text-[#0d1f4d] text-[5.4cqw]",
+    // Navy words with a soft white glow, so they stay clear on the leaves and the sky.
+    ink: "text-[#0d1f4d] [text-shadow:0_0_4px_rgb(255_255_255/0.95),0_0_12px_rgb(255_255_255/0.8)]",
     size: QR_SIZE,
     path: QR_PATH,
     fg: "#0d1f4d",
-    urlClass: "text-[#0d1f4d] [text-shadow:0_0_8px_#fff,0_0_3px_#fff]",
     dark: false,
   },
   {
     label: "revivalparty.io",
     img: "/preview/posters/revival.webp",
-    // Moved up 13%, so the dove ends where the logo starts (the bottom is black, like the art).
     imgClass: "object-top",
-    // The dove ends at 48% of the art, so the art is pinned there to the top of the logo on every screen.
-    anchor: 0.48,
+    // Moved down so the dove sits where the picnic sits on the kinsppl poster (see DOVE_DROP).
+    anchor: 1,
     logo: "/preview/posters/revival-logo.webp",
     logoName: "Revival",
     tagline: "Surrender Room",
-    taglineClass: "font-normal text-white text-[5.4cqw] [text-shadow:0_1px_6px_#000]",
+    ink: "text-white [text-shadow:0_1px_6px_rgb(0_0_0/0.9)]",
     size: REVIVAL_SIZE,
     path: REVIVAL_PATH,
     fg: "#ececec",
-    urlClass: "text-white [text-shadow:0_1px_6px_#000]",
     dark: true,
   },
 ] as const;
+/**
+ * One type system for both posters, under the logo: the tagline is the event line, in small capitals with light letter
+ * spacing, about as wide as the logo; the address is the quiet line, a little smaller, in regular case. Only the color
+ * changes per poster.
+ */
+const TAGLINE = "text-[3.9cqw] leading-none font-semibold tracking-[0.08em] uppercase";
+const ADDRESS = "text-[3.6cqw] leading-none font-medium tracking-[0.02em] opacity-90";
+
+/**
+ * Where the Revival art sits. Both pictures are shown at the same scale, just covering the poster (nothing is
+ * enlarged). On kinsppl the art ends at the bottom edge, so the kids' heads start 25.5% of the art's height above it.
+ * The dove (with its glow) starts at 27% of the Revival art, so moving that art down by 47.5% of its height puts the
+ * dove's top on the same line as the kids' heads: the same spot, the same size, the head above Close, the body behind.
+ */
+const ART_W = "max(100cqw, (100cqh + 4rem) * 0.5625)";
+const DOVE_DROP = 0.475;
+
 /** One poster. The code is drawn straight on the picture: navy on the Kinsppl sky, light grey on the Revival black. */
 function Poster({ p }: { p: (typeof POSTERS)[number] }) {
   return (
-    <div className="relative h-full w-full shrink-0 snap-center overflow-hidden [container-type:size]">
-      {/* eslint-disable-next-line @next/next/no-img-element -- static poster art */}
-      {!p.anchor && <img src={p.img} alt="" className={cn("absolute inset-0 size-full object-cover", p.imgClass)} />}
-      {/* The stack sits above Close (16px + 54px + 18px). Its gaps are the same on both posters. */}
-      <div className="absolute inset-x-0 bottom-[calc(max(16px,env(safe-area-inset-bottom))+72px)] flex flex-col items-center">
-        <div className="relative">
-          {p.anchor > 0 && (
-            // eslint-disable-next-line @next/next/no-img-element -- static poster art, pinned to the logo
-            <img src={p.img} alt="" className="absolute left-1/2 -z-10 aspect-[9/16] w-[max(100cqw,56.25cqh)] max-w-none -translate-x-1/2" style={{ top: `calc(${-p.anchor} * max(100cqw, 56.25cqh) / 0.5625)` }} />
-          )}
+    <div className="relative flex h-full w-full shrink-0 snap-center flex-col overflow-hidden pt-16 [container-type:size]">
+      {p.anchor ? (
+        // eslint-disable-next-line @next/next/no-img-element -- static poster art, moved down so the dove sits where the picnic does
+        <img src={p.img} alt="" className="absolute left-1/2 aspect-[9/16] max-w-none -translate-x-1/2" style={{ width: `calc(${ART_W})`, bottom: `calc(${ART_W} / 0.5625 * ${-DOVE_DROP})` }} />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element -- static poster art
+        <img src={p.img} alt="" className={cn("absolute inset-0 size-full object-cover", p.imgClass)} />
+      )}
+      {/* The stack starts under the story bars: logo, tagline, address, then the code. Its gaps are the same on both
+          posters, so the code sits in the same spot as you swipe. */}
+      <div className="relative flex flex-col items-center">
+        {/* Same box for both logos (the height of the taller one), with each logo on its bottom line. A soft light haze
+            keeps the navy logo clear of the leaves. */}
+        <div className="relative flex h-[calc(56cqw/3.06)] w-full flex-col items-center justify-end">
+          {!p.dark && <span aria-hidden className="absolute inset-x-[16%] -top-[10%] -bottom-[60%] rounded-full bg-white/45 blur-[18px]" />}
           {/* eslint-disable-next-line @next/next/no-img-element -- the official logo */}
-          <img src={p.logo} alt={p.logoName} data-guide="logo" className="block w-[56cqw]" />
+          <img src={p.logo} alt={p.logoName} data-guide="logo" className="relative block w-[56cqw]" />
         </div>
-        <p data-guide="tagline" className={cn("mt-[1.6cqh] text-center leading-[1.2]", p.taglineClass)}>
+        <p data-guide="tagline" className={cn("relative mt-[2.2cqh] ps-[0.08em] text-center", TAGLINE, p.ink)}>
           {p.tagline}
         </p>
-        <div data-guide="code" className="relative mt-[3.6cqh] size-[min(74cqw,40cqh)]">
+        <p data-guide="url" className={cn("relative mt-[1.4cqh] text-center", ADDRESS, p.ink)}>
+          {p.label}
+        </p>
+        <div data-guide="code" className="relative mt-[3.6cqh] size-[min(74cqw,42cqh)]">
           {/* A soft haze behind the code (light on Kinsppl, dark on Revival), so the trees or the clouds under it don't confuse a camera. */}
           <span aria-hidden className={cn("absolute -inset-[6%] rounded-[12%] blur-[12px]", p.dark ? "bg-black/80" : "bg-white/60")} />
           <svg viewBox={`0 0 ${p.size} ${p.size}`} shapeRendering="crispEdges" role="img" aria-label={tr("qr.codeFor", { site: p.label })} className="relative block size-full">
             <path d={p.path} fill={p.fg} />
           </svg>
         </div>
-        <p data-guide="url" className={cn("mt-[3.6cqh] text-center text-[4.8cqw] leading-[1.3] font-semibold", p.urlClass)}>
-          {p.label}
-        </p>
       </div>
     </div>
   );
@@ -106,7 +126,6 @@ export function QrButton() {
  */
 function Codes() {useLang();
   const [at, setAt] = useState(0);
-  const dark = POSTERS[at].dark;
   return (
     <div className="relative h-[92dvh] w-full">
       <div
@@ -126,7 +145,7 @@ function Codes() {useLang();
       </div>
       <p className="sr-only" aria-live="polite">{tr("qr.codeFor", { site: POSTERS[at].label })}</p>
       <div className="absolute inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-30">
-        <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} className={cn("b primary big w-full cursor-pointer gap-3", dark && "ring-1 ring-white/55")}>
+        <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} data-guide="close" className={cn(GLASS, "flex h-[54px] w-full cursor-pointer items-center justify-center rounded-full text-[17px] font-semibold active:scale-[0.98]")}>
           <T k="common.close" />
         </button>
       </div>
