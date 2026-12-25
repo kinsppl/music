@@ -133,8 +133,17 @@ function Card({
             {circle()}
             <div className="flex min-w-0 flex-1 flex-col items-stretch gap-2">
               {pill}
-              {name("")}
-              {age}
+              {mode === "mine" ? (
+                <>
+                  <p data-mine-title className="m-0 text-[17px] leading-[22px] font-semibold">{tr("mine.title")}</p>
+                  <p className="m-0 -mt-1 text-[12px] leading-4 font-medium text-white/65">{tr("mine.titleSub")}</p>
+                </>
+              ) : (
+                <>
+                  {name("")}
+                  {age}
+                </>
+              )}
             </div>
           </div>
           {bunny}

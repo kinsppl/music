@@ -184,10 +184,10 @@ export function SheetFooter({ children }: { children: ReactNode }) {
 }
 
 /** The one Close button for every bottom sheet: the Kinsppl primary button, full width, last on the sheet. */
-export function SheetClose() {
+export function SheetClose({ navy = false }: { /** On the navy sheet: the glass pill, because the navy button would not show. */ navy?: boolean } = {}) {
   useLang();
   return (
-    <button type="button" data-guide="close" onClick={(e) => e.currentTarget.closest("dialog")?.close()} className="b primary big w-full cursor-pointer">
+    <button type="button" data-guide="close" onClick={(e) => e.currentTarget.closest("dialog")?.close()} className={navy ? "glass-pill h-[53px]! w-full text-[16px]! font-semibold!" : "b primary big w-full cursor-pointer"}>
       {tr("common.close")}
     </button>
   );

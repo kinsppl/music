@@ -1,6 +1,6 @@
 "use client";
 
-// "Mine": the person's own queue, kept on this phone. Only a personal song list: no ads, voice messages or move up (those belong to the live show).
+// "Mine": the person's own queue, kept on this phone. Only a personal song list: no voice messages or paid move up (those belong to the live show). The Kinsmusic voice ad plays after every 4 songs.
 import { useSyncExternalStore } from "react";
 
 export type MySong = { key: string; video_id: string; title: string; channel_title: string; thumbnail_url: string; duration_seconds: number };
@@ -9,10 +9,16 @@ type State = {
   /** The song that is on (or paused); null when nothing was started. */
   current: string | null;
   playing: boolean;
+  /** The voice ad is on, between two songs. `current` is still the song that just ended. */
+  ad: boolean;
 };
 
+/** The voice ad plays after this many songs. */
+export const AD_EVERY = 4;
+let heard = 0;
+
 const KEY = "kinsmusic_my_queue";
-const EMPTY: State = { songs: [], current: null, playing: false };
+const EMPTY: State = { songs: [], current: null, playing: false, ad: false };
 const listeners = new Set<() => void>();
 let state: State | null = null;
 
@@ -72,9 +78,9 @@ export const myQueue = {
   },
   /** Plays this song, or goes on with the one that was paused, or starts at the top. */
   play(key?: string) {
-    const { songs, current } = read();
+    const { songs, current, ad } = read();
     const on = key ?? current ?? songs[0]?.key;
-    if (on) set({ current: on, playing: true });
+    if (on) set({ current: on, playing: true, ad: ad && on === current });
   },
   pause() {
     if (read().playing) set({ playing: false });
@@ -82,13 +88,23 @@ export const myQueue = {
   resumed() {
     if (read().current && !read().playing) set({ playing: true });
   },
+  /** A song played to its end: the voice ad after every 4th one (if a song follows), otherwise the next song. */
+  ended() {
+    const { songs, current, ad } = read();
+    if (ad) return;
+    heard += 1;
+    const more = songs.findIndex((s) => s.key === current) < songs.length - 1;
+    if (heard % AD_EVERY === 0 && more) set({ ad: true });
+    else myQueue.next();
+  },
+  inAd: () => read().ad,
   /** The next song down the list; after the last one the music stops. */
   next() {
     const { songs, current, playing } = read();
     const after = songs[songs.findIndex((s) => s.key === current) + 1];
-    set(after ? { current: after.key, playing } : { current: null, playing: false });
+    set(after ? { current: after.key, playing, ad: false } : { current: null, playing: false, ad: false });
   },
   stop() {
-    if (read().current) set({ current: null, playing: false });
+    if (read().current) set({ current: null, playing: false, ad: false });
   },
 };

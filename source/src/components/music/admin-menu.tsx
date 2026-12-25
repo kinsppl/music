@@ -150,27 +150,22 @@ function PausedSheet({ opener, paused }: { opener: Ref<HTMLButtonElement>; pause
   }, [paused]);
   return (
     <BottomSheetTile
-      photo
+      navy
       triggerRef={opener}
       label={tr("paused.title")}
       className="hidden"
       sheet={
-        <div ref={box} className="flex flex-col gap-4">
-          <div className="flex flex-col items-center text-center">
-            {/* The moving bunny on the same navy as its own tile: cut out on a light sheet, its headphones show holes. The soft edges melt its picture into the tile. */}
-            <div className="flex w-full justify-center overflow-hidden rounded-[26px] bg-[linear-gradient(180deg,#000d33_0%,#000d33_30%,#06081a_100%)] pt-2">
-              {/* eslint-disable-next-line @next/next/no-img-element -- animated bunny */}
-              <img src="/preview/dj-bunny.webp" alt="" className="h-auto w-[168px] [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,black_20%,black_80%,transparent),linear-gradient(to_bottom,transparent,black_18%)] [-webkit-mask-composite:source-in] [@media(max-height:500px)]:w-[84px]" />
-            </div>
-            <SheetTitle className="mt-3 [@media(max-height:500px)]:mt-1">{tr("paused.title")}</SheetTitle>
-            <p className="mt-1 text-[15px] leading-[22px] text-body">
-              <span className="block">{tr("paused.body", { mine: tr("mode.mine") })}</span>
-              {!token && <span className="block">{tr("paused.free")}</span>}
-            </p>
-          </div>
-          <SheetFooter>
-            {/* One under the other; side by side on a phone held sideways, so the words above stay in view. */}
-            <div className="flex flex-col gap-3 [@media(max-height:500px)]:grid [@media(max-height:500px)]:grid-cols-2">
+        // Built like the welcome sheet: navy, the moving bunny, the title, then the animated button.
+        <div ref={box} className="flex flex-col items-center gap-3 text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element -- animated bunny */}
+          <img src="/music/dj-bunny-cut.webp" alt="" className="-mt-1 h-auto w-[150px] [@media(max-height:500px)]:w-[84px]" />
+          <SheetTitle className="text-white">{tr("paused.title")}</SheetTitle>
+          <p className="-mt-2 text-[15px] leading-[22px] text-white/70">
+            <span className="block">{tr("paused.body", { mine: tr("mode.mine") })}</span>
+            {!token && <span className="block">{tr("paused.free")}</span>}
+          </p>
+          {/* One under the other; side by side on a phone held sideways, so the words above stay in view. */}
+          <div className="grid w-full gap-3 [@media(max-height:500px)]:grid-cols-2">
             {/* Mine first, so a guest is already in their own queue when they come back from signing up. */}
             <RingButton
               onClick={() => {
@@ -178,13 +173,12 @@ function PausedSheet({ opener, paused }: { opener: Ref<HTMLButtonElement>; pause
                 setMode("mine");
                 if (!token) signIn();
               }}
-              className="h-[54px]! w-full min-w-0 cursor-pointer text-[17px] font-semibold text-ink"
+              className="h-[53px]! w-full min-w-0 cursor-pointer text-[16px] font-semibold text-ink"
             >
               {tr("paused.start")}
             </RingButton>
-            <SheetClose />
-            </div>
-          </SheetFooter>
+            <SheetClose navy />
+          </div>
         </div>
       }
     >

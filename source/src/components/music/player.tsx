@@ -1154,8 +1154,9 @@ function MyQueue(){useLang();const agreed=useConsent();const {token,signIn}=useG
  if(!signedIn)return <section aria-label={tr("mode.mine")} className="kp-card kp-fade-in flex flex-col gap-3">
   <h3 className="text-[20px] leading-[26px] font-semibold text-ink"><T k="mine.makeOwn"/></h3>
   <div className="flex flex-col gap-2">
-   <p className="text-[13px] leading-[18px] text-muted"><T k="top.signupHead"/></p>
-   {(["mine.ownQueue","top.noAds","top.oneMove"] as const).map(k=><p key={k} className="flex items-center gap-2 text-[15px] leading-5 text-ink"><Check className="size-4 shrink-0 text-accent" strokeWidth={2.5} aria-hidden/>{tr(k)}</p>)}
+   <p className="text-[13px] leading-[18px] text-muted"><T k="mine.signupHead"/></p>
+   {(["mine.instant","mine.moveOwn"] as const).map(k=><p key={k} className="flex items-center gap-2 text-[15px] leading-5 text-ink"><Check className="size-4 shrink-0 text-accent" strokeWidth={2.5} aria-hidden/>{tr(k)}</p>)}
+   <p className="text-[13px] leading-[18px] text-muted"><T k="mine.adNote"/></p>
   </div>
   <RingButton onClick={()=>{if(liveConfigured)signIn();}} className="mt-1 h-[54px]! w-full cursor-pointer text-[17px] font-semibold text-ink"><T k="top.getStarted"/></RingButton>
  </section>;
