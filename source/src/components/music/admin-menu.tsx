@@ -187,7 +187,7 @@ function PausedSheet({ opener, paused }: { opener: Ref<HTMLButtonElement>; pause
               }}
               className="h-[53px]! w-full min-w-0 cursor-pointer text-[16px] font-semibold text-ink"
             >
-              {tr(token ? "paused.open" : "paused.start")}
+              {tr(token ? "paused.open" : "top.getStarted")}
             </RingButton>
             <SheetClose navy />
           </div>
