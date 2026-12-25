@@ -16,6 +16,8 @@
   --color-app: #f2f2f7;
   --color-surface: #ffffff;
   --color-ink: #000d33;
+  /* The navy of the Kinsmusic logo as the eye sees it. For the nav bar icons: on thin lines the darker ink looks black. */
+  --color-logo: #1a3152;
   --color-muted: #666666;
   --color-body: #000d33;
   --color-accent: #000d33;
@@ -818,7 +820,7 @@ dialog.kp-dialog::backdrop {
 /* The Kins light liquid glass: the logo pill and every button in the top row, the same on every Kins site. */
 .kp-glass-light{color:#000d33;background:rgb(255 255 255/.55);border:1px solid rgb(255 255 255/.9);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 1.5px 1.5px 1px rgb(255 255 255/.9),inset -1px -1px 1px rgb(255 255 255/.5),0 2px 10px rgb(0 13 51/.12);cursor:pointer}
 /* The top row's clear glass: the lit pill's hairline sides and top-to-bottom shine, see-through over a blur. */
-.kp-glass-clear{color:#000d33;cursor:pointer;position:relative;isolation:isolate;box-shadow:-1.33px 0 0 -.83px rgb(120 120 128/.75),1.33px 0 0 -.83px rgb(120 120 128/.75),0 0 0 .5px rgb(0 13 51/.2)}
+.kp-glass-clear{color:var(--color-logo);cursor:pointer;position:relative;isolation:isolate;box-shadow:-1.33px 0 0 -.83px rgb(120 120 128/.75),1.33px 0 0 -.83px rgb(120 120 128/.75),0 0 0 .5px rgb(0 13 51/.2)}
 /* The blur, in the exact round shape of the button (its own corner radius, so no square shows around it). */
 .kp-glass-clear::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;-webkit-backdrop-filter:blur(10px) saturate(110%);backdrop-filter:blur(10px) saturate(110%)}
 /* Round buttons: browsers weaken a blur near its own edge, so here it runs 28px past the button and a round mask cuts it back to the circle. Overflow is hidden so the larger blur never makes the page wider. */

@@ -61,7 +61,7 @@ export function MusicTabBar({ tabs }: { tabs: readonly { key: string; label: str
       iconOnly
       active={active}
       onSelect={setActive}
-      className="pointer-events-auto mx-auto max-sm:mx-0 max-sm:w-full max-sm:no-scrollbar max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:[&>*]:flex-auto max-sm:[&>*]:justify-center max-sm:[&>*]:h-[38px] max-sm:[&>*]:px-2.5 max-sm:[&>*]:gap-1 max-sm:[&>*]:text-[12.5px] land:mx-0 land:w-full land:p-1 land:[&>.liquid-glass]:top-1 land:[&>.liquid-glass]:bottom-1 land:[&>*]:flex-auto land:[&>*]:justify-center land:[&>*]:h-10 land:[&>*]:gap-1 land:[&>*]:px-2 land:[&>*]:text-[15px]"
+      className="pointer-events-auto mx-auto [&_svg]:text-logo max-sm:mx-0 max-sm:w-full max-sm:no-scrollbar max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:[&>*]:flex-auto max-sm:[&>*]:justify-center max-sm:[&>*]:h-[38px] max-sm:[&>*]:px-2.5 max-sm:[&>*]:gap-1 max-sm:[&>*]:text-[12.5px] land:mx-0 land:w-full land:p-1 land:[&>.liquid-glass]:top-1 land:[&>.liquid-glass]:bottom-1 land:[&>*]:flex-auto land:[&>*]:justify-center land:[&>*]:h-10 land:[&>*]:gap-1 land:[&>*]:px-2 land:[&>*]:text-[15px]"
     />
   );
 }
