@@ -10,5 +10,7 @@ export const GLASS =
  * See-through white with navy icons (see .kp-glass-light in globals.css). The dark GLASS is for controls on top of photos and video.
  */
 export const LIGHT_GLASS = "kp-glass-light";
+/** The top row's clear glass: the secondary button's edge and shine (the lit pill), but see-through. See .kp-glass-clear in globals.css. */
+export const CLEAR_GLASS = "kp-glass-clear";
 /** A round button in the top row. */
-export const TOP_CIRCLE = `${LIGHT_GLASS} grid size-11 shrink-0 place-items-center rounded-full active:opacity-70 md:size-12`;
+export const TOP_CIRCLE = `${CLEAR_GLASS} grid size-11 shrink-0 place-items-center rounded-full active:opacity-70 md:size-12`;
