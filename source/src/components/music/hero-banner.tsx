@@ -134,10 +134,10 @@ function Card({
             <div className="flex min-w-0 flex-1 flex-col items-stretch gap-2">
               {pill}
               {mode === "mine" ? (
-                <>
-                  <p data-mine-title className="m-0 text-[17px] leading-[22px] font-semibold">{tr("mine.title")}</p>
-                  <p className="m-0 -mt-1 text-[12px] leading-4 font-medium text-white/65">{tr("mine.titleSub")}</p>
-                </>
+                // One line, the same sliding title as the place name.
+                <div data-mine-title className="w-full min-w-0 text-[17px] leading-[22px] font-semibold">
+                  <MarqueeTitle className="w-full">{tr("mine.title")}</MarqueeTitle>
+                </div>
               ) : (
                 <>
                   {name("")}
