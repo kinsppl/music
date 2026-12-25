@@ -139,6 +139,21 @@ export function UpdateLocation() {
   );
 }
 
+/** The word Mine as a text link, in the paused line: it opens the Mine tab. The tap area is bigger than the small word. */
+export function MineLink() {
+  useLang();
+  return (
+    <button
+      type="button"
+      data-mine-link
+      onClick={() => setMode("mine")}
+      className="relative cursor-pointer underline underline-offset-2 after:absolute after:-inset-x-3 after:-top-2 after:-bottom-3"
+    >
+      {tr("mode.mine")}
+    </button>
+  );
+}
+
 /** Opens when a guest taps play while the host has Live paused: why it is quiet, and their own queue as the next step. */
 function PausedSheet({ opener, paused }: { opener: Ref<HTMLButtonElement>; paused: boolean }) {
   useLang();
@@ -160,10 +175,7 @@ function PausedSheet({ opener, paused }: { opener: Ref<HTMLButtonElement>; pause
           {/* eslint-disable-next-line @next/next/no-img-element -- animated bunny */}
           <img src="/music/dj-bunny-cut.webp" alt="" className="-mt-1 h-auto w-[150px] [@media(max-height:500px)]:w-[84px]" />
           <SheetTitle className="text-white">{tr("paused.title")}</SheetTitle>
-          <p className="-mt-2 text-[15px] leading-[22px] text-white/70">
-            <span className="block">{tr("paused.body", { mine: tr("mode.mine") })}</span>
-            {!token && <span className="block">{tr("paused.free")}</span>}
-          </p>
+          <p className="-mt-2 text-[15px] leading-[22px] text-white/70">{tr(token ? "paused.own" : "paused.free")}</p>
           {/* One under the other; side by side on a phone held sideways, so the words above stay in view. */}
           <div className="grid w-full gap-3 [@media(max-height:500px)]:grid-cols-2">
             {/* Mine first, so a guest is already in their own queue when they come back from signing up. */}
@@ -175,7 +187,7 @@ function PausedSheet({ opener, paused }: { opener: Ref<HTMLButtonElement>; pause
               }}
               className="h-[53px]! w-full min-w-0 cursor-pointer text-[16px] font-semibold text-ink"
             >
-              {tr("paused.start")}
+              {tr(token ? "paused.open" : "paused.start")}
             </RingButton>
             <SheetClose navy />
           </div>

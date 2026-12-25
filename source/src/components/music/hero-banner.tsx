@@ -1,7 +1,7 @@
 "use client";
-import { T, tr, useLang } from "@/lib/i18n";
+import { T, TR, tr, useLang } from "@/lib/i18n";
 
-import { HeroControl, UpdateLocation, useHostPin } from "@/components/music/admin-menu";
+import { HeroControl, MineLink, UpdateLocation, useHostPin } from "@/components/music/admin-menu";
 import { MapPin, Navigation } from "lucide-react"; // no design-system pin or arrow icon yet
 import { BottomSheetTile, SheetClose, SheetFooter, SheetTitle } from "@/components/music/bottom-sheet";
 import { useMode } from "@/lib/mode";
@@ -134,10 +134,10 @@ function Card({
             <div className="flex min-w-0 flex-1 flex-col items-stretch gap-2">
               {pill}
               {mode === "mine" ? (
-                <>
-                  <p data-mine-title className="m-0 text-[17px] leading-[22px] font-semibold">{tr("mine.title")}</p>
-                  <p className="m-0 -mt-1 text-[12px] leading-4 font-medium text-white/65">{tr("mine.titleSub")}</p>
-                </>
+                // One line, the same sliding title as the place name.
+                <div data-mine-title className="w-full min-w-0 text-[17px] leading-[22px] font-semibold">
+                  <MarqueeTitle className="w-full">{tr("mine.title")}</MarqueeTitle>
+                </div>
               ) : (
                 <>
                   {name("")}
@@ -160,7 +160,7 @@ function PausedNote() {
   useLang();
   return (
     <p data-paused-note role="status" className="m-0 -mt-1 text-[12px] leading-4 font-medium text-white/65">
-      <span className="block">{tr("hero.pausedNote", { mine: tr("mode.mine") })}</span>
+      <span className="block"><TR k="hero.pausedNote" parts={{ mine: <MineLink /> }} /></span>
     </p>
   );
 }
