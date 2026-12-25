@@ -9,7 +9,7 @@ import { T, tr, useLang } from "@/lib/i18n";
 // requests by day, and archived auto songs). Every change asks for the admin password, which only
 // the server knows (Worker secret ADMIN_PASSWORD); the page never stores it.
 
-import { SheetHeader, SheetClose, SheetTitle } from "@/components/music/bottom-sheet";
+import { SheetHeader, SheetClose, SheetFooter, SheetTitle } from "@/components/music/bottom-sheet";
 import Link from "next/link";
 import { Archive, EllipsisVertical, ListPlus, Pause, Play, RotateCcw, SkipForward, Trash2 } from "lucide-react"; // no design-system icons for these yet
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
@@ -565,9 +565,9 @@ export function HistoryContent() {
       )}
       {asking && <PasswordSheet action={asking.action} id={asking.row.id} title={asking.row.title} onClose={() => setAsking(null)} onDone={reload} />}
       {/* Stays at the bottom of the sheet: closes it, the same as the X at the top. */}
-      <div className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-app via-app to-transparent px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+      <SheetFooter>
         <SheetClose />
-      </div>
+      </SheetFooter>
     </div>
   );
 }

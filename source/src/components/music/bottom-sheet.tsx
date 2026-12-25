@@ -178,6 +178,11 @@ export function SheetTitle({ className, children }: { className?: string; childr
   return <h2 className={cn("text-[20px] leading-[26px] font-semibold tracking-[-0.02em]", className)}>{children}</h2>;
 }
 
+/** The one place for a sheet's main button: it stays at the bottom of the sheet while the rest scrolls behind it. */
+export function SheetFooter({ children }: { children: ReactNode }) {
+  return <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 bg-[linear-gradient(to_top,var(--color-app)_calc(100%-12px),transparent)] px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">{children}</div>;
+}
+
 /** The one Close button for every bottom sheet: the Kinsppl primary button, full width, last on the sheet. */
 export function SheetClose() {
   useLang();

@@ -2,7 +2,7 @@
 
 import { T, tr, useLang } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
-import { BottomSheetTile, SheetTitle } from "@/components/music/bottom-sheet";
+import { BottomSheetTile, SheetFooter, SheetTitle } from "@/components/music/bottom-sheet";
 import { DecibelTracker, type Reading } from "@/components/music/decibel-tracker";
 import { Verification, musicApi, sessionSlug } from "@/components/music/live-api";
 import { cn } from "@/lib/format";
@@ -122,18 +122,18 @@ function ReportForm() {
         <input id="report-contact" maxLength={200} value={contact} onChange={(e) => setContact(e.target.value)} autoComplete="email" className="kp-input text-[16px]!" />
       </section>
 
-      <div className="flex flex-col gap-3">
-        <Verification key={round} onToken={setToken} />
-        <button type="button" disabled={busy || !reason || !token} onClick={() => void send()} className="b primary big w-full cursor-pointer disabled:opacity-50">
-          {busy ? "Sending…" : "Send report"}
-        </button>
+      <Verification key={round} onToken={setToken} />
+      <SheetFooter>
         {!reason && <p className="text-center text-[13px] leading-[18px] text-muted"><T k="report.pick" /></p>}
         {error && (
           <p role="alert" className="text-center text-[14px] leading-5 text-[#B02A1B]">
             {error}
           </p>
         )}
-      </div>
+        <button type="button" disabled={busy || !reason || !token} onClick={() => void send()} className="b primary big w-full cursor-pointer disabled:opacity-50">
+          {busy ? "Sending…" : "Send report"}
+        </button>
+      </SheetFooter>
     </div>
   );
 }

@@ -103,7 +103,7 @@ export function ExtrasNoticeSheet() {
                     <CircleCheck className="size-6" aria-hidden />
                   </span>
                   <div className="min-w-0">
-                    <SheetTitle>{t.title}</SheetTitle>
+                    <SheetTitle className="pe-12">{t.title}</SheetTitle>
                     <p className="mt-1 text-[14px] leading-5 text-muted">{t.body}</p>
                   </div>
                 </div>

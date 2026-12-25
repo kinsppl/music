@@ -6,7 +6,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import { InstagramIcon } from "@/components/icons";
 import { Card } from "@/components/dashboard/ui";
-import { BottomSheetTile, SheetTitle } from "@/components/music/bottom-sheet";
+import { BottomSheetTile, SheetFooter, SheetTitle } from "@/components/music/bottom-sheet";
 import { AnalyticsTile } from "@/components/music/analytics-tile";
 import { MUSIC_TABS, MusicTabs } from "@/components/music/music-tabs";
 import { TopBar } from "@/components/music/top-bar";
@@ -142,7 +142,6 @@ export default function MusicPage() {
                     <>
               <section className="flex flex-col gap-3.5">
                 <SheetTitle><T k="res.why" /></SheetTitle>
-                <a href="/advertise/" className={PILL_FILLED}><T k="res.submitBanner" /></a>
                 <Card>
                   <div className="grid grid-cols-2 gap-5">
                     <div>
@@ -198,6 +197,9 @@ export default function MusicPage() {
                 </div>
               </section>
 
+              <SheetFooter>
+                <a href="/advertise/" className={PILL_FILLED}><T k="res.submitBanner" /></a>
+              </SheetFooter>
                     </>
                   }
                   >
