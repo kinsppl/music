@@ -505,9 +505,8 @@ export function ModeToggle(props: { live?: boolean; paused?: boolean }) {
 }
 
 /**
- * Built like a real switch: a see-through glass track with the design system's lit glass edge (glass-pill), and a smaller button
- * that slides to the picked side. The glass edge says "this is a toggle"; the fill says which side is picked: white for Live, the moving
- * silver (the ring colours) for Mine, and back to white on Live.
+ * Built like a phone's own switch: a glass track (glass-pill) with a smaller white button (the secondary button) that slides to the picked side.
+ * The button is always white; what changes is the inside of the track: empty glass on Live, filled with the moving silver (the ring colours) on Mine.
  * Each half is as wide as its own word, so the toggle always fits beside the bunny; the button is measured from the picked half.
  */
 function ModeSwitch({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {useLang();
@@ -530,19 +529,15 @@ function ModeSwitch({ live = true, paused = false }: { live?: boolean; paused?: 
   }, [mine]);
   // The tap area is the full height of the track, though the button is smaller.
   const seg = "relative z-10 flex h-8 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap px-2.5 text-[13px] leading-[18px] font-semibold transition-colors duration-300";
-  // The ring colours, a little stronger because the pill is small, with a soft light patch behind the word so it stays easy to read
-  // (navy on it measures 9 to 1 or better almost everywhere, while the colours move).
-  const fill = "saturate-[2.2] [background:radial-gradient(ellipse_50%_90%_at_50%_50%,rgb(255_255_255/0.65)_45%,rgb(255_255_255/0)_100%),var(--ring)]";
+  // The ring colours fill the whole inside of the toggle, with a small soft light patch behind the word Live so it stays easy to read.
+  const fill = "saturate-[1.8] [background:radial-gradient(ellipse_30%_70%_at_30%_50%,rgb(255_255_255/0.6)_35%,rgb(255_255_255/0)_100%),var(--ring)] rtl:[background:radial-gradient(ellipse_30%_70%_at_70%_50%,rgb(255_255_255/0.6)_35%,rgb(255_255_255/0)_100%),var(--ring)]";
   const slide = "transition-[left,width]! duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none!";
   return (
     <div ref={track} role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className="glass-pill h-8! w-max gap-0! px-1! cursor-default! bg-white/[0.08]!">
-      {thumb && (
-          <span aria-hidden data-thumb style={{ left: thumb.left, width: thumb.width }} className={cn("lit-pill shadow-none! absolute! inset-y-1 h-auto! p-0!", slide)}>
-            <span className={cn("absolute inset-0 rounded-full transition-opacity duration-300", fill, mine ? "opacity-100" : "opacity-0")} />
-          </span>
-      )}
-      <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, paused && "rtl:px-[4px]", mine ? "text-white" : "text-ink")}>
-        <span aria-hidden className={cn("block size-[7px] rounded-full", mine ? "bg-white/50" : paused ? "bg-[#ffb020]" : live ? "bg-[#3d6fff] shadow-[0_0_6px_rgb(91_140_255/0.8)]" : "bg-current opacity-40")} />
+      <span aria-hidden data-fill className={cn("absolute inset-0 rounded-full transition-opacity duration-300", fill, mine ? "opacity-100" : "opacity-0")} />
+      {thumb && <span aria-hidden data-thumb style={{ left: thumb.left, width: thumb.width }} className={cn("lit-pill absolute! inset-y-1 h-auto! p-0! shadow-[0_1px_4px_rgb(0_13_51/0.4)]!", slide)} />}
+      <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, paused && "rtl:px-[4px]", "text-ink")}>
+        <span aria-hidden className={cn("block size-[7px] rounded-full", mine ? "bg-[#000d33]/50" : paused ? "bg-[#ffb020]" : live ? "bg-[#3d6fff] shadow-[0_0_6px_rgb(91_140_255/0.8)]" : "bg-current opacity-40")} />
         {paused ? tr("hero.paused") : live ? tr("hero.live") : tr("hero.offline")}
       </button>
       <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, paused && "rtl:px-[4px]", mine ? "text-ink" : "text-white")}>
