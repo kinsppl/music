@@ -508,20 +508,23 @@ export function ModeToggle(props: { live?: boolean; paused?: boolean }) {
  * Built like a real switch: a see-through glass track with the design system's lit glass edge (glass-pill), and a smaller button
  * that slides to the picked side. The glass edge says "this is a toggle"; the fill says which side is picked: white for Live, the moving
  * silver (the ring colours) for Mine, and back to white on Live.
+ * The Mine side keeps its silver fill inside the glass even while Live is picked.
  * Each half is as wide as its own word, so the toggle always fits beside the bunny; the button is measured from the picked half.
  */
 function ModeSwitch({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {useLang();
   const mine = useMode() === "mine";
   const track = useRef<HTMLDivElement>(null);
   useRing(track);
-  const [thumb, setThumb] = useState<{ left: number; width: number } | null>(null);
+  const [thumb, setThumb] = useState<{ left: number; width: number; mineLeft: number; mineWidth: number } | null>(null);
   useLayoutEffect(() => {
     const el = track.current;
     if (!el) return;
     const measure = () => {
       const on = el.querySelector<HTMLElement>('[aria-checked="true"]');
-      if (!on) return;
-      setThumb((t) => (t && t.left === on.offsetLeft && t.width === on.offsetWidth ? t : { left: on.offsetLeft, width: on.offsetWidth }));
+      const own = el.querySelector<HTMLElement>("button:last-of-type");
+      if (!on || !own) return;
+      const next = { left: on.offsetLeft, width: on.offsetWidth, mineLeft: own.offsetLeft, mineWidth: own.offsetWidth };
+      setThumb((t) => (t && t.left === next.left && t.width === next.width && t.mineLeft === next.mineLeft && t.mineWidth === next.mineWidth ? t : next));
     };
     measure();
     const sizes = new ResizeObserver(measure);
@@ -537,15 +540,18 @@ function ModeSwitch({ live = true, paused = false }: { live?: boolean; paused?: 
   return (
     <div ref={track} role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className="glass-pill h-8! w-max gap-0! px-1! cursor-default! bg-white/[0.08]!">
       {thumb && (
+        <>
+          <span aria-hidden data-mine-fill style={{ left: thumb.mineLeft, width: thumb.mineWidth }} className={cn("absolute inset-y-1 rounded-full", fill)} />
           <span aria-hidden data-thumb style={{ left: thumb.left, width: thumb.width }} className={cn("lit-pill shadow-none! absolute! inset-y-1 h-auto! p-0!", slide)}>
             <span className={cn("absolute inset-0 rounded-full transition-opacity duration-300", fill, mine ? "opacity-100" : "opacity-0")} />
           </span>
+        </>
       )}
       <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, paused && "rtl:px-[4px]", mine ? "text-white" : "text-ink")}>
         <span aria-hidden className={cn("block size-[7px] rounded-full", mine ? "bg-white/50" : paused ? "bg-[#ffb020]" : live ? "bg-[#3d6fff] shadow-[0_0_6px_rgb(91_140_255/0.8)]" : "bg-current opacity-40")} />
         {paused ? tr("hero.paused") : live ? tr("hero.live") : tr("hero.offline")}
       </button>
-      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, paused && "rtl:px-[4px]", mine ? "text-ink" : "text-white")}>
+      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, paused && "rtl:px-[4px]", "text-ink")}>
         {tr("mode.mine")}
       </button>
     </div>
