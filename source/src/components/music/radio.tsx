@@ -511,7 +511,7 @@ const TUCK = 20;
 /**
  * Built like a real switch: a see-through glass track (the design system's glass-pill) and a smaller white button that slides to the picked side.
  * - Live picked: the whole Mine side of the track is filled with the moving silver (the ring colours), edge to edge.
- * - Mine picked: the white button covers Mine, the silver fades out, and Live is plain dark glass with a white word and a quiet dot.
+ * - Mine picked: the white button covers Mine, the silver fades out, and Live is plain dark glass with a white word and a pause icon.
  * Each half is as wide as its own word, so the toggle always fits beside the bunny; the button is measured from the picked half.
  */
 function ModeSwitch({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {useLang();
@@ -552,11 +552,12 @@ function ModeSwitch({ live = true, paused = false }: { live?: boolean; paused?: 
           <span aria-hidden data-thumb style={{ left: thumb.left, width: thumb.width }} className={cn("lit-pill shadow-none! absolute! inset-y-1 h-auto! p-0!", slide)} />
         </>
       )}
-      <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, paused && "rtl:px-[4px]", mine ? "text-white" : "text-ink")}>
-        <span aria-hidden className={cn("block size-[7px] rounded-full", mine ? "bg-white/50" : paused ? "bg-[#ffb020]" : live ? "bg-[#3d6fff] shadow-[0_0_6px_rgb(91_140_255/0.8)]" : "bg-current opacity-40")} />
-        {paused ? tr("hero.paused") : live ? tr("hero.live") : tr("hero.offline")}
+      <button type="button" role="radio" aria-checked={!mine} aria-label={paused ? `${tr("hero.live")}, ${tr("hero.paused")}` : tr("hero.live")} onClick={() => setMode("live")} className={cn(seg, mine ? "text-white" : "text-ink")}>
+        {/* The word is always Live. The icon says what the show is doing for this person: play while they are in it, pause when they are in Mine or the show is paused. */}
+        {mine || paused || !live ? <PauseFilled aria-hidden className="size-3" /> : <PlayFilled aria-hidden className="size-3 text-[#3d6fff]" />}
+        {tr("hero.live")}
       </button>
-      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, paused && "rtl:px-[4px]", "text-ink")}>
+      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, "text-ink")}>
         {tr("mode.mine")}
       </button>
     </div>

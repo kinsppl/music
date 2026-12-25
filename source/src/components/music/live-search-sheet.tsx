@@ -139,7 +139,7 @@ export function LiveSearchSheet() {
         </BottomSheetTile>
         <ExtrasNoticeSheet />
         {/* The about-and-donation sheet. Its heart button left the bar: the Support us buttons (More tab, snackbar) open it. */}
-        <BottomSheetTile label="Support us. Opens the about and donation sheet" triggerRef={founderOpener} className="hidden" sheet={<FounderSheetContent />}>
+        <BottomSheetTile photo label="Support us. Opens the about and donation sheet" triggerRef={founderOpener} className="hidden" sheet={<FounderSheetContent />}>
           <span />
         </BottomSheetTile>
       </div>

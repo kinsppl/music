@@ -564,6 +564,12 @@ export function HistoryContent() {
         </ul>
       )}
       {asking && <PasswordSheet action={asking.action} id={asking.row.id} title={asking.row.title} onClose={() => setAsking(null)} onDone={reload} />}
+      {/* Stays at the bottom of the sheet: closes it, the same as the X at the top. */}
+      <div className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-app via-app to-transparent px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} className="b primary big w-full cursor-pointer">
+          <T k="common.close" />
+        </button>
+      </div>
     </div>
   );
 }
