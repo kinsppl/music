@@ -1,5 +1,4 @@
 "use client";
-import { Headphones } from "lucide-react"; // no design-system headphones icon yet
 import { setMode, useMode } from "@/lib/mode";
 import { tr , useLang } from "@/lib/i18n";
 
@@ -500,9 +499,20 @@ export function LiveStatus({ live = true, paused = false }: { live?: boolean; pa
   );
 }
 
-/** The mode toggle, top left of the player card, in place of the Live pill. Hidden until the guest agrees. */
-export function ModeToggle(props: { live?: boolean; paused?: boolean }) {
-  return useConsent() === true ? <ModeSwitch {...props} /> : null;
+/** The mode toggle, top left of the player card, in place of the Live pill. Hidden until the guest agrees. For the host it is one plain pill that says Admin. */
+export function ModeToggle({ admin = false, ...props }: { live?: boolean; paused?: boolean; admin?: boolean }) {
+  const agreed = useConsent() === true;
+  const mine = useMode() === "mine";
+  useLang();
+  if (!agreed) return null;
+  // The same white pill as the picked side of the toggle, in the same 32 px row, so nothing moves when the host goes in or out.
+  if (admin && !mine)
+    return (
+      <span className="flex h-8 items-center">
+        <span data-admin-pill className="filter-pill lit-pill shadow-none! inline-flex h-[22px]! min-h-0! w-max cursor-default! items-center px-2.5! text-[13px]! leading-[18px]! font-semibold text-ink">{tr("hero.admin")}</span>
+      </span>
+    );
+  return <ModeSwitch {...props} />;
 }
 
 /** How far (px) the Mine side's fill reaches under the end of the Live button. It fades in over that stretch, so there is no hard cut. */
@@ -511,7 +521,7 @@ const TUCK = 20;
 /**
  * Built like a real switch: a see-through glass track (the design system's glass-pill) and a smaller white button that slides to the picked side.
  * - Live picked: the whole Mine side of the track is filled with the moving silver (the ring colours), edge to edge.
- * - Mine picked: the white button covers Mine, the silver fades out, and Live is plain dark glass with a white word and a pause icon.
+ * - Mine picked: the white button covers Mine, the silver fades out, and Live is plain dark glass with a white word and a gray circle.
  * Each half is as wide as its own word, so the toggle always fits beside the bunny; the button is measured from the picked half.
  */
 function ModeSwitch({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {useLang();
@@ -553,8 +563,8 @@ function ModeSwitch({ live = true, paused = false }: { live?: boolean; paused?: 
         </>
       )}
       <button type="button" role="radio" aria-checked={!mine} aria-label={paused ? `${tr("hero.live")}, ${tr("hero.paused")}` : tr("hero.live")} onClick={() => setMode("live")} className={cn(seg, mine ? "text-white" : "text-ink")}>
-        {/* The word is always Live. The icon says what the show is doing for this person: play while they are in it, pause when they are in Mine or the show is paused. */}
-        {mine || paused || !live ? <PauseFilled aria-hidden className="size-3" /> : <PlayFilled aria-hidden className="size-3 text-[#3d6fff]" />}
+        {/* The word is always Live. The circle is red while the show is on for this person, and gray when they are in Mine or the show is paused, as live players do (YouTube, Video.js). */}
+        <span aria-hidden data-live-dot className={cn("size-[9px] shrink-0 rounded-full transition-colors duration-300", mine ? "bg-[#a9adbd]" : paused || !live ? "bg-[#8e8e93]" : "bg-[#e5322d]")} />
         {tr("hero.live")}
       </button>
       <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, "text-ink")}>
@@ -603,8 +613,8 @@ export function LiveButton({ live = true }: { live?: boolean }) {useLang();
 }
 
 /**
- * Headphones: hear the live show on this phone (guests). Icon only, so the venue name keeps its room; the label is for screen readers.
- * On: blue circle with white headphones. Holding it for 0.7 s calls onHold (the host's way in).
+ * Play and pause: hear the live show on this phone (guests). Icon only, so the venue name keeps its room; the label is for screen readers.
+ * It sticks out while off and stays pressed in while on (neu-key). Holding it for 0.7 s calls onHold (the host's way in).
  */
 export function ListenButton({ className, onHold }: { className?: string; onHold?: () => void }) {useLang();
   const { available, listening, toggle } = useRadio();
@@ -632,13 +642,10 @@ export function ListenButton({ className, onHold }: { className?: string; onHold
         if (held.current) return;
         toggle();
       }}
-      className={cn(
-        "grid shrink-0 cursor-pointer place-items-center rounded-full shadow-[0_2px_8px_rgb(0_0_0/0.35)] transition-colors select-none [-webkit-touch-callout:none] active:scale-95",
-        listening ? "bg-[#3d6fff] text-white" : "bg-white text-[#000d33]",
-        className,
-      )}
+      data-on={listening || undefined}
+      className={cn("neu-key grid shrink-0 cursor-pointer place-items-center rounded-full select-none [-webkit-touch-callout:none]", className)}
     >
-      <Headphones aria-hidden className="size-[46%]" strokeWidth={2.2} />
+      {listening ? <PauseFilled aria-hidden className="size-[45%]" /> : <PlayFilled aria-hidden className="size-[45%] translate-x-[6%]" />}
     </button>
   );
 }

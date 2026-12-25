@@ -26,6 +26,7 @@ export const EN = {
  "common.oneMoment": "One moment, checking your connection…",
  "lang.title": "Language",
  "hero.live": "Live",
+ "hero.admin": "Admin",
  "mode.label": "Player mode",
  "listen.start": "Listen on this phone",
  "kins.title": "Kins products",

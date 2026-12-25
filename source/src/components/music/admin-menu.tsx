@@ -105,7 +105,7 @@ function metres(a1: number, o1: number, a2: number, o2: number) {
 /**
  * The round button on the bunny card.
  * Host (PIN entered on this phone): play and pause the show for everyone; hold it to go back to the guest view.
- * Everyone else in Live: headphones, to hear the show on this phone. Holding it for a moment opens the host PIN,
+ * Everyone else in Live: play and pause, to hear the show on this phone. Holding it for a moment opens the host PIN,
  * so the host has a way in without a button that guests would see. In Mine: the play button; a guest's tap opens sign-up.
  */
 export function HeroControl({ mine }: { mine: boolean }) {useLang();
@@ -113,6 +113,8 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
   const { queue } = useLiveQueue();
   const paused = Boolean(queue?.playback?.paused_at);
   const [asking, setAsking] = useState<Action | null>(null);
+  // True while the PIN sheet is only the way into Admin (from holding the button), not a pause or start.
+  const [entering, setEntering] = useState(false);
   const [busy, setBusy] = useState(false);
   const { listening, toggle } = useRadio();
   const hold = useRef<number | null>(null);
@@ -130,7 +132,8 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
           if (!token) signIn();
           else own.play();
         }}
-        className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[#000d33] shadow-[0_2px_8px_rgb(0_0_0/0.35)] active:scale-95"
+        data-on={(Boolean(token) && own.playing) || undefined}
+        className="neu-key grid size-12 shrink-0 cursor-pointer place-items-center rounded-full"
       >
         {token && own.playing ? <PauseFilled aria-hidden className="size-[45%]" /> : <PlayFilled aria-hidden className="size-[45%] translate-x-[6%]" />}
       </button>
@@ -171,20 +174,23 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
           } catch {
             // A wrong or changed PIN: leave host mode and ask again.
             forgetHost();
+            setEntering(false);
             setAsking(paused ? "resume" : "pause");
           } finally {
             setBusy(false);
           }
         }}
-        className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[#000d33] shadow-[0_2px_8px_rgb(0_0_0/0.35)] select-none [-webkit-touch-callout:none] active:scale-95 disabled:opacity-70"
+        data-on={(!paused && listening) || undefined}
+        className="neu-key grid size-12 shrink-0 cursor-pointer place-items-center rounded-full select-none [-webkit-touch-callout:none] disabled:opacity-70"
       >
         {paused || !listening ? <PlayFilled aria-hidden className="size-[45%] translate-x-[6%]" /> : <PauseFilled aria-hidden className="size-[45%]" />}
       </button>
     );
   return (
     <>
-      <ListenButton className="size-12" onHold={() => setAsking(paused ? "resume" : "pause")} />
-      {asking && <PasswordSheet action={asking} id="" title="Everyone's queue and speakers follow this." onClose={() => setAsking(null)} onDone={() => {}} />}
+      <ListenButton className="size-12" onHold={() => { setEntering(true); setAsking(paused ? "pause" : "resume"); }} />
+      {/* Entering Admin leaves the music alone: the PIN goes with the state the show is already in, which changes nothing. */}
+      {asking && <PasswordSheet action={asking} heading={entering ? tr("hero.admin") : undefined} id="" title={entering ? "" : "Everyone's queue and speakers follow this."} onClose={() => setAsking(null)} onDone={() => {}} />}
     </>
   );
 }
@@ -194,7 +200,7 @@ async function adminAction(password: string, action: Action | "location", id: st
 }
 
 /** A bottom sheet that asks for the admin password, then does the action. */
-function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action; title: string; id: string; onClose: () => void; onDone: () => void }) {useLang();
+function PasswordSheet({ action, heading, title, id, onClose, onDone }: { action: Action; /** Used in place of the action's own title. */ heading?: string; title: string; id: string; onClose: () => void; onDone: () => void }) {useLang();
   const dialog = useRef<HTMLDialogElement>(null);
   const [password, setPassword] = useState("");
   const pin = useRef("");
@@ -236,7 +242,7 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
       setBusy(false);
     }
   }
-  const w = words()[action];
+  const w = { ...words()[action], ...(heading ? { title: heading } : {}) };
   return (
     <dialog
       ref={dialog}
@@ -253,7 +259,7 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
       <form onSubmit={submit} className="flex flex-col gap-4 px-4 pt-2 pb-[max(24px,env(safe-area-inset-bottom))]">
         <div>
           <p className="text-[20px] leading-[26px] font-semibold">{w.title}</p>
-          <p className="mt-1 line-clamp-2 text-[14px] leading-5 text-muted">{title}</p>
+          {title && <p className="mt-1 line-clamp-2 text-[14px] leading-5 text-muted">{title}</p>}
         </div>
         <p className="kp-label text-center"><T k="admin.pin" /></p>
         {/* The number pad is already on screen, so the phone keyboard never opens. */}

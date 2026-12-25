@@ -1,7 +1,7 @@
 "use client";
 import { T, tr, useLang } from "@/lib/i18n";
 
-import { HeroControl } from "@/components/music/admin-menu";
+import { HeroControl, useHostPin } from "@/components/music/admin-menu";
 import { MapPin, Navigation } from "lucide-react"; // no design-system pin or arrow icon yet
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
 import { useMode } from "@/lib/mode";
@@ -84,6 +84,7 @@ function Card({
   const mode = useMode();
   const { available } = useRadio();
   const { queue } = useLiveQueue();
+  const admin = Boolean(useHostPin());
   // The real place, shared from the host's phone in host mode; the venue set up for the room until then.
   const live = queue?.session;
   const place = live?.place || live?.venue || venue;
@@ -116,7 +117,7 @@ function Card({
       <MarqueeTitle className={cn("w-full", tone)}>{place}</MarqueeTitle>
     </BottomSheetTile>
   );
-  const pill = <ModeToggle live={Boolean(queue)} paused={Boolean(queue?.playback?.paused_at)} />;
+  const pill = <ModeToggle live={Boolean(queue)} paused={Boolean(queue?.playback?.paused_at)} admin={admin} />;
   const circle = () => <HeroControl mine={mode === "mine"} />;
   // Smaller bunny so the card is shorter. The video below keeps its 200px minimum (YouTube's rule).
   const bunny = <Bunny className={cn("w-[30%] max-w-[124px] shrink-0 self-end", BUNNY_FADE)} />;

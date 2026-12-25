@@ -746,6 +746,32 @@ dialog.kp-dialog::backdrop {
   background: #8e8e93;
 }
 
+/*
+ * Neumorphic round button for the navy player card. It is the card's own navy, so only light and shadow shape it:
+ * it sticks out by default, and sinks in while it is pressed or on (data-on, while music plays).
+ */
+.neu-key {
+  color: #fff;
+  background: linear-gradient(145deg, #0d1f57, #010b2c);
+  box-shadow:
+    -4px -4px 9px rgb(74 104 200 / 0.42),
+    5px 5px 11px #000,
+    inset 1px 1px 1px rgb(150 175 255 / 0.35),
+    inset -1px -1px 2px rgb(0 0 0 / 0.5);
+}
+.neu-key svg { transition: scale 160ms ease; }
+.neu-key:active,
+.neu-key[data-on] {
+  background: linear-gradient(145deg, #000620, #0a1a4c);
+  box-shadow:
+    inset 6px 6px 11px #000,
+    inset -4px -4px 9px rgb(74 104 200 / 0.45),
+    1px 1px 1px rgb(120 150 240 / 0.35),
+    -1px -1px 1px rgb(0 0 0 / 0.6);
+}
+.neu-key:active svg,
+.neu-key[data-on] svg { scale: 0.9; }
+
 /* The sound bars on the player: each bar stretches up and down on its own. Only transform changes, which phones draw cheaply. */
 @keyframes kp-dance {
   0%, 100% { transform: scaleY(0.55); }
