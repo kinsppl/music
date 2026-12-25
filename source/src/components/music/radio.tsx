@@ -505,39 +505,54 @@ export function ModeToggle(props: { live?: boolean; paused?: boolean }) {
 }
 
 /**
- * Built like a real switch: a track filled with the moving ring colours, and a smaller button (the Kinsppl secondary button, the lit pill)
- * that slides to the picked side with 4px of track showing all around it and no outline on either (32px track, 24px thumb, the Material Design switch sizes).
- * Each half is as wide as its own word, so the toggle always fits beside the bunny; the thumb is measured from the picked half.
- * The word on the track is Kinsppl navy: on the moving silver it reads far better than white (typical contrast 6.9 to 1 against 2.75 to 1). On Mine, the Live dot goes quiet (no glow).
+ * Built like a real switch: a 32px track and a smaller 24px button that slides to the picked side, with 4px of track around it (the Material
+ * Design switch sizes) and no outline. The moving silver (the ring colours) belongs to Mine only and never runs around Live:
+ * - Live picked: the white secondary button sits on the dark track, and the track turns silver on the Mine side with a soft edge
+ *   (a hard edge there looked like an outline around Live).
+ * - Mine picked: the button slides over and turns silver itself, and the rest of the track is dark.
+ * Each half is as wide as its own word, so the toggle always fits beside the bunny; the button is measured from the picked half.
+ * Words on silver are Kinsppl navy (typical contrast 6.9 to 1, white has 2.75 to 1). On Mine, the Live dot goes quiet (no glow).
  */
 function ModeSwitch({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {useLang();
   const mine = useMode() === "mine";
   const track = useRef<HTMLDivElement>(null);
   useRing(track);
-  const [thumb, setThumb] = useState<{ left: number; width: number } | null>(null);
+  const [thumb, setThumb] = useState<{ left: number; width: number; from: number; rtl: boolean } | null>(null);
   useLayoutEffect(() => {
     const el = track.current;
     if (!el) return;
     const measure = () => {
-      const on = el.querySelector<HTMLElement>('[aria-checked="true"]');
-      if (on) setThumb((t) => (t && t.left === on.offsetLeft && t.width === on.offsetWidth ? t : { left: on.offsetLeft, width: on.offsetWidth }));
+      const [first, on] = [el.querySelector<HTMLElement>("button"), el.querySelector<HTMLElement>('[aria-checked="true"]')];
+      if (!first || !on) return;
+      const rtl = getComputedStyle(el).direction === "rtl";
+      // Where the Live half ends, counted from the side it starts on: the silver begins there.
+      const from = rtl ? el.offsetWidth - first.offsetLeft : first.offsetLeft + first.offsetWidth;
+      setThumb((t) => (t && t.left === on.offsetLeft && t.width === on.offsetWidth && t.from === from && t.rtl === rtl ? t : { left: on.offsetLeft, width: on.offsetWidth, from, rtl }));
     };
     measure();
     const sizes = new ResizeObserver(measure);
     el.querySelectorAll("button").forEach((b) => sizes.observe(b));
     return () => sizes.disconnect();
   }, [mine]);
-  // The tap area is the full height of the track, though the thumb is smaller.
+  // The tap area is the full height of the track, though the button is smaller.
   const seg = "relative z-10 flex h-8 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap px-2.5 text-[13px] leading-[18px] font-semibold transition-colors duration-300";
-  const off = "text-[#000d33] [text-shadow:0_0_3px_rgb(255_255_255/0.65)]";
+  const fade = thumb ? `linear-gradient(to ${thumb.rtl ? "left" : "right"}, transparent ${thumb.from}px, #000 ${thumb.from + 10}px)` : undefined;
+  const slide = "transition-[left,width]! duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none!";
   return (
-    <div ref={track} role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className="relative flex h-8 w-max shrink-0 rounded-full px-1 [background:var(--ring)]">
-      {thumb && <span aria-hidden data-thumb style={thumb} className="lit-pill shadow-none! absolute! inset-y-1 h-auto! p-0! transition-[left,width]! duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none!" />}
-      <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, paused && "rtl:px-[5px]", mine ? off : "text-ink")}>
-        <span aria-hidden className={cn("block size-[7px] rounded-full", mine ? "bg-[#000d33]/50" : paused ? "bg-[#ffb020]" : live ? "bg-[#3d6fff] shadow-[0_0_6px_rgb(91_140_255/0.8)]" : "bg-current opacity-40")} />
+    <div ref={track} role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className="relative flex h-8 w-max shrink-0 overflow-hidden rounded-full bg-[#2a3658] px-1">
+      {thumb && (
+        <>
+          <span aria-hidden data-silver className={cn("absolute inset-0 rounded-full transition-opacity duration-300 [background:var(--ring)]", mine && "opacity-0")} style={{ maskImage: fade, WebkitMaskImage: fade }} />
+          <span aria-hidden data-thumb style={{ left: thumb.left, width: thumb.width }} className={cn("lit-pill shadow-none! absolute! inset-y-1 h-auto! p-0!", slide)}>
+            <span className={cn("absolute inset-0 rounded-full transition-opacity duration-300 [background:var(--ring)]", mine ? "opacity-100" : "opacity-0")} />
+          </span>
+        </>
+      )}
+      <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, paused && "rtl:px-[5px]", mine ? "text-white" : "text-ink")}>
+        <span aria-hidden className={cn("block size-[7px] rounded-full", mine ? "bg-white/50" : paused ? "bg-[#ffb020]" : live ? "bg-[#3d6fff] shadow-[0_0_6px_rgb(91_140_255/0.8)]" : "bg-current opacity-40")} />
         {paused ? tr("hero.paused") : live ? tr("hero.live") : tr("hero.offline")}
       </button>
-      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, paused && "rtl:px-[5px]", mine ? "text-ink" : off)}>
+      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, paused && "rtl:px-[5px]", "text-ink [text-shadow:0_0_3px_rgb(255_255_255/0.65)]")}>
         {tr("mode.mine")}
       </button>
     </div>
