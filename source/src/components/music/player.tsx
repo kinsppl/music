@@ -12,7 +12,7 @@ import { useMode } from "@/lib/mode";
 import { RingButton, useRing } from "@/components/music/ring-button";
 import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowUpFilled, PauseFilled, PlayFilled } from "@/components/icons";
-import { BottomSheetTile, SheetCircle } from "@/components/music/bottom-sheet";
+import { BottomSheetTile, SheetCircle, SheetTitle } from "@/components/music/bottom-sheet";
 import { PrioritySheetContent } from "@/components/music/priority-sheet";
 import { cn } from "@/lib/format";
 import { LateVoiceSheet } from "@/components/music/live-search-sheet";
@@ -742,7 +742,7 @@ function SongDetails({ song, playsAt, label, status, actions = false }: { song: 
           </a>
         )}
       </div>
-      <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em]">{song.title}</h2>
+      <SheetTitle>{song.title}</SheetTitle>
       {/* The status: its pill and what it means. */}
       {about && (
         <div className="card flex flex-col items-start gap-2 p-4">

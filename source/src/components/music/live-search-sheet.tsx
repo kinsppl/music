@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEve
 import { flushSync } from "react-dom";
 import { Search } from "@/components/icons";
 import { RingButton } from "@/components/music/ring-button";
-import { BottomSheetTile, useSheetBack } from "@/components/music/bottom-sheet";
+import { BottomSheetTile, useSheetBack, SheetTitle } from "@/components/music/bottom-sheet";
 import { FounderSheetContent } from "@/components/music/founder-sheet";
 import { ScrollChevron } from "@/components/music/scroll-chevron";
 import { askForConsent, hasConsent } from "@/components/music/consent";
@@ -357,7 +357,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
           <span aria-hidden className="grid size-14 place-items-center rounded-full bg-[#000d33] text-white">
             <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5 10 17.5 19 7" /></svg>
           </span>
-          <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.01em] text-ink"><T k="done.title" /></h2>
+          <SheetTitle><T k="done.title" /></SheetTitle>
           <p className="max-w-[320px] text-[16px] leading-6 text-body">
             {(() => { const [a, b] = tr("done.body").split("{title}"); return <>{a}<bdi className="font-semibold text-ink">{done.title}</bdi>{b}</>; })()}
           </p>
@@ -379,6 +379,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
         <AdStep song={picked} busy={busy} status={status} onAdd={(ticket) => void request(undefined, ticket)} />
       ) : picked ? (
         <div className="flex flex-col gap-4">
+          <SheetTitle><T k="add.request" /></SheetTitle>
           <SongHeader song={picked} />
           {voice ? (
             <div className="kp-card flex flex-col gap-2">
@@ -455,6 +456,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
         </div>
       ) : (
         <div className="flex min-h-[60dvh] flex-col gap-3">
+          <SheetTitle><T k={own ? "search.buttonMine" : "add.request"} /></SheetTitle>
           <p role="status" className="text-[13px] text-muted empty:hidden">{status}</p>
           {busy && !picked ? (
             <>
@@ -607,6 +609,7 @@ function AdStep({ busy, status, onAdd }: { song: Found; busy: boolean; status: s
   }, [showAd]);
   return (
     <div className="flex flex-col gap-3">
+      <SheetTitle><T k="add.request" /></SheetTitle>
       {/* One square spot: the hold demo, or the ad while the button is held. Both stay mounted so the ad picture is ready. */}
       <div className="relative aspect-square w-full">
         <div className={cn("absolute inset-0 transition-opacity duration-200", showAd ? "pointer-events-none opacity-0" : "opacity-100")} aria-hidden={showAd}>
@@ -895,7 +898,7 @@ export function LateVoiceSheet({ requestId, title, initial = "", check }: { requ
     <div ref={root} className="flex flex-col gap-4">
       <Verification key={round} quiet onToken={setToken} />
       <div>
-        <p className="text-[20px] leading-[26px] font-semibold text-ink"><T k={editing ? "vm.editTitle" : "vm.addLaterTitle"} /></p>
+        <SheetTitle><T k={editing ? "vm.editTitle" : "vm.addLaterTitle"} /></SheetTitle>
         <p className="mt-1 truncate text-[14px] leading-5 text-muted">{title}</p>
       </div>
       {/* Where your message is: being checked, or approved to play. */}

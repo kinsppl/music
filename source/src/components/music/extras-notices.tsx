@@ -3,7 +3,7 @@
 import { getLang, T, tr, useLang } from "@/lib/i18n";
 import { CircleCheck } from "lucide-react"; // no design-system icon for this yet
 import { useEffect, useRef, useState } from "react";
-import { BottomSheetTile } from "@/components/music/bottom-sheet";
+import { BottomSheetTile, SheetTitle } from "@/components/music/bottom-sheet";
 import { guestId, liveConfigured, musicApi, useGuestAccount } from "./live-api";
 
 /** An extra that did not go ahead, so its $1 hold was dropped (or the free one was given back). */
@@ -103,7 +103,7 @@ export function ExtrasNoticeSheet() {
                     <CircleCheck className="size-6" aria-hidden />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[20px] leading-[26px] font-semibold text-ink">{t.title}</p>
+                    <SheetTitle className="pe-12">{t.title}</SheetTitle>
                     <p className="mt-1 text-[14px] leading-5 text-muted">{t.body}</p>
                   </div>
                 </div>

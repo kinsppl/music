@@ -2,7 +2,7 @@
 
 // The globe button beside the QR button: opens a sheet to pick English, 한국어 or فارسی. Persian turns the page right to left.
 import { Check, Globe } from "lucide-react"; // no design-system globe icon yet
-import { BottomSheetTile } from "@/components/music/bottom-sheet";
+import { BottomSheetTile, SheetClose, SheetFooter, SheetTitle } from "@/components/music/bottom-sheet";
 import { TOP_CIRCLE } from "@/components/music/glass";
 import { LANGS, setLang, T, tr, useLang } from "@/lib/i18n";
 
@@ -14,7 +14,7 @@ export function LangButton() {
       className={TOP_CIRCLE}
       sheet={
         <div className="flex flex-col gap-3">
-          <p className="text-[20px] leading-[26px] font-semibold"><T k="top.lang" /></p>
+          <SheetTitle><T k="top.lang" /></SheetTitle>
           <div role="radiogroup" aria-label={tr("top.lang")} className="flex flex-col gap-2">
             {/* Each language is written in its own language, so a guest finds theirs without reading English. */}
             {LANGS.map((l) => (
@@ -37,11 +37,9 @@ export function LangButton() {
             ))}
           </div>
           {/* Stays at the bottom of the sheet: closes it, the same as the X at the top. */}
-          <div className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-app via-app to-transparent px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-            <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} className="b primary big w-full cursor-pointer gap-3">
-              <T k="common.close" />
-            </button>
-          </div>
+          <SheetFooter>
+            <SheetClose />
+          </SheetFooter>
         </div>
       }
     >

@@ -3,7 +3,7 @@ import { T, tr, useLang } from "@/lib/i18n";
 
 import { HeroControl } from "@/components/music/admin-menu";
 import { MapPin, Navigation } from "lucide-react"; // no design-system pin or arrow icon yet
-import { BottomSheetTile } from "@/components/music/bottom-sheet";
+import { BottomSheetTile, SheetClose, SheetFooter, SheetTitle } from "@/components/music/bottom-sheet";
 import { useMode } from "@/lib/mode";
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -188,7 +188,7 @@ function MapSheet({ place, address, query }: { place: string; address: string | 
   return (
     <div ref={box} className="flex flex-col gap-4">
       <div>
-        <p className="text-[20px] leading-[26px] font-semibold text-ink">{place}</p>
+        <SheetTitle>{place}</SheetTitle>
         {address && <p className="mt-1 text-[14px] leading-5 text-muted"><bdi dir="ltr">{address}</bdi></p>}
       </div>
       <div className="relative h-[240px] overflow-hidden rounded-[20px] bg-black/5">
@@ -202,15 +202,13 @@ function MapSheet({ place, address, query }: { place: string; address: string | 
           />
         )}
       </div>
-      <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 bg-gradient-to-t from-app via-app to-transparent px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+      <SheetFooter>
         <a href={directions} target="_blank" rel="noopener noreferrer" className="filter-pill lit-pill h-12 px-6 text-[16px] font-semibold w-full gap-2">
           <Navigation aria-hidden className="size-5" />
           <T k="map.directions" />
         </a>
-        <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} className="b primary big w-full cursor-pointer">
-          <T k="common.close" />
-        </button>
-      </div>
+        <SheetClose />
+      </SheetFooter>
     </div>
   );
 }
