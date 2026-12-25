@@ -94,6 +94,8 @@ export const myQueue = {
     if (ad) return;
     heard += 1;
     const more = songs.findIndex((s) => s.key === current) < songs.length - 1;
+    // YouTube often reports "paused" just before "ended". The song was playing, so what follows plays too.
+    set({ playing: true });
     if (heard % AD_EVERY === 0 && more) set({ ad: true });
     else myQueue.next();
   },

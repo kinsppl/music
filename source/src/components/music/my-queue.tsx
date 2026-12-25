@@ -56,6 +56,12 @@ function useVoiceAd(ad: boolean, playing: boolean) {
       bed.current?.pause();
     }
   }, [ad, playing]);
+  // The ad is about 16 seconds. If it gets stuck (no signal), the next song starts anyway.
+  useEffect(() => {
+    if (!ad || !playing) return;
+    const t = setTimeout(() => myQueue.next(), 30000);
+    return () => clearTimeout(t);
+  }, [ad, playing]);
 }
 
 /** Play and pause for the person's own queue. The live show on this phone stops first, so two songs never play at once. */
@@ -89,6 +95,8 @@ export function MyScreen() {
   const mount = useRef<HTMLDivElement>(null);
   const player = useRef<YTPlayer | null>(null);
   const loaded = useRef<string | null>(null);
+  /** The loaded song has really played; its end counts once, however often the player reports it. */
+  const played = useRef(false);
   const [ready, setReady] = useState(false);
   const [hint, setHint] = useState("");
 
@@ -111,8 +119,12 @@ export function MyScreen() {
           onReady: () => setReady(true),
           onStateChange: (e: { data: number }) => {
             if (myQueue.inAd()) return;
-            if (e.data === 0) myQueue.ended();
+            if (e.data === 0 && played.current) {
+              played.current = false;
+              myQueue.ended();
+            }
             if (e.data === 1) {
+              played.current = true;
               setHint("");
               myQueue.resumed();
             }
@@ -141,11 +153,26 @@ export function MyScreen() {
         p.stopVideo();
       } else if (loaded.current !== song.key) {
         loaded.current = song.key;
+        played.current = false;
         p.loadVideoById({ videoId: song.video_id });
       } else if (playing) p.playVideo();
       else p.pauseVideo();
     } catch {}
   }, [ready, song, playing, ad]);
+
+  // Some phones miss the player's "ended" message: look every second, so the queue always moves on.
+  useEffect(() => {
+    if (!song || ad) return;
+    const t = setInterval(() => {
+      try {
+        if (played.current && player.current?.getPlayerState() === 0) {
+          played.current = false;
+          myQueue.ended();
+        }
+      } catch {}
+    }, 1000);
+    return () => clearInterval(t);
+  }, [song, ad]);
 
   useEffect(
     () => () => {
