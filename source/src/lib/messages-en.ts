@@ -37,7 +37,6 @@ export const EN = {
  "paused.free": "Start your own queue while you wait.",
  "paused.own": "Start your own queue.",
  "paused.open": "Open Mine",
- "paused.start": "Sign up free",
  "hero.pausedNote": "Host paused. Tap {mine}.",
  "mode.label": "Player mode",
  "listen.start": "Listen on this phone",
