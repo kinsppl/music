@@ -1,5 +1,6 @@
 {
 "ko": {
+"common.back": "뒤로",
 "mine.pause": "내 대기열 일시정지",
 "mine.playSong": "{title} 재생",
 "mine.remove": "{title} 삭제",
@@ -369,7 +370,7 @@
 "place.mins": "{n}분 전",
 "place.hours": "{n}시간 전",
 "move.checking": "사람인지 확인하는 중",
-"kins.title": "Kins 서비스",
+"kins.title": "Kinsppl 서비스",
 "mine.play": "내 대기열 재생",
 "map.label": "{place}: 지도 열기",
 "map.title": "{place} 지도",
@@ -380,6 +381,7 @@
 "qr.which": "QR 코드 선택"
 },
 "fa": {
+"common.back": "بازگشت",
 "mine.pause": "توقف صف من",
 "mine.playSong": "پخش {title}",
 "mine.remove": "حذف {title}",
@@ -749,7 +751,7 @@
 "place.mins": "{n} دقیقه پیش",
 "place.hours": "{n} ساعت پیش",
 "move.checking": "در حال بررسی اینکه شما انسان هستید",
-"kins.title": "محصولات Kins",
+"kins.title": "محصولات Kinsppl",
 "mine.play": "پخش صف من",
 "map.label": "{place}: باز کردن نقشه",
 "map.title": "نقشهٔ {place}",

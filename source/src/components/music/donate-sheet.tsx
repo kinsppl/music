@@ -1,5 +1,6 @@
 "use client";
 
+import { SheetTitle } from "@/components/music/bottom-sheet";
 import { T, tr, useLang } from "@/lib/i18n";
 import {liveConfigured,musicApi,Verification} from "./live-api";
 import { useState } from "react";
@@ -37,7 +38,7 @@ export function DonateSheetContent() {
         <HeartOutline className="size-9" />
       </span>
       <div>
-        <h2 className="text-[24px] leading-8 font-semibold tracking-[-0.02em] text-ink"><T k="donate.title" /></h2>
+        <SheetTitle><T k="donate.title" /></SheetTitle>
         <p className="mt-1.5 text-[16px] leading-[22px] text-body"><T k="donate.body" /></p>
       </div>
       <div className="grid w-full grid-cols-4 gap-2" role="radiogroup" aria-label={tr("donate.amount")}>

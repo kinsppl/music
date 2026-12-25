@@ -173,6 +173,21 @@ export function SheetCircle({ label, onClick, className, children }: { label: st
   );
 }
 
+/** The one title for every bottom sheet: 20 px, semibold. Use this instead of a new heading style. */
+export function SheetTitle({ className, children }: { className?: string; children: ReactNode }) {
+  return <h2 className={cn("text-[20px] leading-[26px] font-semibold tracking-[-0.02em]", className)}>{children}</h2>;
+}
+
+/** The one Close button for every bottom sheet: the Kinsppl primary button, full width, last on the sheet. */
+export function SheetClose() {
+  useLang();
+  return (
+    <button type="button" data-guide="close" onClick={(e) => e.currentTarget.closest("dialog")?.close()} className="b primary big w-full cursor-pointer">
+      {tr("common.close")}
+    </button>
+  );
+}
+
 /**
  * The top of every bottom sheet: the grabber bar, an optional Back and the X. Dragging down
  * anywhere on it moves the sheet with the finger; letting go far enough (or with a quick flick)
@@ -224,7 +239,7 @@ export function SheetHeader({ onClose, back, glass = false, bare = false, navy =
       }}
     >
       {back && (
-        <SheetCircle label={tr("top.back")} onClick={back} className="absolute top-3 start-4">
+        <SheetCircle label={tr("common.back")} onClick={back} className="absolute top-3 start-4">
           <ChevronLeft className="size-5 rtl:-scale-x-100" aria-hidden />
         </SheetCircle>
       )}

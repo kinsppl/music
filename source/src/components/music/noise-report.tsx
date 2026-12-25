@@ -2,7 +2,7 @@
 
 import { T, tr, useLang } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
-import { BottomSheetTile } from "@/components/music/bottom-sheet";
+import { BottomSheetTile, SheetTitle } from "@/components/music/bottom-sheet";
 import { DecibelTracker, type Reading } from "@/components/music/decibel-tracker";
 import { Verification, musicApi, sessionSlug } from "@/components/music/live-api";
 import { cn } from "@/lib/format";
@@ -75,7 +75,7 @@ function ReportForm() {
   if (sent)
     return (
       <div ref={box} className="flex flex-col items-center gap-3 py-6 text-center" role="status" aria-live="polite">
-        <p className="text-[22px] leading-7 font-semibold tracking-[-0.01em] text-ink"><T k="report.thanks" /></p>
+        <SheetTitle><T k="report.thanks" /></SheetTitle>
         <p className="max-w-[340px] text-[16px] leading-6 text-body">
           <T k="report.thanksBody" />
         </p>
@@ -88,7 +88,7 @@ function ReportForm() {
   return (
     <div ref={box} className="flex flex-col gap-6">
       <div>
-        <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.01em] text-ink"><T k="report.title" /></h2>
+        <SheetTitle><T k="report.title" /></SheetTitle>
         <p className="mt-1 text-[15px] leading-5 text-muted"><T k="report.lead" /></p>
       </div>
 

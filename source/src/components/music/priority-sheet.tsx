@@ -1,5 +1,6 @@
 "use client";
 
+import { SheetTitle } from "@/components/music/bottom-sheet";
 import { T, tr , useLang } from "@/lib/i18n";
 import Image from "next/image";
 import { useRef } from "react";
@@ -34,7 +35,7 @@ export function PrioritySheetContent({
   return (
     <div className="flex flex-col gap-4 pt-1">
       <div>
-        <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em] text-ink"><T k="prio.view" /> {unlocks}</h2>
+        <SheetTitle><T k="prio.view" /> {unlocks}</SheetTitle>
         {intro && <p className="mt-1.5 text-[15px] leading-[22px] text-muted">{intro}</p>}
       </div>
       {/* The banner: a square, the dark Kinspeople look with the silver k. Tapping it opens kinsppl.ca in a new tab. */}

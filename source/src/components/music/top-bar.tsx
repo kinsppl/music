@@ -6,7 +6,7 @@ import { guestId, liveConfigured, musicApi, useGuestAccount } from "@/components
 import { HeartOutline } from "@/components/icons";
 import { cn } from "@/lib/format";
 import { useState, type ReactNode } from "react";
-import { BottomSheetTile } from "@/components/music/bottom-sheet";
+import { BottomSheetTile, SheetClose, SheetTitle } from "@/components/music/bottom-sheet";
 import { QrButton } from "@/components/music/qr-sheet";
 import { LangButton } from "@/components/music/lang-sheet";
 import { RingButton } from "@/components/music/ring-button";
@@ -56,7 +56,7 @@ function Account() {
       className={TOP_CIRCLE}
       sheet={
         <div className="flex flex-col gap-3">
-          <p className="text-[20px] leading-[26px] font-semibold"><T k="top.menu" /></p>
+          <SheetTitle><T k="top.menu" /></SheetTitle>
           {/* This site first: Support us opens the about-and-donation sheet; the tabs switch the page. Plain rows, no tile: they are the main actions. */}
           <div className="flex flex-col gap-1">
             <button type="button" onClick={(e) => { close(e.currentTarget); window.dispatchEvent(new Event("kinsmusic:open-founder")); }} className={row}>
@@ -102,9 +102,7 @@ function Account() {
                   <T k="top.getStarted" />
                 </RingButton>
             )}
-            <button type="button" onClick={(e) => close(e.currentTarget)} className="b primary big w-full cursor-pointer gap-3">
-              <T k="common.close" />
-            </button>
+            <SheetClose />
           </div>
         </div>
       }

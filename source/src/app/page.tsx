@@ -6,7 +6,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import { InstagramIcon } from "@/components/icons";
 import { Card } from "@/components/dashboard/ui";
-import { BottomSheetTile } from "@/components/music/bottom-sheet";
+import { BottomSheetTile, SheetTitle } from "@/components/music/bottom-sheet";
 import { AnalyticsTile } from "@/components/music/analytics-tile";
 import { MUSIC_TABS, MusicTabs } from "@/components/music/music-tabs";
 import { TopBar } from "@/components/music/top-bar";
@@ -140,10 +140,8 @@ export default function MusicPage() {
                     className="card flex h-full min-h-[176px] w-full cursor-pointer flex-col justify-between gap-5 bg-gradient-to-br from-[#2e4b91] via-[#3f66c4] to-[#7fa8ff] p-4 text-left text-white transition-transform active:scale-[0.98]"
                   sheet={
                     <>
-              <section className="flex flex-col gap-3.5" aria-labelledby="principles">
-                <h2 id="principles" className={H2}>
-                  <T k="res.why" />
-                </h2>
+              <section className="flex flex-col gap-3.5">
+                <SheetTitle><T k="res.why" /></SheetTitle>
                 <a href="/advertise/" className={PILL_FILLED}><T k="res.submitBanner" /></a>
                 <Card>
                   <div className="grid grid-cols-2 gap-5">
@@ -171,10 +169,8 @@ export default function MusicPage() {
                 </Card>
               </section>
 
-              <section className="flex flex-col gap-3.5" aria-labelledby="contact">
-                <h2 id="contact" className={H2}>
-                  <T k="res.connect" />
-                </h2>
+              <section className="flex flex-col gap-3.5">
+                <SheetTitle><T k="res.connect" /></SheetTitle>
                 {/* Booking: Koalendar's own booking page, embedded under the title. */}
                 <div id="booking" className="scroll-mt-4 overflow-hidden rounded-[26px] border-[3px] border-white bg-white shadow-[0_2px_12px_rgb(0_0_0/0.1)]">
                   <iframe

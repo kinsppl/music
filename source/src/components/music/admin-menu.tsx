@@ -9,7 +9,7 @@ import { T, tr, useLang } from "@/lib/i18n";
 // requests by day, and archived auto songs). Every change asks for the admin password, which only
 // the server knows (Worker secret ADMIN_PASSWORD); the page never stores it.
 
-import { SheetHeader } from "@/components/music/bottom-sheet";
+import { SheetHeader, SheetClose, SheetTitle } from "@/components/music/bottom-sheet";
 import Link from "next/link";
 import { Archive, EllipsisVertical, ListPlus, Pause, Play, RotateCcw, SkipForward, Trash2 } from "lucide-react"; // no design-system icons for these yet
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
@@ -252,7 +252,7 @@ function PasswordSheet({ action, title, id, onClose, onDone }: { action: Action;
       <SheetHeader onClose={() => dialog.current?.close()} />
       <form onSubmit={submit} className="flex flex-col gap-4 px-4 pt-2 pb-[max(24px,env(safe-area-inset-bottom))]">
         <div>
-          <p className="text-[20px] leading-[26px] font-semibold">{w.title}</p>
+          <SheetTitle>{w.title}</SheetTitle>
           <p className="mt-1 line-clamp-2 text-[14px] leading-5 text-muted">{title}</p>
         </div>
         <p className="kp-label text-center"><T k="admin.pin" /></p>
@@ -478,7 +478,7 @@ export function HistoryContent() {
     }
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[20px] leading-[26px] font-semibold"><T k="queue.history" /></p>
+      <SheetTitle><T k="queue.history" /></SheetTitle>
       {pin && <div role="tablist" aria-label={tr("queue.history")} className="grid grid-cols-2 gap-1 rounded-full bg-black/5 p-1">
         {(["requests", "archived"] as const).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => {
@@ -566,9 +566,7 @@ export function HistoryContent() {
       {asking && <PasswordSheet action={asking.action} id={asking.row.id} title={asking.row.title} onClose={() => setAsking(null)} onDone={reload} />}
       {/* Stays at the bottom of the sheet: closes it, the same as the X at the top. */}
       <div className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-app via-app to-transparent px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} className="b primary big w-full cursor-pointer">
-          <T k="common.close" />
-        </button>
+        <SheetClose />
       </div>
     </div>
   );

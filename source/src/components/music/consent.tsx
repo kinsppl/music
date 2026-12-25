@@ -11,7 +11,7 @@ import { T, TR, tr, useLang } from "@/lib/i18n";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { BottomSheetTile } from "@/components/music/bottom-sheet";
+import { BottomSheetTile, SheetTitle } from "@/components/music/bottom-sheet";
 import { RingButton } from "@/components/music/ring-button";
 
 /** Change a version (to the new effective date) when a policy changes in a way that needs a new yes. */
@@ -181,7 +181,7 @@ function ConsentSheetBody() {
       {/* The moving DJ bunny (the same one as on the page), with its background cut out. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- animated bunny */}
       <img src="/music/dj-bunny-cut.webp" alt="" className="-mt-1 h-auto w-[150px]" />
-      <h2 className="text-[22px] leading-7 font-semibold tracking-[-0.02em] whitespace-nowrap text-white"><T k="consent.freeLabel" /></h2>
+      <SheetTitle className="whitespace-nowrap text-white"><T k="consent.freeLabel" /></SheetTitle>
       <RingButton
         label={tr("consent.agree")}
         onClick={() => {
