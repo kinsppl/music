@@ -34,7 +34,6 @@ export const EN = {
  "place.blocked": "Allow location in Settings",
  "place.failed": "Couldn’t update. Try again",
  "paused.title": "The host paused the music",
- "paused.body": "Tap {mine} to start your own queue.",
  "paused.free": "It’s free with a Google account.",
  "paused.start": "Start your own queue",
  "hero.pausedNote": "Host paused. Tap {mine}.",
