@@ -10,7 +10,7 @@ import { ChevronDown } from "lucide-react"; // no design-system chevron-down yet
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BottomSheetTile } from "@/components/music/bottom-sheet";
-import { LIGHT_GLASS } from "@/components/music/glass";
+import { CLEAR_GLASS } from "@/components/music/glass";
 import { cn } from "@/lib/format";
 import { T, tr, useLang } from "@/lib/i18n";
 
@@ -138,7 +138,7 @@ function Grid({ compact = false }: { compact?: boolean }) {
   );
 }
 
-const PILL = cn(LIGHT_GLASS, "flex h-11 shrink-0 items-center gap-1.5 rounded-full ps-3.5 pe-2.5 active:opacity-70 md:h-12 max-[349px]:gap-[3px] max-[349px]:ps-2.5 max-[349px]:pe-1.5");
+const PILL = cn(CLEAR_GLASS, "flex h-11 shrink-0 items-center gap-1.5 rounded-full ps-3.5 pe-2.5 active:opacity-70 md:h-12 max-[349px]:gap-[3px] max-[349px]:ps-2.5 max-[349px]:pe-1.5");
 
 function Face() {
   return (

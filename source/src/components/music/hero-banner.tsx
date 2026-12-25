@@ -59,7 +59,7 @@ function Bunny({ className }: { className?: string }) {useLang();
   return (
     <Image
       src="/preview/dj-bunny.webp"
-      alt="A white bunny with Kinspeople headphones, DJing"
+      alt="A white bunny with Kinsppl headphones, DJing"
       width={313}
       height={294}
       unoptimized
