@@ -508,10 +508,9 @@ export function ModeToggle(props: { live?: boolean; paused?: boolean }) {
 const TUCK = 20;
 
 /**
- * Built like a real switch: a see-through glass track with the design system's lit glass edge (glass-pill), and a smaller button
- * that slides to the picked side. The glass edge says "this is a toggle"; the fill says which side is picked: white for Live, the moving
- * silver (the ring colours) for Mine, and back to white on Live.
- * While Live is picked, the whole Mine side of the track is filled with the silver, edge to edge.
+ * Built like a real switch: a see-through glass track (the design system's glass-pill) and a smaller white button that slides to the picked side.
+ * - Live picked: the whole Mine side of the track is filled with the moving silver (the ring colours), edge to edge.
+ * - Mine picked: the white button covers Mine, the silver fades out, and Live is plain dark glass with a white word and a quiet dot.
  * Each half is as wide as its own word, so the toggle always fits beside the bunny; the button is measured from the picked half.
  */
 function ModeSwitch({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {useLang();
@@ -549,9 +548,7 @@ function ModeSwitch({ live = true, paused = false }: { live?: boolean; paused?: 
       {thumb && (
         <>
           <span aria-hidden data-side style={{ left: thumb.sideLeft, width: thumb.sideWidth }} className={cn("absolute inset-y-0 rounded-e-full transition-opacity duration-300 [mask-image:linear-gradient(to_right,transparent,#000_20px)] rtl:[mask-image:linear-gradient(to_left,transparent,#000_20px)]", fill, mine ? "opacity-0" : "opacity-100")} />
-          <span aria-hidden data-thumb style={{ left: thumb.left, width: thumb.width }} className={cn("lit-pill shadow-none! absolute! inset-y-1 h-auto! p-0!", slide)}>
-            <span className={cn("absolute inset-0 rounded-full transition-opacity duration-300", fill, mine ? "opacity-100" : "opacity-0")} />
-          </span>
+          <span aria-hidden data-thumb style={{ left: thumb.left, width: thumb.width }} className={cn("lit-pill shadow-none! absolute! inset-y-1 h-auto! p-0!", slide)} />
         </>
       )}
       <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, paused && "rtl:px-[4px]", mine ? "text-white" : "text-ink")}>
