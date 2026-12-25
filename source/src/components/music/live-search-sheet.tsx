@@ -4,6 +4,8 @@ import { prefetchNote } from "@/components/music/radio";
 import { digits, getLang, T, tr, useLang } from "@/lib/i18n";
 import Image from "next/image";
 
+import { useMode } from "@/lib/mode";
+import { myQueue, useMyQueue } from "@/lib/my-queue";
 import { Check, ClipboardPaste, Clock, Copy, Link2, Music, Pencil, Play, Plus, Share, Square, Undo2, X } from "lucide-react"; // no design-system icons for these yet
 import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
@@ -64,6 +66,7 @@ function isQuota(message: string) {
  */
 export function LiveSearchSheet() {
   useLang();
+  const own = useOwnQueue();
   const opener = useRef<HTMLButtonElement>(null);
   // "Support us" in the snackbar opens the same sheet as the heart button.
   const founderOpener = useRef<HTMLButtonElement>(null);
@@ -113,7 +116,7 @@ export function LiveSearchSheet() {
       <div className="pointer-events-auto mx-auto flex w-full max-w-[430px] items-center gap-2.5 px-4 land:order-2 land:max-w-none land:px-0">
         {/* The animated ring button (the same as "Get started") opens the search sheet. The keyboard waits until the search box is tapped. */}
         <RingButton
-          label={tr("search.button")}
+          label={tr(own ? "search.buttonMine" : "search.button")}
           onClick={() => {
             if (!hasConsent()) return askForConsent();
             opener.current?.click();
@@ -124,7 +127,7 @@ export function LiveSearchSheet() {
           <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full [background:var(--ring)]">
             <Plus className="size-5 text-white drop-shadow-[0_1px_3px_rgb(0_13_51/0.55)]" strokeWidth={3} />
           </span>
-          <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-ink"><T k="search.button" /></span>
+          <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-ink"><T k={own ? "search.buttonMine" : "search.button"} /></span>
         </RingButton>
         <BottomSheetTile
           triggerRef={opener}
@@ -147,6 +150,13 @@ export function LiveSearchSheet() {
       </div>
     </div>
   );
+}
+
+/** Signed in and in Mine: search fills the person's own queue instead of the live one. */
+function useOwnQueue() {
+  const mode = useMode();
+  const { token } = useGuestAccount();
+  return mode === "mine" && Boolean(token);
 }
 
 function SheetBody({ onDone }: { onDone: () => void }) {
@@ -181,6 +191,9 @@ function SheetBody({ onDone }: { onDone: () => void }) {
   const recommended: Found[] = (liveQueue?.defaults || []).filter((d) => d.video_id).map((d) => ({ video_id: d.video_id as string, title: d.title, channel_title: d.channel_title, thumbnail_url: d.thumbnail_url, duration_seconds: d.duration_seconds }));
   const [picked, setPicked] = useState<Found | null>(null);
   const [step, setStep] = useState<Step>("song");
+  // In Mine a tap adds the song to the person's own queue and the sheet stays open for the next one; in Live it goes to the request step.
+  const own = useOwnQueue();
+  const choose = (song: Found) => (own ? myQueue.toggleSong({ ...song, channel_title: song.channel_title ?? "", thumbnail_url: song.thumbnail_url ?? "", duration_seconds: song.duration_seconds ?? 0 }) : setPicked(song));
   // History's "Request this song again" picks that song here (the outer sheet opens).
   useEffect(() => {
     const again = (e: Event) => {
@@ -224,7 +237,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
       // Show the top result: the list scrolls back to the top of the sheet.
       root.current?.closest("dialog")?.scrollTo({ top: 0, behavior: "smooth" });
       // A pasted link or a recommended song: go straight to the request step.
-      if (d.songs.length && (autoPick || isLink(q))) setPicked(d.songs[0]);
+      if (d.songs.length && (autoPick || isLink(q)) && !own) setPicked(d.songs[0]);
       if (!d.songs.length) setStatus(full ? tr("search.badLink") : tr("search.none"));
     } catch (e) {
       const message = e instanceof Error ? e.message : tr("search.unavailable");
@@ -438,7 +451,7 @@ function SheetBody({ onDone }: { onDone: () => void }) {
             <p className="kp-help m-0!"><T k="search.pasteHelp" /></p>
           </form>
           <p role="status" className="text-[13px] text-muted">{status}</p>
-          <SongList songs={results} onPick={setPicked} />
+          <SongList songs={results} onPick={choose} own={own} />
         </div>
       ) : (
         <div className="flex min-h-[60dvh] flex-col gap-3">
@@ -451,13 +464,13 @@ function SheetBody({ onDone }: { onDone: () => void }) {
           ) : results.length ? (
             <>
               <p className="px-2 text-[13px] leading-[18px] font-semibold text-muted"><T k="search.fromYouTube" /></p>
-              <div key={results[0]?.video_id} className="kp-fade-in"><SongList songs={results} onPick={setPicked} /></div>
+              <div key={results[0]?.video_id} className="kp-fade-in"><SongList songs={results} onPick={choose} own={own} /></div>
             </>
           ) : (
             <>
               <p className="px-2 text-[13px] leading-[18px] font-semibold text-muted"><T k="search.recommended" /></p>
               {recommended.length ? (
-                <SongList songs={recommended} onPick={setPicked} />
+                <SongList songs={recommended} onPick={choose} own={own} />
               ) : (
               <div className="flex flex-col gap-1">
                 {SONGS.map((song) => (
@@ -537,7 +550,8 @@ function Thumb({ id, url, seconds, className }: { id: string; url?: string | nul
   );
 }
 
-function SongList({ songs, onPick }: { songs: Found[]; onPick: (song: Found) => void }) {useLang();
+function SongList({ songs, onPick, own = false }: { songs: Found[]; onPick: (song: Found) => void; own?: boolean }) {useLang();
+  const { songs: mine } = useMyQueue();
   return (
     <div className="flex flex-col gap-1">
       {songs.map((s) => (
@@ -547,6 +561,13 @@ function SongList({ songs, onPick }: { songs: Found[]; onPick: (song: Found) => 
             <strong className="line-clamp-2 text-[15px] leading-5">{s.title}</strong>
             <span className="block truncate text-[13px] leading-[18px] text-muted">{s.channel_title}</span>
           </span>
+          {/* In Mine: a plus adds the song, a tick shows it is in (tap again to take it out). */}
+          {own &&
+            (mine.some((m) => m.video_id === s.video_id) ? (
+              <span aria-label={tr("tag.added")} className="ms-auto grid size-8 shrink-0 place-items-center rounded-full bg-ink text-white"><Check aria-hidden className="size-4" strokeWidth={3} /></span>
+            ) : (
+              <span aria-hidden className="ms-auto grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-ink"><Plus className="size-4" strokeWidth={2.5} /></span>
+            ))}
         </button>
       ))}
     </div>

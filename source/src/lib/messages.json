@@ -1,5 +1,10 @@
 {
 "ko": {
+"mine.pause": "내 대기열 일시정지",
+"mine.playSong": "{title} 재생",
+"mine.remove": "{title} 삭제",
+"mine.reorder": "{title} 순서 바꾸기",
+"search.buttonMine": "노래 검색해서 추가하기",
 "top.back": "Kinsppl로 돌아가기",
 "top.home": "Kinsmusic 홈",
 "top.lang": "언어",
@@ -375,6 +380,11 @@
 "qr.which": "QR 코드 선택"
 },
 "fa": {
+"mine.pause": "توقف صف من",
+"mine.playSong": "پخش {title}",
+"mine.remove": "حذف {title}",
+"mine.reorder": "جابه‌جایی {title}",
+"search.buttonMine": "جستجو و افزودن آهنگ",
 "top.back": "بازگشت به Kinsppl",
 "top.home": "صفحهٔ اصلی Kinsmusic",
 "top.lang": "زبان",
