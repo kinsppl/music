@@ -106,7 +106,8 @@ function Card({
     );
   // The place name opens a map sheet (the page stays open); Directions in the sheet hands off to the Maps app.
   // How fresh the shared place is, on its own line under the name. Guests and the host see it the same way.
-  const age = mode !== "mine" ? <PlaceAge at={live?.place ? live.place_updated_at : null} /> : null;
+  // While the host has Live paused, guests on Live see why it is quiet and what they can do; when it is live again, the place's own line is back.
+  const age = mode === "mine" ? null : queue?.playback?.paused_at && !admin ? <PausedNote /> : <PlaceAge at={live?.place ? live.place_updated_at : null} />;
   const name = (tone: string) => (
     <BottomSheetTile
       label={tr("map.label", { place })}
@@ -142,6 +143,17 @@ function Card({
         <MyScreen />
       </div>
     </div>
+  );
+}
+
+/** Under the place name while Live is paused: two short lines in the same small type as the place's own line. */
+function PausedNote() {
+  useLang();
+  return (
+    <p data-paused-note role="status" className="m-0 -mt-1 text-[12px] leading-4 font-medium text-white/65">
+      <span className="block">{tr("hero.pausedNote")}</span>
+      <span className="block">{tr("hero.pausedTry", { mine: tr("mode.mine") })}</span>
+    </p>
   );
 }
 

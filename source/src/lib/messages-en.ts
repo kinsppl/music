@@ -28,6 +28,8 @@ export const EN = {
  "lang.title": "Language",
  "hero.live": "Live",
  "hero.admin": "Admin",
+ "hero.pausedNote": "Host paused the queue.",
+ "hero.pausedTry": "Press {mine} to start yours.",
  "mode.label": "Player mode",
  "listen.start": "Listen on this phone",
  "kins.title": "Kinsppl products",
