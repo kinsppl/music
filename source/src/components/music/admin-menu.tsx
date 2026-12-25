@@ -4,7 +4,7 @@ import { useMyPlay } from "@/components/music/my-queue";
 import { slideDownOnClose, slideUp } from "@/components/music/sheet-motion";
 import { ListenButton, useRadio } from "@/components/music/radio";
 import { PauseFilled, PlayFilled } from "@/components/icons";
-import { T, tr, useLang } from "@/lib/i18n";
+import { T, TR, tr, useLang } from "@/lib/i18n";
 // Owner controls on the website: a 3-dot menu on each waiting song, the History sheet (guest
 // requests by day, and archived auto songs). Every change asks for the admin password, which only
 // the server knows (Worker secret ADMIN_PASSWORD); the page never stores it.
@@ -139,6 +139,24 @@ export function UpdateLocation() {
   );
 }
 
+/** The word Mine as a text link, wherever the page says "Tap Mine": it opens the Mine tab. The tap area is bigger than the small word. */
+export function MineLink({ onOpen }: { onOpen?: () => void }) {
+  useLang();
+  return (
+    <button
+      type="button"
+      data-mine-link
+      onClick={() => {
+        onOpen?.();
+        setMode("mine");
+      }}
+      className="relative cursor-pointer font-semibold text-white underline underline-offset-2 after:absolute after:-inset-x-3 after:-top-2 after:-bottom-3"
+    >
+      {tr("mode.mine")}
+    </button>
+  );
+}
+
 /** Opens when a guest taps play while the host has Live paused: why it is quiet, and their own queue as the next step. */
 function PausedSheet({ opener, paused }: { opener: Ref<HTMLButtonElement>; paused: boolean }) {
   useLang();
@@ -161,7 +179,7 @@ function PausedSheet({ opener, paused }: { opener: Ref<HTMLButtonElement>; pause
           <img src="/music/dj-bunny-cut.webp" alt="" className="-mt-1 h-auto w-[150px] [@media(max-height:500px)]:w-[84px]" />
           <SheetTitle className="text-white">{tr("paused.title")}</SheetTitle>
           <p className="-mt-2 text-[15px] leading-[22px] text-white/70">
-            <span className="block">{tr("paused.body", { mine: tr("mode.mine") })}</span>
+            <span className="block"><TR k="paused.body" parts={{ mine: <MineLink onOpen={() => box.current?.closest("dialog")?.close()} /> }} /></span>
             {!token && <span className="block">{tr("paused.free")}</span>}
           </p>
           {/* One under the other; side by side on a phone held sideways, so the words above stay in view. */}

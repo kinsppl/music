@@ -1,7 +1,7 @@
 "use client";
-import { T, tr, useLang } from "@/lib/i18n";
+import { T, TR, tr, useLang } from "@/lib/i18n";
 
-import { HeroControl, UpdateLocation, useHostPin } from "@/components/music/admin-menu";
+import { HeroControl, MineLink, UpdateLocation, useHostPin } from "@/components/music/admin-menu";
 import { MapPin, Navigation } from "lucide-react"; // no design-system pin or arrow icon yet
 import { BottomSheetTile, SheetClose, SheetFooter, SheetTitle } from "@/components/music/bottom-sheet";
 import { useMode } from "@/lib/mode";
@@ -160,7 +160,7 @@ function PausedNote() {
   useLang();
   return (
     <p data-paused-note role="status" className="m-0 -mt-1 text-[12px] leading-4 font-medium text-white/65">
-      <span className="block">{tr("hero.pausedNote", { mine: tr("mode.mine") })}</span>
+      <span className="block"><TR k="hero.pausedNote" parts={{ mine: <MineLink /> }} /></span>
     </p>
   );
 }
