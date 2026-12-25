@@ -146,13 +146,12 @@ function Card({
   );
 }
 
-/** Under the place name while Live is paused: two short lines in the same small type as the place's own line. */
+/** Under the place name while Live is paused: one still line, the same type and height as the place's own line, so the tile never moves. */
 function PausedNote() {
   useLang();
   return (
     <p data-paused-note role="status" className="m-0 -mt-1 text-[12px] leading-4 font-medium text-white/65">
-      <span className="block">{tr("hero.pausedNote")}</span>
-      <span className="block">{tr("hero.pausedTry", { mine: tr("mode.mine") })}</span>
+      <span className="block">{tr("hero.pausedNote", { mine: tr("mode.mine") })}</span>
     </p>
   );
 }
