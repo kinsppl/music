@@ -40,7 +40,7 @@ import { useRing } from "@/components/music/ring-button";
 
 const API = process.env.NEXT_PUBLIC_MUSIC_API_URL || "";
 /** A 0.05 s silent sound. Played inside the tap, it unlocks the sound player on iPhones, so voice messages can play later without a tap. */
-const SILENT = "data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
+export const SILENT = "data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
 /** Voice messages already downloaded on this phone (song and its exact words to a local sound), so the message starts at once and an edited one is never read with its old words. */
 const NOTES = new Map<string, string>();
 const noteKey = (id: string, note: string) => `${id}|${note.trim()}`;
@@ -615,8 +615,9 @@ export function LiveButton({ live = true }: { live?: boolean }) {useLang();
 /**
  * Play and pause: hear the live show on this phone (guests). Icon only, so the venue name keeps its room; the label is for screen readers.
  * It sticks out while off and stays pressed in while on (neu-key). Holding it for 0.7 s calls onHold (the host's way in).
+ * onPlay runs before the sound starts; when it returns true it has handled the tap (the paused sheet) and nothing plays.
  */
-export function ListenButton({ className, onHold }: { className?: string; onHold?: () => void }) {useLang();
+export function ListenButton({ className, onHold, onPlay }: { className?: string; onHold?: () => void; onPlay?: () => boolean }) {useLang();
   const { available, listening, toggle } = useRadio();
   const timer = useRef<number | null>(null);
   const held = useRef(false);
@@ -640,6 +641,7 @@ export function ListenButton({ className, onHold }: { className?: string; onHold
       onContextMenu={(e) => e.preventDefault()}
       onClick={() => {
         if (held.current) return;
+        if (!listening && onPlay?.()) return;
         toggle();
       }}
       data-on={listening || undefined}

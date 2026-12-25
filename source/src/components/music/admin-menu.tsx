@@ -9,10 +9,12 @@ import { T, tr, useLang } from "@/lib/i18n";
 // requests by day, and archived auto songs). Every change asks for the admin password, which only
 // the server knows (Worker secret ADMIN_PASSWORD); the page never stores it.
 
-import { SheetHeader, SheetClose, SheetFooter, SheetTitle } from "@/components/music/bottom-sheet";
+import { BottomSheetTile, SheetHeader, SheetClose, SheetFooter, SheetTitle } from "@/components/music/bottom-sheet";
+import { RingButton } from "@/components/music/ring-button";
+import { setMode } from "@/lib/mode";
 import Link from "next/link";
 import { Archive, EllipsisVertical, ListPlus, Pause, Play, RotateCcw, SkipForward, Trash2 } from "lucide-react"; // no design-system icons for these yet
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/format";
 import { musicApi, refreshQueue, sessionSlug, useGuestAccount, useLiveQueue } from "./live-api";
@@ -97,6 +99,93 @@ function useShareSpot(pin: string | null) {
     return () => navigator.geolocation.clearWatch(id);
   }, [pin]);
 }
+/**
+ * Admin's text link under the place name: one tap sends where this phone is now, without waiting for the automatic update above.
+ * It says what happened for a few seconds, then goes back to being the link.
+ */
+export function UpdateLocation() {
+  useLang();
+  const pin = useHostPin();
+  const [state, setState] = useState<"idle" | "busy" | "done" | "blocked" | "failed">("idle");
+  useEffect(() => {
+    if (state !== "done") return;
+    const t = window.setTimeout(() => setState("idle"), 4000);
+    return () => window.clearTimeout(t);
+  }, [state]);
+  function update() {
+    if (!pin || state === "busy") return;
+    if (!("geolocation" in navigator)) return setState("blocked");
+    setState("busy");
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        adminAction(pin, "location", "", { lat: p.coords.latitude, lng: p.coords.longitude })
+          .then(() => {
+            refreshQueue();
+            setState("done");
+          })
+          .catch(() => setState("failed"));
+      },
+      (e) => setState(e.code === e.PERMISSION_DENIED ? "blocked" : "failed"),
+      // A reading up to 10 seconds old is still where the host is, and it answers at once.
+      { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 },
+    );
+  }
+  const text = ({ idle: "place.update", busy: "place.updating", done: "place.updated", blocked: "place.blocked", failed: "place.failed" } as const)[state];
+  // The tap area is bigger than the small text: it reaches down to the edge of the card.
+  return (
+    <button type="button" data-update-location onClick={update} aria-live="polite" className={cn("relative -mt-1 w-max cursor-pointer text-start text-[12px] leading-4 font-medium text-white/80 after:absolute after:-inset-x-2 after:-top-1 after:-bottom-3", (state === "idle" || state === "failed") && "underline underline-offset-2")}>
+      {tr(text)}
+    </button>
+  );
+}
+
+/** Opens when a guest taps play while the host has Live paused: why it is quiet, and their own queue as the next step. */
+function PausedSheet({ opener, paused }: { opener: Ref<HTMLButtonElement>; paused: boolean }) {
+  useLang();
+  const { token, signIn } = useGuestAccount();
+  const box = useRef<HTMLDivElement>(null);
+  // The show is on again while the sheet is open: what it says is no longer true, so it closes.
+  useEffect(() => {
+    if (!paused) box.current?.closest("dialog")?.close();
+  }, [paused]);
+  return (
+    <BottomSheetTile
+      navy
+      triggerRef={opener}
+      label={tr("paused.title")}
+      className="hidden"
+      sheet={
+        // Built like the welcome sheet: navy, the moving bunny, the title, then the animated button.
+        <div ref={box} className="flex flex-col items-center gap-3 text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element -- animated bunny */}
+          <img src="/music/dj-bunny-cut.webp" alt="" className="-mt-1 h-auto w-[150px] [@media(max-height:500px)]:w-[84px]" />
+          <SheetTitle className="text-white">{tr("paused.title")}</SheetTitle>
+          <p className="-mt-2 text-[15px] leading-[22px] text-white/70">
+            <span className="block">{tr("paused.body", { mine: tr("mode.mine") })}</span>
+            {!token && <span className="block">{tr("paused.free")}</span>}
+          </p>
+          {/* One under the other; side by side on a phone held sideways, so the words above stay in view. */}
+          <div className="grid w-full gap-3 [@media(max-height:500px)]:grid-cols-2">
+            {/* Mine first, so a guest is already in their own queue when they come back from signing up. */}
+            <RingButton
+              onClick={() => {
+                box.current?.closest("dialog")?.close();
+                setMode("mine");
+                if (!token) signIn();
+              }}
+              className="h-[53px]! w-full min-w-0 cursor-pointer text-[16px] font-semibold text-ink"
+            >
+              {tr("paused.start")}
+            </RingButton>
+            <SheetClose navy />
+          </div>
+        </div>
+      }
+    >
+      {null}
+    </BottomSheetTile>
+  );
+}
 function metres(a1: number, o1: number, a2: number, o2: number) {
   const r = Math.PI / 180, x = Math.sin((a2 - a1) * r / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin((o2 - o1) * r / 2) ** 2;
   return 2 * 6371000 * Math.asin(Math.sqrt(x));
@@ -116,6 +205,7 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
   // True while the PIN sheet is only the way into Admin (from holding the button), not a pause or start.
   const [entering, setEntering] = useState(false);
   const [busy, setBusy] = useState(false);
+  const pausedSheet = useRef<HTMLButtonElement>(null);
   const { listening, toggle } = useRadio();
   const hold = useRef<number | null>(null);
   const held = useRef(false);
@@ -188,7 +278,8 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
     );
   return (
     <>
-      <ListenButton className="size-12" onHold={() => { setEntering(true); setAsking(paused ? "pause" : "resume"); }} />
+      <PausedSheet opener={pausedSheet} paused={paused} />
+      <ListenButton className="size-12" onPlay={() => { if (!paused) return false; pausedSheet.current?.click(); return true; }} onHold={() => { setEntering(true); setAsking(paused ? "pause" : "resume"); }} />
       {/* Entering Admin leaves the music alone: the PIN goes with the state the show is already in, which changes nothing. */}
       {asking && <PasswordSheet action={asking} heading={entering ? tr("hero.admin") : undefined} id="" title={entering ? "" : "Everyone's queue and speakers follow this."} onClose={() => setAsking(null)} onDone={() => {}} />}
     </>
