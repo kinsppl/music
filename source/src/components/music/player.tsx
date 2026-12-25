@@ -487,7 +487,7 @@ function moveYoursUp(songs: Song[]): Song[] {
  * queue, a solid line in the History sheet). With `progress` (0 to 1) a filled
  * line grows from the first circle towards the second, like a progress bar.
  */
-/** The playing song's progress on the rail: a 2 px line in the ring's moving colours (a slice of the ring, so the colours sweep along it). */
+/** Progress on the rail while Request a song is number 1 (the voice ad): a 2 px line in the ring's moving colours (a slice of the ring, so the colours sweep along it). */
 function ProgressRing({ top, height }: { top: number; height: number }) {
   const line = useRef<HTMLSpanElement>(null);
   useRing(line);
@@ -497,13 +497,13 @@ function ProgressRing({ top, height }: { top: number; height: number }) {
 function StepperList({ children, solid = false, progress, className }: { children: ReactNode; solid?: boolean; progress?: number; className?: string }) {useLang();
   const list = useRef<HTMLUListElement>(null);
   // Each circle's centre and colour (its row's tone): the line between two circles takes the upper row's colour.
-  const [points, setPoints] = useState<{ y: number; tone: string }[]>([]);
+  const [points, setPoints] = useState<{ y: number; tone: string; ring: boolean }[]>([]);
   useLayoutEffect(() => {
     const el = list.current;
     if (!el) return;
     const measure = () => {
       const base = el.getBoundingClientRect().top;
-      setPoints([...el.querySelectorAll<HTMLElement>("[data-step]")].map((c) => ({ y: c.getBoundingClientRect().top - base + 12, tone: c.dataset.tone === "public" ? PUBLIC : c.dataset.tone === "ring" ? "#9aa3c7" : "var(--color-accent)" })));
+      setPoints([...el.querySelectorAll<HTMLElement>("[data-step]")].map((c) => ({ y: c.getBoundingClientRect().top - base + 12, tone: c.dataset.tone === "public" ? PUBLIC : c.dataset.tone === "ring" ? "#9aa3c7" : "var(--color-accent)", ring: c.dataset.tone === "ring" })));
     };
     const observer = new ResizeObserver(measure);
     observer.observe(el);
@@ -525,8 +525,13 @@ function StepperList({ children, solid = false, progress, className }: { childre
           ))}
         </svg>
       )}
-      {/* Progress: a filled line from number 1 towards number 2, as far as the row that is playing has got, in the ring's moving iridescent colours. */}
-      {points.length > 1 && progress !== undefined && progress > 0 && <ProgressRing top={top} height={(points[1].y - top) * Math.min(1, progress)} />}
+      {/* Progress: a filled line from number 1 towards number 2, as far as the row that is playing has got, in that row's own colour: blue for auto songs, pink for a guest's song, and the ring's moving colours only while Request a song is number 1. */}
+      {points.length > 1 && progress !== undefined && progress > 0 &&
+        (points[0].ring ? (
+          <ProgressRing top={top} height={(points[1].y - top) * Math.min(1, progress)} />
+        ) : (
+          <span aria-hidden className="pointer-events-none absolute start-[11px] w-[2px] rounded-full" style={{ top, height: (points[1].y - top) * Math.min(1, progress), background: points[0].tone }} />
+        ))}
       {children}
     </ul>
   );
