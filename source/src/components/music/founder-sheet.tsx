@@ -103,7 +103,7 @@ function AboutStep({ onDonate }: { onDonate: () => void }) {
 
       {/* Stays at the bottom of the sheet while it scrolls: goes to the donation step. */}
       <div className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-app via-app to-transparent px-4 pt-6 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <ScrollChevron scope="parent" className="absolute -top-10 right-4" />
+        <ScrollChevron scope="parent" className="absolute! -top-10 right-4" />
         {/* The animated ring button (the same as tr("top.getStarted")): slides to the donation step. */}
         <RingButton label={tr("founder.coffee")} onClick={onDonate} className="h-[53px]! w-full cursor-pointer text-[16px] font-semibold text-ink">
           <T k="founder.coffee" />
