@@ -12,7 +12,7 @@ import { useMode } from "@/lib/mode";
 import { RingButton, useRing } from "@/components/music/ring-button";
 import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowUpFilled, PauseFilled, PlayFilled } from "@/components/icons";
-import { BottomSheetTile } from "@/components/music/bottom-sheet";
+import { BottomSheetTile, SheetCircle } from "@/components/music/bottom-sheet";
 import { PrioritySheetContent } from "@/components/music/priority-sheet";
 import { cn } from "@/lib/format";
 import { LateVoiceSheet } from "@/components/music/live-search-sheet";
@@ -608,9 +608,9 @@ function LiveAddedSnack() {useLang();
     <div className="fixed inset-x-0 bottom-[calc(134px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
       {/* A bigger snack card: the song is in, then one ask, to support the music. The same blue gradient as the Resources card. */}
       <div role="status" className="relative flex w-full max-w-[420px] flex-col items-center overflow-hidden rounded-[24px] bg-gradient-to-br from-[#2e4b91] via-[#3f66c4] to-[#7fa8ff] px-4 pt-3 pb-4 text-center text-white shadow-[0_12px_32px_rgb(0_13_51/0.35)]">
-        <button type="button" onClick={() => setSnack(null)} aria-label={tr("common.close")} className="absolute top-3 end-3 grid size-8 cursor-pointer place-items-center rounded-full bg-white/15 active:opacity-70">
-          <X className="size-4" strokeWidth={2.5} aria-hidden />
-        </button>
+        <SheetCircle label={tr("common.close")} onClick={() => setSnack(null)} className="absolute top-3 end-3">
+          <X className="size-5" aria-hidden />
+        </SheetCircle>
         {/* The moving DJ bunny from the top of the page, centred above the words. */}
         {/* eslint-disable-next-line @next/next/no-img-element -- animated bunny */}
         <img src="/music/dj-bunny-cut.webp" alt="" className="h-[76px] w-auto" />
@@ -1038,7 +1038,7 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
       <div className={cn("card relative flex min-w-0 flex-1 flex-col gap-3 p-3", current && (pub ? "bg-[#c2416e]! text-white" : "bg-accent! text-white"), !current && pub && "bg-[#fbeaf0]!", auto && "bg-accent-soft!")}>
       {song.admin && <SongMenu kind={song.admin.kind} id={song.admin.id} title={song.title} onDark={current} />}
       {/* YouTube's own "Up next" layout: the wide video picture on the left, the title (up to 2 lines) and channel beside it. Tapping it opens the song's details. */}
-      <BottomSheetTile label={`${song.title}. Opens the song details`} className="flex w-full cursor-pointer items-start gap-3 text-start" sheet={<SongDetails song={song} playsAt={playsAt} label={label} status={status} actions={showExtras} />}>
+      <BottomSheetTile photo label={`${song.title}. Opens the song details`} className="flex w-full cursor-pointer items-start gap-3 text-start" sheet={<SongDetails song={song} playsAt={playsAt} label={label} status={status} actions={showExtras} />}>
         <VideoThumb cover={song.cover} seconds={song.seconds} progress={current ? song.progress : undefined} dim={auto} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <MarqueeTitle className={cn("text-[15px] leading-5 font-semibold", host && "mr-7 rtl:mr-0 rtl:ml-7", current && "text-white")}>{song.title}</MarqueeTitle>

@@ -48,6 +48,7 @@ export function BottomSheetTile({
   glass = false,
   bare = false,
   navy = false,
+  photo = false,
 }: {
   label: string;
   className?: string;
@@ -63,6 +64,8 @@ export function BottomSheetTile({
   bare?: boolean;
   /** The Kinsppl primary navy sheet with white text (the welcome sheet, so the moving bunny's cut-out edge doesn't show). */
   navy?: boolean;
+  /** The sheet starts with a picture: the top row is tall enough for the X to sit above it, not on it. */
+  photo?: boolean;
 }) {useLang();
   const dialog = useRef<HTMLDialogElement>(null);
   const [back, setBack] = useState<(() => void) | null>(null);
@@ -147,7 +150,7 @@ export function BottomSheetTile({
         }}
         className={cn("fixed inset-x-0 top-auto bottom-0 m-0 outline-none max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] p-0 text-ink shadow-[0_-8px_40px_rgb(0_0_0/0.25)] md:inset-0 md:m-auto md:h-fit md:max-h-[88dvh] md:max-w-[560px] md:rounded-[28px]", SHEET_BACKDROP, bare ? "overflow-hidden bg-black backdrop:bg-black/55 md:max-w-[440px]" : glass ? "kp-glass-sheet backdrop:bg-black/35" : navy ? "bg-[#000d33] text-white backdrop:bg-black/55" : "bg-app backdrop:bg-black/55")}
       >
-        <SheetHeader onClose={close} back={back} glass={glass || navy} bare={bare} navy={navy} />
+        <SheetHeader onClose={close} back={back} glass={glass || navy} bare={bare} navy={navy} tall={photo} />
         <SheetGuard.Provider value={registerGuard}>
         <SheetBack.Provider value={register}>
           {bare ? sheet : <div className="flex flex-col gap-8 px-4 pt-2 pb-[max(24px,env(safe-area-inset-bottom))]">{sheet}</div>}
@@ -159,11 +162,23 @@ export function BottomSheetTile({
 }
 
 /**
+ * The one round button for the X and the back arrow, on every sheet and card: the Kinsppl secondary button (the lit pill), 40 px,
+ * the same as the round buttons in History. Use this instead of styling a new one, so they all look alike on any background.
+ */
+export function SheetCircle({ label, onClick, className, children }: { label: string; onClick: () => void; className?: string; children: ReactNode }) {
+  return (
+    <button type="button" aria-label={label} onClick={onClick} className={cn("filter-pill lit-pill size-10 shrink-0 cursor-pointer p-0! text-ink", className, className?.includes("absolute") && "absolute!")}>
+      {children}
+    </button>
+  );
+}
+
+/**
  * The top of every bottom sheet: the grabber bar, an optional Back and the X. Dragging down
  * anywhere on it moves the sheet with the finger; letting go far enough (or with a quick flick)
  * closes it, otherwise it springs back. This follows Apple's sheets: people expect to swipe down to dismiss.
  */
-export function SheetHeader({ onClose, back, glass = false, bare = false, navy = false }: { onClose: () => void; back?: (() => void) | null; glass?: boolean; bare?: boolean; navy?: boolean }) {
+export function SheetHeader({ onClose, back, glass = false, bare = false, navy = false, tall = false }: { onClose: () => void; back?: (() => void) | null; glass?: boolean; bare?: boolean; navy?: boolean; tall?: boolean }) {
   useLang();
   const drag = useRef<{ y: number; t: number; dy: number; el: HTMLElement } | null>(null);
   const settle = (el: HTMLElement, to: string, done?: () => void) => {
@@ -178,7 +193,7 @@ export function SheetHeader({ onClose, back, glass = false, bare = false, navy =
   return (
     <div
       data-top-bar
-      className={cn("top-0 z-10 flex touch-none items-center justify-center px-4 pt-3 pb-2 select-none", bare ? "absolute inset-x-0 z-20 h-12 bg-transparent" : "sticky", !bare && (glass ? "bg-transparent" : "bg-app/90 backdrop-blur-md"))}
+      className={cn("top-0 z-10 flex touch-none items-start justify-center px-4 pt-3 pb-2 select-none", !bare && (tall || back) && "h-[60px]", bare ? "absolute inset-x-0 z-20 h-12 bg-transparent" : "sticky", !bare && (glass ? "bg-transparent" : "bg-app/90 backdrop-blur-md"))}
       onPointerDown={(e) => {
         const el = e.currentTarget.closest("dialog");
         if (!el || (e.target as HTMLElement).closest("button")) return;
@@ -209,14 +224,14 @@ export function SheetHeader({ onClose, back, glass = false, bare = false, navy =
       }}
     >
       {back && (
-        <button type="button" onClick={back} aria-label="Back" className="absolute top-2 start-3 grid size-9 cursor-pointer place-items-center text-ink active:opacity-60">
-          <ChevronLeft className="size-5" aria-hidden />
-        </button>
+        <SheetCircle label={tr("top.back")} onClick={back} className="absolute top-3 start-4">
+          <ChevronLeft className="size-5 rtl:-scale-x-100" aria-hidden />
+        </SheetCircle>
       )}
       {!bare && <span aria-hidden className={cn("h-1.5 w-10 rounded-full", navy ? "bg-white/30" : "bg-black/20")} />}
-      <button type="button" onClick={onClose} aria-label={tr("common.close")} className={cn("absolute top-2 end-3 grid size-9 cursor-pointer place-items-center active:opacity-60", bare ? "rounded-full border border-white/45 bg-black/35 text-white backdrop-blur-md" : navy ? "text-white" : "text-ink")}>
+      <SheetCircle label={tr("common.close")} onClick={onClose} className="absolute top-3 end-4">
         <X className="size-5" aria-hidden />
-      </button>
+      </SheetCircle>
     </div>
   );
 }
