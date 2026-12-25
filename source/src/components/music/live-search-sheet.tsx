@@ -118,7 +118,7 @@ export function LiveSearchSheet() {
             if (!hasConsent()) return askForConsent();
             opener.current?.click();
           }}
-          className="h-[48px]! w-auto min-w-0 flex-1 cursor-pointer justify-start! gap-3 pe-4! ps-1.5! text-start"
+          className="h-[48px]! w-auto min-w-0 flex-1 cursor-pointer justify-start! gap-3 pe-4! ps-[3px]! text-start"
         >
           {/* The same picture as the request tile in the queue: the silver ring colours with a white plus, here in a circle. */}
           <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full [background:var(--ring)]">
