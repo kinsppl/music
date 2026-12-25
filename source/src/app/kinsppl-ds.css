@@ -1,7 +1,7 @@
 /* Kinsppl Design System: tokens and components, copied from the Kinsppl Design System artifact (project/tokens.json, project/components/bundle.css). */
 /* In the components layer, so the page's own Tailwind classes still win where both set the same thing. */
 @layer components {
-:root{--ground:#F2F2F7;--surface:#FFFFFF;--white:#FFFFFF;--ink:#2B2B2B;--ink-soft:#333333;--muted:#666666;--icon-fill:#707070;--chip:#E4E4E6;--line:#E2E2E2;--divider:#E6E6E6;--brand:#1A1A1A;--brand-tint:#FFFFFF;--brand-wash:#F7F7F7;--success:#1F7A3E;--success-tint:#DDF0E3;--warning:#8A5A00;--warning-tint:#FBEFD2;--danger:#B02A1B;--danger-tint:#F8DEDA;--ink-on-dark:#FFFFFF;--heart:#1A1A1A;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:28px;--space-gutter:16px;--radius-sm:6px;--radius-photo:14px;--radius-chip:18px;--radius-card-phone:18px;--radius-card:20px;--radius-input:23px;--radius-button:27px;--radius-sheet:28px;--radius-round:50%;--shadow-card:none;--shadow-button:none;--shadow-icon:none;--shadow-glass:none;--shadow-neumorphic:0 3px 0 #D5D5D5, 0 7px 9px rgba(0,0,0,0.05)}
+:root{--ground:#F2F2F7;--surface:#FFFFFF;--white:#FFFFFF;--ink:#000d33;--ink-soft:#000d33;--muted:#666666;--icon-fill:#707070;--chip:#E4E4E6;--line:#E2E2E2;--divider:#E6E6E6;--brand:#000d33;--brand-tint:#FFFFFF;--brand-wash:#F7F7F7;--success:#1F7A3E;--success-tint:#DDF0E3;--warning:#8A5A00;--warning-tint:#FBEFD2;--danger:#B02A1B;--danger-tint:#F8DEDA;--ink-on-dark:#FFFFFF;--heart:#000d33;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:28px;--space-gutter:16px;--radius-sm:6px;--radius-photo:14px;--radius-chip:18px;--radius-card-phone:18px;--radius-card:20px;--radius-input:23px;--radius-button:27px;--radius-sheet:28px;--radius-round:50%;--shadow-card:none;--shadow-button:none;--shadow-icon:none;--shadow-glass:none;--shadow-neumorphic:0 3px 0 #D5D5D5, 0 7px 9px rgba(0,0,0,0.05)}
 /* Kinsperson components (kp-*), copied from the DS3 Components page. Values come from tokens.css. */
 .w{max-width:420px}.g{display:flex;flex-direction:column;gap:12px}.r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .kp{font-family:var(--font-sans);color:var(--ink);box-sizing:border-box}
@@ -81,7 +81,7 @@
  --lit-neutral-rim:#fff;--lit-neutral-inner-rim:transparent;--lit-neutral-rim-top:2px;--lit-neutral-rim-bottom:1.66px;--lit-neutral-inner-rim-width:0px;
  --lit-neutral-body:linear-gradient(180deg,#fdfdfd,#fafafa 2%,#f8f8f8 4.5%,#f6f6f6 8.5%,#f4f4f4 13%,#f2f2f2 18%,#f2f2f2 35%,#f4f4f4 43%,#f6f6f6 55%,#f6f6f6 83%,#f8f8f8 92%,#fafafa 96%,#fdfdfd 99%,#fefefe);
  --lit-neutral-shadow:-1.33px 0 0 -.83px #a0a0a0,1.33px 0 0 -.83px #a0a0a0,0 0 0 .5px #d7d7d7,0px 6.5px 6px .5px #00000004;
- --button-neutral-ink:#1a1a1a;--button-primary-ink:#fff;--button-info-ink:#4461a5;--button-positive-ink:#fff;--button-warning-ink:#7b6c2c;--button-negative-ink:#fff;
+ --button-neutral-ink:#000d33;--button-primary-ink:#fff;--button-info-ink:#4461a5;--button-positive-ink:#fff;--button-warning-ink:#7b6c2c;--button-negative-ink:#fff;
  --states-bg-hover-inverted:#ffffff29;--states-bg-pressed-inverted:#ffffff14;
  --info-body:linear-gradient(180deg,#d8e0eeb1 0,#cfd9eaa7 1px,#cad5e8a2 2px,#c7d3e79f 3px,#c5d1e69d 4px,#c3cfe59c 5px,#c1cee59a 6.5px,#c0cde499 8px,#c0cde499 calc(100% - 8px),#c1cee59a calc(100% - 6.5px),#c3cfe59c calc(100% - 5px),#c5d1e69d calc(100% - 4px),#c7d3e79f calc(100% - 3px),#cad5e8a2 calc(100% - 2px),#cfd9eaa7 calc(100% - 1px),#d8e0eeb1 calc(100% - 0px));
  --info-shadow:-1.33px 0 0 -.83px #3c69beb3,1.33px 0 0 -.83px #3c69beb3,0 0 0 .55px #5082d299,0px 7px 11px .55px #5082d21f;
@@ -118,18 +118,18 @@
 .b.neg{--button-ink:var(--button-negative-ink);--button-bg:var(--neg-body) padding-box;--button-border:0 solid #eab8afd9;--button-shadow:var(--neg-shadow);--button-hover-bg:linear-gradient(var(--states-bg-hover-inverted),var(--states-bg-hover-inverted)) padding-box,var(--neg-body) padding-box;--button-press-bg:linear-gradient(var(--states-bg-pressed-inverted),var(--states-bg-pressed-inverted)) padding-box,var(--neg-body) padding-box}
 .b.big{--button-height:48px;--button-font-size:16px;--button-padding-h:24px}
 /* kp-btn = the lit set: default is secondary, .primary is black, .danger is the tinted negative; .kp-link is tertiary */
-.kp-btn{border:0;border-top:2px solid #fff;border-bottom:1.66px solid #fff;background:var(--lit-neutral-body) padding-box;color:#1A1A1A;box-shadow:var(--lit-neutral-shadow);font-weight:500;letter-spacing:-.01em}
+.kp-btn{border:0;border-top:2px solid #fff;border-bottom:1.66px solid #fff;background:var(--lit-neutral-body) padding-box;color:#000d33;box-shadow:var(--lit-neutral-shadow);font-weight:500;letter-spacing:-.01em}
 .kp-btn:hover:not(:disabled){background:linear-gradient(#ffffff29,#ffffff29) padding-box,var(--lit-neutral-body) padding-box}
 .kp-btn.primary{border:0;background:#0d0d0d;color:#fff;box-shadow:0 0 0 .5px #404040,0 1.5px 3px #0000000f;font-weight:600}
 .kp-btn.primary:hover:not(:disabled){background:linear-gradient(#ffffff29,#ffffff29),#0d0d0d}
 .kp-btn.danger{border:0;border-top:1px solid #eab8afd9;border-bottom:1px solid #eab8afd9;background:var(--neg-body) padding-box;color:#fff;box-shadow:var(--neg-shadow);font-weight:600}
-.kp-link{background:#00000014;border:0;color:#1A1A1A}.kp-link:hover{background:#0000001f}
+.kp-link{background:#00000014;border:0;color:#000d33}.kp-link:hover{background:#0000001f}
 
 /* ===== Kinsppl merge, Dec 2026 =====
    Today's decisions, merged from the HTML design system (kinsppl/design-system) into this base.
    Colours and font: background #F2F2F7, white cards, brand black, danger #B02A1B, SOS red only for SOS.
    SF Pro on Apple devices, Inter everywhere else. No drop shadows anywhere except the neumorphic Lit pill. */
-:root{--font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,system-ui,sans-serif;--ground:#F2F2F7;--surface:#FFFFFF;--brand:#1A1A1A;--danger:#B02A1B;--shadow-card:none;--shadow-icon:none;--shadow-glass:none}
+:root{--font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,system-ui,sans-serif;--ground:#F2F2F7;--surface:#FFFFFF;--brand:#000d33;--danger:#B02A1B;--shadow-card:none;--shadow-icon:none;--shadow-glass:none}
 .kp-card,.kp-ib,.kp-nav.on,.kp-heart,.kp-bubble.them{box-shadow:none}
 
 /* Button: heights 54 large (big), 44 default. Black primary, lit secondary, black text-only, danger #B02A1B.
@@ -140,7 +140,7 @@
 .b.secondary{--button-shadow:none}
 .b.primary{--button-shadow:0 0 0 .5px #404040}
 .b.neg{--button-bg:#B02A1B;--button-border:0;--button-border-y:0;--button-shadow:none;--button-ink:#FFFFFF;--button-hover-bg:#9A2417;--button-press-bg:#8C2115}
-.b.text{--button-bg:transparent;--button-border:0;--button-border-y:0;--button-shadow:none;--button-ink:#1A1A1A;--button-min-width:0;--button-hover-bg:transparent;--button-press-bg:transparent;text-decoration:underline;text-underline-offset:3px}
+.b.text{--button-bg:transparent;--button-border:0;--button-border-y:0;--button-shadow:none;--button-ink:#000d33;--button-min-width:0;--button-hover-bg:transparent;--button-press-bg:transparent;text-decoration:underline;text-underline-offset:3px}
 .kp-btn{box-shadow:none}
 .kp-btn.primary{box-shadow:0 0 0 .5px #404040}
 .kp-btn.danger{background:#B02A1B;border:0;box-shadow:none;color:#fff}
@@ -153,7 +153,7 @@
 html[data-liquid-glass] .glass-pill:not(.sel){backdrop-filter:url(#kp-lg-bend) blur(8px) saturate(140%)}
 html[data-liquid-glass] .glass-pill.search:not(.sel){backdrop-filter:url(#kp-lg-bend-search) blur(8px) saturate(140%)}
 html[data-liquid-glass] .glass-pill.circle:not(.sel){backdrop-filter:url(#kp-lg-bend-circle) blur(8px) saturate(140%)}
-.glass-pill.sel,.glass-pill[aria-pressed="true"]{background:#fff;color:#222;border-color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.glass-pill.sel,.glass-pill[aria-pressed="true"]{background:#fff;color:#000d33;border-color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 .glass-pill.small{height:36px;padding:0 14px;font-size:14px}
 .glass-pill.circle{width:44px;height:44px;padding:0}
 .glass-pill.search{height:53px;width:100%;padding:0 8px 0 18px;justify-content:space-between}
@@ -163,7 +163,7 @@ html[data-liquid-glass] .glass-pill.circle:not(.sel){backdrop-filter:url(#kp-lg-
 .lit-pill {
   position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center;
   height: 48px; padding: 0 32px; border: 0; border-radius: 9999px; cursor: pointer;
-  font: 600 15px/1 var(--font-sans); letter-spacing: -0.02em; color: #1a1a1a; background: #fff;
+  font: 600 15px/1 var(--font-sans); letter-spacing: -0.02em; color: #000d33; background: #fff;
   box-shadow: -1.33px 0 0 -0.83px #a0a0a0, 1.33px 0 0 -0.83px #a0a0a0, 0 0 0 0.5px #d7d7d7;
   transition: transform 120ms ease;
 }
@@ -176,9 +176,9 @@ html[data-liquid-glass] .glass-pill.circle:not(.sel){backdrop-filter:url(#kp-lg-
 .lit-pill.filter { height: 36px; padding: 0 16px; font-weight: 500; font-size: 14px; }
 .lit-pill[aria-pressed="true"] { color: #fff; background: #8e8e93; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25); }
 .lit-pill[aria-pressed="true"]::after { background: #8e8e93; }
-.lit-pill.filter{height:46px;padding:0 18px;font:400 17px/1 var(--font-sans);letter-spacing:-.01em;color:#222;background:linear-gradient(180deg,#F1F1F1 0%,#F6F6F6 40%,#FDFDFD 85%,#FEFEFE 100%);box-shadow:inset 0 1px 0 #FBFBFB,0 3px 0 #D5D5D5,0 7px 9px rgb(0 0 0 / .05)}
+.lit-pill.filter{height:46px;padding:0 18px;font:400 17px/1 var(--font-sans);letter-spacing:-.01em;color:#000d33;background:linear-gradient(180deg,#F1F1F1 0%,#F6F6F6 40%,#FDFDFD 85%,#FEFEFE 100%);box-shadow:inset 0 1px 0 #FBFBFB,0 3px 0 #D5D5D5,0 7px 9px rgb(0 0 0 / .05)}
 .lit-pill.filter::after{display:none}
-.lit-pill.filter[aria-pressed="true"]{color:#222;background:#DFDEDC;box-shadow:inset 0 4px 5px rgb(0 0 0 / .20),inset 0 1px 1px rgb(0 0 0 / .12),0 2px 0 #FCFBF9}
+.lit-pill.filter[aria-pressed="true"]{color:#000d33;background:#DFDEDC;box-shadow:inset 0 4px 5px rgb(0 0 0 / .20),inset 0 1px 1px rgb(0 0 0 / .12),0 2px 0 #FCFBF9}
 
 /* Ring button (animated): copied from the HTML design system. Special cases only; never the everyday primary.
    Needs the ring script in components/RingButton/preview.html. Purple is never the primary. */
@@ -187,7 +187,7 @@ html[data-liquid-glass] .glass-pill.circle:not(.sel){backdrop-filter:url(#kp-lg-
   position: relative; box-sizing: border-box;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   border: 0; border-radius: 999px;
-  color: #1e1e1e;
+  color: #000d33;
   font-family: "Inter", "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-weight: 600; letter-spacing: -.025em;
   text-decoration: none; white-space: nowrap; cursor: pointer;

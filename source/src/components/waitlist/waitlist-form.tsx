@@ -134,7 +134,7 @@ export function WaitlistForm({
         disabled={pending}
         className={cn(
           "ios-btn h-[50px] px-6 text-[17px]",
-          dark ? "bg-white text-black hover:bg-white/90" : "ios-filled",
+          dark ? "bg-white text-ink hover:bg-white/90" : "ios-filled",
         )}
       >
         {pending ? <LoaderCircle className="size-4 animate-spin" strokeWidth={2.6} aria-hidden /> : null}
@@ -149,7 +149,7 @@ export function WaitlistForm({
 
       <p className={cn("text-pill", dark ? "text-white/55" : "text-ink/55")}>
         One email when we open in your area. No spam, unsubscribe anytime. See our{" "}
-        <Link href="/privacy" className={cn("underline underline-offset-2", dark ? "hover:text-white" : "hover:text-black")}>
+        <Link href="/privacy" className={cn("underline underline-offset-2", dark ? "hover:text-white" : "hover:text-ink")}>
           Privacy policy
         </Link>
         .
@@ -189,7 +189,7 @@ function RoleOption({
       className={cn(
         "pressable cursor-pointer rounded-full border px-4 py-2 text-label font-medium",
         dark
-          ? "border-white/15 text-white/80 has-[:checked]:border-white has-[:checked]:bg-white has-[:checked]:text-black"
+          ? "border-white/15 text-white/80 has-[:checked]:border-white has-[:checked]:bg-white has-[:checked]:text-ink"
           : "border-black/10 bg-white text-ink/80 has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent",
         "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
       )}

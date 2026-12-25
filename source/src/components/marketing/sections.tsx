@@ -162,7 +162,7 @@ export function HowItWorks({ preview, tone = "app" }: { preview?: Activity; tone
                 </span>
                 <div>
                   <p className="text-pill font-semibold text-accent">Step {i + 1}</p>
-                  <h3 className="mt-0.5 text-[17px] leading-6 font-semibold text-black">{title}</h3>
+                  <h3 className="mt-0.5 text-[17px] leading-6 font-semibold text-ink">{title}</h3>
                   <p className="mt-1 text-[15px] leading-6 text-ink/70">{body}</p>
                 </div>
               </li>
@@ -210,7 +210,7 @@ export function WhatYouCanBook({ tone = "white" }: { tone?: "app" | "white" }) {
                 className="pressable flex h-full flex-col rounded-2xl border border-black/[0.06] bg-app/60 p-5 hover:bg-app"
               >
                 <Icon className="size-6 text-accent" strokeWidth={2} aria-hidden />
-                <h3 className="mt-4 text-[17px] leading-6 font-semibold text-black">{t.name}</h3>
+                <h3 className="mt-4 text-[17px] leading-6 font-semibold text-ink">{t.name}</h3>
                 <p className="mt-1 text-[15px] leading-6 text-ink/70">{t.card}</p>
               </Link>
             </li>
@@ -218,7 +218,7 @@ export function WhatYouCanBook({ tone = "white" }: { tone?: "app" | "white" }) {
         })}
         <li className="flex flex-col rounded-2xl border border-dashed border-black/15 p-5">
           <MapPinned className="size-6 text-accent" strokeWidth={2} aria-hidden />
-          <h3 className="mt-4 text-[17px] leading-6 font-semibold text-black">New activities, checked first</h3>
+          <h3 className="mt-4 text-[17px] leading-6 font-semibold text-ink">New activities, checked first</h3>
           <p className="mt-1 text-[15px] leading-6 text-ink/70">
             Hosts can add their own. Each one is linked to a public place on Google Maps and checked before it goes live.
           </p>
@@ -305,7 +305,7 @@ export function HostTeaser({ tone = "app" }: { tone?: "app" | "white" }) {
             <Sparkles className="size-4" strokeWidth={2.4} aria-hidden />
             Become a host
           </p>
-          <h2 className="mt-2 text-[26px] leading-8 font-bold tracking-[-0.02em] text-black">
+          <h2 className="mt-2 text-[26px] leading-8 font-bold tracking-[-0.02em] text-ink">
             Get paid to hang out at places you love
           </h2>
           <p className="mt-2 max-w-2xl text-[16px] leading-6 text-ink/70">
@@ -337,7 +337,7 @@ export function AreaGrid({ areas, counts, className }: { areas: Area[]; counts: 
               className="surface-card pressable flex h-full flex-col p-5 hover:shadow-[0_14px_32px_rgb(0_0_0/0.08)]"
             >
               <span className="flex items-center justify-between gap-3">
-                <span className="text-[17px] leading-6 font-semibold text-black">{area.name}</span>
+                <span className="text-[17px] leading-6 font-semibold text-ink">{area.name}</span>
                 {count ? (
                   <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-pill font-medium text-accent">
                     {count} {count === 1 ? "activity" : "activities"}
@@ -398,7 +398,7 @@ export function FaqSection({ faqs, title = "Questions, answered", tone = "app" }
         <div className="surface-card divide-y divide-black/[0.06] px-5">
           {faqs.map((faq) => (
             <details key={faq.question} className="group py-1">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[16px] leading-6 font-semibold text-black [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[16px] leading-6 font-semibold text-ink [&::-webkit-details-marker]:hidden">
                 {faq.question}
                 <ChevronDown
                   className="size-5 shrink-0 text-ink/45 transition-transform duration-200 group-open:rotate-180"

@@ -78,7 +78,7 @@ export function SearchBar({ location, onLocation, age, onAge, date, onDate, gend
           setOpen(null);
           onSearch();
         }}
-        className="m-2 grid size-12 shrink-0 place-items-center rounded-full text-black hover:bg-black/[0.06] active:scale-95 max-md:order-first md:self-center"
+        className="m-2 grid size-12 shrink-0 place-items-center rounded-full text-ink hover:bg-black/[0.06] active:scale-95 max-md:order-first md:self-center"
       >
         <Search className="size-7" aria-hidden />
       </button>

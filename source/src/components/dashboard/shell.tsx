@@ -90,7 +90,7 @@ export function ProfileMenu({
         <Link
           href={`/sign-in?next=${encodeURIComponent(pathname ?? "/dashboard")}`}
           aria-label="Sign in"
-          className="flex h-10 items-center justify-center px-4 liquid-glass-clear [backdrop-filter:blur(12px)]! [-webkit-backdrop-filter:blur(12px)]! rounded-full text-black shadow-[0_4px_14px_-4px_rgb(0_0_0/0.2),0_1px_4px_rgb(0_0_0/0.06),inset_0_1px_1px_rgb(255_255_255/0.95),inset_0_-1px_1px_rgb(255_255_255/0.45)] active:scale-95 sm:px-5 md:h-[52px] md:px-6"
+          className="flex h-10 items-center justify-center px-4 liquid-glass-clear [backdrop-filter:blur(12px)]! [-webkit-backdrop-filter:blur(12px)]! rounded-full text-ink shadow-[0_4px_14px_-4px_rgb(0_0_0/0.2),0_1px_4px_rgb(0_0_0/0.06),inset_0_1px_1px_rgb(255_255_255/0.95),inset_0_-1px_1px_rgb(255_255_255/0.45)] active:scale-95 sm:px-5 md:h-[52px] md:px-6"
         >
           <span className="text-[15px] font-semibold tracking-[-0.01em] md:text-[17px]">Sign in</span>
         </Link>

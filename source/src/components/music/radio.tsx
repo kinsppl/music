@@ -506,7 +506,7 @@ export function ModeToggle(props: { live?: boolean; paused?: boolean }) {
 
 /**
  * Built like a real switch: a track filled with the moving ring colours, and a smaller button (the Kinsppl secondary button, the lit pill)
- * that slides to the picked side with 4px of track showing all around it (32px track, 24px thumb, the Material Design switch sizes).
+ * that slides to the picked side with 4px of track showing all around it and no outline on either (32px track, 24px thumb, the Material Design switch sizes).
  * Each half is as wide as its own word, so the toggle always fits beside the bunny; the thumb is measured from the picked half.
  * The word on the track is Kinsppl navy: on the moving silver it reads far better than white (typical contrast 6.9 to 1 against 2.75 to 1). On Mine, the Live dot goes quiet (no glow).
  */
@@ -531,13 +531,13 @@ function ModeSwitch({ live = true, paused = false }: { live?: boolean; paused?: 
   const seg = "relative z-10 flex h-8 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap px-2.5 text-[13px] leading-[18px] font-semibold transition-colors duration-300";
   const off = "text-[#000d33] [text-shadow:0_0_3px_rgb(255_255_255/0.65)]";
   return (
-    <div ref={track} role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className="relative flex h-8 w-max shrink-0 rounded-full px-1 [background:var(--ring)] shadow-[inset_0_1px_3px_rgb(0_13_51/0.45),inset_0_0_0_1px_rgb(255_255_255/0.35)]">
-      {thumb && <span aria-hidden data-thumb style={thumb} className="lit-pill absolute! inset-y-1 h-auto! p-0! transition-[left,width]! duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none!" />}
-      <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, paused && "rtl:px-[5px]", mine ? off : "text-[#1a1a1a]")}>
+    <div ref={track} role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className="relative flex h-8 w-max shrink-0 rounded-full px-1 [background:var(--ring)]">
+      {thumb && <span aria-hidden data-thumb style={thumb} className="lit-pill shadow-none! absolute! inset-y-1 h-auto! p-0! transition-[left,width]! duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none!" />}
+      <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, paused && "rtl:px-[5px]", mine ? off : "text-ink")}>
         <span aria-hidden className={cn("block size-[7px] rounded-full", mine ? "bg-[#000d33]/50" : paused ? "bg-[#ffb020]" : live ? "bg-[#3d6fff] shadow-[0_0_6px_rgb(91_140_255/0.8)]" : "bg-current opacity-40")} />
         {paused ? tr("hero.paused") : live ? tr("hero.live") : tr("hero.offline")}
       </button>
-      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, paused && "rtl:px-[5px]", mine ? "text-[#1a1a1a]" : off)}>
+      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, paused && "rtl:px-[5px]", mine ? "text-ink" : off)}>
         {tr("mode.mine")}
       </button>
     </div>

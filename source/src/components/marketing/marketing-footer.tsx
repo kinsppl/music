@@ -11,7 +11,7 @@ export function MarketingFooter() {
         <div className="grid gap-10 lg:grid-cols-[1fr_2.4fr]">
           <div>
             <Link href="/" aria-label="Kinspeople home" className="inline-block rounded-md">
-              <Wordmark aria-hidden className="h-6 w-auto text-black" />
+              <Wordmark aria-hidden className="h-6 w-auto text-ink" />
             </Link>
             <p className="mt-4 max-w-xs text-[15px] leading-6 text-ink/70">
               Find someone to hang out with at public places across Toronto. Opening in the Greater Toronto Area first.
@@ -61,7 +61,7 @@ export function MarketingFooter() {
               ["/community-guidelines", "Community guidelines"],
               ["/contact", "Contact"],
             ].map(([href, label]) => (
-              <Link key={href} href={href} className="transition-colors hover:text-black">
+              <Link key={href} href={href} className="transition-colors hover:text-ink">
                 {label}
               </Link>
             ))}
@@ -75,7 +75,7 @@ export function MarketingFooter() {
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="text-[13px] font-semibold text-black">{title}</h2>
+      <h2 className="text-[13px] font-semibold text-ink">{title}</h2>
       <ul className="mt-3 flex flex-col gap-2">{children}</ul>
     </div>
   );
@@ -84,7 +84,7 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <li>
-      <Link href={href} className="text-[14px] text-ink/70 transition-colors hover:text-black">
+      <Link href={href} className="text-[14px] text-ink/70 transition-colors hover:text-ink">
         {children}
       </Link>
     </li>

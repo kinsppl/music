@@ -36,7 +36,7 @@ export function EventPlanMini({
                 className={cn(
                   "grid shrink-0 place-items-center border-[1.5px] border-white [text-shadow:none]",
                   isVenue
-                    ? cn("size-4 rounded-full text-[9px] leading-none font-semibold", active ? "bg-white text-black" : "bg-black/20 text-white")
+                    ? cn("size-4 rounded-full text-[9px] leading-none font-semibold", active ? "bg-white text-ink" : "bg-black/20 text-white")
                     : "mt-[3px] size-2.5 rounded-[3px] bg-white",
                 )}
               >

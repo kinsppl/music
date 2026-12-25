@@ -72,7 +72,7 @@ export function SectionHeading({
       <Heading
         className={cn(
           "mt-3 text-[32px] leading-[1.1] font-bold tracking-[-0.022em] text-balance md:text-[44px]",
-          dark ? "text-white" : "text-black",
+          dark ? "text-white" : "text-ink",
         )}
       >
         {title}
@@ -143,7 +143,7 @@ export function Breadcrumbs({ items }: { items: Array<{ name: string; href: stri
                     {item.name}
                   </span>
                 ) : (
-                  <Link href={item.href} className="hover:text-black">
+                  <Link href={item.href} className="hover:text-ink">
                     {item.name}
                   </Link>
                 )}
@@ -176,7 +176,7 @@ export function PageHero({
         {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : null}
         <div className="mt-8 max-w-3xl">
           {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-          <h1 className="mt-3 text-[40px] leading-[1.05] font-bold tracking-[-0.025em] text-balance text-black sm:text-[52px] lg:text-[60px]">
+          <h1 className="mt-3 text-[40px] leading-[1.05] font-bold tracking-[-0.025em] text-balance text-ink sm:text-[52px] lg:text-[60px]">
             {title}
           </h1>
           {lead ? <div className="mt-5 flex flex-col gap-3 text-[18px] leading-7 text-pretty text-ink/75">{lead}</div> : null}

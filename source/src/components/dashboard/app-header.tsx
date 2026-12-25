@@ -85,7 +85,7 @@ export function AppHeader({ className }: { className?: string }) {
         // Liquid glass, the same height as the glass tab bar next to it (48px on phones, 60px from md up).
         className={cn(
           GLASS,
-          "grid size-12 shrink-0 place-items-center rounded-full text-black/80 transition-transform hover:text-black active:scale-95 max-sm:hidden md:size-[60px]",
+          "grid size-12 shrink-0 place-items-center rounded-full text-ink/80 transition-transform hover:text-ink active:scale-95 max-sm:hidden md:size-[60px]",
         )}
       >
         <KinspeopleIcon className="size-[22px] translate-x-px md:size-[26px]" />
