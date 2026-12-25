@@ -64,7 +64,8 @@ export function prefetchNote(id: string, note: string) {
 /** Seconds the server keeps free before a song for its voice message (see supabase/shared-radio.sql). */
 const NOTE_SECONDS = 8;
 
-type YTPlayer = {
+export type YTPlayer = {
+  playVideo: () => void;
   loadVideoById: (o: { videoId: string; startSeconds?: number }) => void;
   pauseVideo: () => void;
   stopVideo: () => void;
@@ -84,7 +85,7 @@ declare global {
 }
 
 let ytReady: Promise<YTApi> | null = null;
-function loadYouTube(): Promise<YTApi> {
+export function loadYouTube(): Promise<YTApi> {
   ytReady ??= new Promise((resolve) => {
     if (window.YT?.Player) return resolve(window.YT);
     const before = window.onYouTubeIframeAPIReady;

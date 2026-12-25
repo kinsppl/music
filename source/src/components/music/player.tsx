@@ -19,6 +19,7 @@ import { LateVoiceSheet } from "@/components/music/live-search-sheet";
 import { askForConsent, useConsent } from "@/components/music/consent";
 import { RadioButton, useRadio } from "@/components/music/radio";
 import { GLASS } from "@/components/music/glass";
+import { MyQueueList } from "@/components/music/my-queue";
 
 type Song = {
   title: string;
@@ -249,7 +250,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {useLang()
 }
 
 /** The 4 small sound bars on the playing tile. Only this piece follows the fast clock. */
-function MiniBars() {useLang();
+export function MiniBars() {useLang();
   return (
     <span aria-hidden className="flex h-4 items-end gap-[2px]">
       {[0, 1, 2, 3].map((bar) => (
@@ -494,7 +495,7 @@ function ProgressRing({ top, height }: { top: number; height: number }) {
   return <span ref={line} aria-hidden className="pointer-events-none absolute start-[11px] w-[2px] rounded-full [background:var(--ring)_-120px_0/240px_240px]" style={{ top, height }} />;
 }
 
-function StepperList({ children, solid = false, progress, className }: { children: ReactNode; solid?: boolean; progress?: number; className?: string }) {useLang();
+export function StepperList({ children, solid = false, progress, className }: { children: ReactNode; solid?: boolean; progress?: number; className?: string }) {useLang();
   const list = useRef<HTMLUListElement>(null);
   // Each circle's centre and colour (its row's tone): the line between two circles takes the upper row's colour.
   const [points, setPoints] = useState<{ y: number; tone: string; ring: boolean }[]>([]);
@@ -539,7 +540,7 @@ function StepperList({ children, solid = false, progress, className }: { childre
 
 /** The song's YouTube picture in 16:9 (the shape videos are made in), with its length in the corner.
  *  The song playing now gets a thin progress bar. If the picture fails, the Kinsppl K shows in its place. */
-function VideoThumb({ cover, seconds, progress, dim = false }: { cover: string; seconds: number; progress?: number; dim?: boolean }) {useLang();
+export function VideoThumb({ cover, seconds, progress, dim = false }: { cover: string; seconds: number; progress?: number; dim?: boolean }) {useLang();
   const [broken, setBroken] = useState(false);
   const src = broken || !cover ? "/preview/kinspeople-k.png" : cover;
   return (
@@ -787,22 +788,23 @@ function SongDetails({ song, playsAt, label, status, actions = false }: { song: 
  * bar all start sliding left together (0.3 s after scrolling stops), each to the end of its name at
  * 34 px a second. Each one stays still for 2 s after it reaches its own end, then slides back, so
  * short names go back first. 3 s after the last one is back, the next round starts together.
- * Scrolling stops the round. Once the guest drags a title, the hints stop for the rest of the visit.
+ * Scrolling stops the round. Dragging does not: the other titles go on, and the dragged one waits under
+ * the finger and then goes on from wherever it was let go.
  */
 const marquee = (() => {
-  type Entry = { el: HTMLElement; shift: number; anim: Animation | null; wait?: number };
+  type Entry = { el: HTMLElement; shift: number; anim: Animation | null; held: boolean; gone: boolean; wake?: () => void; wait?: number };
   // A right-to-left title (Persian or Arabic) slides the other way.
   const end = (x: Entry) => (getComputedStyle(x.el).direction === "rtl" ? x.shift : -x.shift);
   const items = new Set<Entry>();
   const SPEED = 34; // px a second
   const STAY = 2000; // still at the end of the name, from the moment that title gets there
   const AGAIN = 3000; // after the last title is back
-  let learned = false; // the guest has dragged a title: no more hints this visit
   let round: object | null = null;
   let timer: number | undefined;
   let idle: number | undefined;
   const reduce = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const text = (x: Entry) => x.el.firstElementChild as HTMLElement;
+  const at = (x: Entry) => new DOMMatrixReadOnly(getComputedStyle(text(x)).transform).m41;
   // Really visible: fully below the top bar and fully above the search bar and tabs.
   const inView = (el: HTMLElement) => {
     const r = el.getBoundingClientRect();
@@ -810,42 +812,68 @@ const marquee = (() => {
     const bottom = document.querySelector("[data-bottom-bar]")?.getBoundingClientRect().top ?? window.innerHeight;
     return r.height > 0 && r.top >= top && r.bottom <= Math.min(bottom, window.innerHeight);
   };
+  const over = (x: Entry, id: object) => round !== id || x.gone;
+  // Waits for the finger to let go (or, with a time, until that time is up).
+  const pause = (x: Entry, ms?: number) =>
+    new Promise<void>((done) => {
+      x.wake = () => {
+        window.clearTimeout(x.wait);
+        x.wake = undefined;
+        done();
+      };
+      if (ms !== undefined) x.wait = window.setTimeout(x.wake, ms);
+    });
   // One slide at a steady speed, with its own easing (so the 2 s stay in between stays exactly 2 s).
-  const go = (x: Entry, from: number, to: number) =>
-    new Promise<boolean>((done) => {
-      const anim = text(x).animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], {
-        duration: (Math.abs(to - from) / SPEED) * 1000,
+  // A drag stops it; when the finger lets go it goes on to the same place from where the title is now.
+  async function slide(x: Entry, to: () => number, id: object) {
+    while (!over(x, id)) {
+      if (x.held) {
+        await pause(x);
+        continue;
+      }
+      const from = at(x);
+      const goal = to();
+      if (Math.abs(goal - from) < 1) break;
+      const anim = text(x).animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${goal}px)` }], {
+        duration: (Math.abs(goal - from) / SPEED) * 1000,
         easing: "ease-in-out",
         fill: "forwards",
       });
       x.anim = anim;
-      anim.onfinish = () => done(true);
-      anim.oncancel = () => done(false);
-    });
-  const stay = (x: Entry) =>
-    new Promise<void>((done) => {
-      x.wait = window.setTimeout(done, STAY);
-    });
+      const finished = await new Promise<boolean>((done) => {
+        anim.onfinish = () => done(true);
+        anim.oncancel = () => done(false);
+      });
+      if (!finished) continue;
+      text(x).style.transform = `translateX(${goal}px)`;
+      anim.cancel();
+      x.anim = null;
+      break;
+    }
+  }
   async function one(x: Entry, id: object) {
-    if (!(await go(x, 0, end(x))) || round !== id) return;
-    await stay(x);
-    if (round !== id) return;
-    if (!(await go(x, end(x), 0)) || round !== id) return;
-    x.anim?.cancel(); // back at the start: drop the held end state
-    x.anim = null;
+    await slide(x, () => end(x), id);
+    // Still at the end for 2 s; a drag in that time starts the 2 s again when the finger lets go.
+    do {
+      if (over(x, id)) return;
+      await pause(x, x.held ? undefined : STAY);
+    } while (x.held);
+    await slide(x, () => 0, id);
+    if (!over(x, id)) text(x).style.transform = "";
   }
   const stop = () => {
     window.clearTimeout(timer);
     round = null;
     for (const x of items) {
-      window.clearTimeout(x.wait);
+      if (x.anim) text(x).style.transform = "";
       x.anim?.cancel();
       x.anim = null;
+      x.wake?.();
     }
   };
   async function start() {
     window.clearTimeout(timer);
-    if (learned || reduce() || round) return;
+    if (reduce() || round) return;
     const list = [...items].filter((x) => x.shift > 0 && inView(x.el));
     if (!list.length) return;
     const id = {};
@@ -868,18 +896,28 @@ const marquee = (() => {
   }
   return {
     add(el: HTMLElement, shift: number) {
-      const item: Entry = { el, shift, anim: null };
+      const item: Entry = { el, shift, anim: null, held: false, gone: false };
       items.add(item);
       scrolled();
       return {
-        // The guest is dragging a title: the hint has done its job.
+        /** The finger takes this title: it stops right where it is. The other titles go on. */
         grab() {
-          learned = true;
-          stop();
+          const now = at(item);
+          item.held = true;
+          text(item).style.transform = `translateX(${now}px)`;
+          item.anim?.cancel();
+          item.anim = null;
+        },
+        /** The finger lets go: this title goes on from here. */
+        release() {
+          if (!item.held) return;
+          item.held = false;
+          item.wake?.();
         },
         remove() {
-          window.clearTimeout(item.wait);
+          item.gone = true;
           item.anim?.cancel();
+          item.wake?.();
           items.delete(item);
         },
       };
@@ -933,6 +971,7 @@ export function MarqueeTitle({ children, className }: { children: string; classN
         dragging = true;
         dragged = true;
         turn.grab();
+        start.from = offset() - dx; // from where the moving title is now, so it does not jump
         el.setPointerCapture(e.pointerId);
       }
       const rtl = getComputedStyle(el).direction === "rtl";
@@ -941,6 +980,7 @@ export function MarqueeTitle({ children, className }: { children: string; classN
     const up = () => {
       start = null;
       dragging = false;
+      turn.release();
     };
     // A drag is not a tap: keep the song details closed.
     const click = (e: MouseEvent) => {
@@ -1108,9 +1148,9 @@ export function UpNext() {useLang();
 function ExtrasNotices(){useLang();const {notices}=useNotices();return <>{notices.length>0&&<section className="flex flex-col gap-2" aria-label="Your extras that didn't go ahead"><h2 className="text-xl font-semibold"><T k="mine.notAhead" /></h2>{notices.map(n=>{const t=noticeText(n);return <div key={n.id} className="kp-card flex flex-col gap-1.5"><div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-[15px] leading-5 font-semibold text-ink">{n.title||"Your song"}</span><span className="kp-tag ok shrink-0"><T k="mine.notCharged" /></span></div><p className="text-[13px] leading-[18px] text-muted">{t.title}. {noticeMoney(n)}</p></div>;})}</section>}</>;}
 /**
  * My queue: the person's own queue, away from the show. Guests see why to sign up (their own queue first, it is why they tapped)
- * and Get started; signed in, their queue (empty for now: search adds the first song).
+ * and Get started; signed in, their queue: search adds songs to it.
  */
-function MyQueue(){useLang();const {token,signIn}=useGuestAccount();const signedIn=liveConfigured&&Boolean(token);
+function MyQueue(){useLang();const agreed=useConsent();const {token,signIn}=useGuestAccount();const signedIn=liveConfigured&&Boolean(token);
  if(!signedIn)return <section aria-label={tr("mode.mine")} className="kp-card kp-fade-in flex flex-col gap-3">
   <h3 className="text-[20px] leading-[26px] font-semibold text-ink"><T k="mine.makeOwn"/></h3>
   <div className="flex flex-col gap-2">
@@ -1119,10 +1159,9 @@ function MyQueue(){useLang();const {token,signIn}=useGuestAccount();const signed
   </div>
   <RingButton onClick={()=>{if(liveConfigured)signIn();}} className="mt-1 h-[54px]! w-full cursor-pointer text-[17px] font-semibold text-ink"><T k="top.getStarted"/></RingButton>
  </section>;
- return <section aria-label={tr("mode.mine")} className="kp-fade-in flex flex-col gap-3.5">
-  <h3 className="-mb-1 text-[13px] leading-[18px] font-semibold tracking-[0.06em] text-muted uppercase"><T k="mode.mine"/></h3>
-  <div className="kp-card flex flex-col gap-1"><p className="text-[17px] leading-6 font-semibold text-ink"><T k="mine.empty"/></p><p className="text-[15px] leading-5 text-muted"><T k="mine.emptyHint"/></p></div>
- </section>;}
+ // The songs' pictures come from YouTube: blurred until the guest agrees, like the live queue.
+ if(agreed===false)return <LockedUpNext/>;
+ return <MyQueueList/>;}
 function LiveUpNext(){useLang();const agreed=useConsent();if(agreed===false)return <LockedUpNext/>;return <LiveUpNextOpen/>;}
 /** Before the guest agrees: the same playlist layout, with only the YouTube parts (song pictures,
  * names, channels) as blurred placeholders. The add-a-song tile stays as it is. Tapping it, the search bar or any

@@ -17,6 +17,7 @@ import {
 } from "@/components/music/radio";
 import { cn } from "@/lib/format";
 import { MarqueeTitle } from "@/components/music/player";
+import { MyScreen } from "@/components/music/my-queue";
 
 /*
  * The navy hero banner, one tile. The place name with the Live button under it (tap Live to listen).
@@ -137,6 +138,7 @@ function Card({
           {bunny}
         </div>
         <RadioScreen placeholder={hint} />
+        <MyScreen />
       </div>
     </div>
   );

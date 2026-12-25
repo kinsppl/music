@@ -1,5 +1,6 @@
 "use client";
 
+import { useMyPlay } from "@/components/music/my-queue";
 import { slideDownOnClose, slideUp } from "@/components/music/sheet-motion";
 import { ListenButton, useRadio } from "@/components/music/radio";
 import { PauseFilled, PlayFilled } from "@/components/icons";
@@ -118,18 +119,20 @@ export function HeroControl({ mine }: { mine: boolean }) {useLang();
   const held = useRef(false);
   useShareSpot(pin);
   const { token, signIn } = useGuestAccount();
-  // Mine: the same round play button. A guest's tap opens sign-up, the same as Get started; signed in, it will play their own queue.
+  const own = useMyPlay();
+  // Mine: the same round play button. A guest's tap opens sign-up, the same as Get started; signed in, it plays their own queue.
   if (mine)
     return (
       <button
         type="button"
-        aria-label={token ? tr("mine.play") : tr("top.getStarted")}
+        aria-label={!token ? tr("top.getStarted") : own.playing ? tr("mine.pause") : tr("mine.play")}
         onClick={() => {
           if (!token) signIn();
+          else own.play();
         }}
         className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[#000d33] shadow-[0_2px_8px_rgb(0_0_0/0.35)] active:scale-95"
       >
-        <PlayFilled aria-hidden className="size-[45%] translate-x-[6%]" />
+        {token && own.playing ? <PauseFilled aria-hidden className="size-[45%]" /> : <PlayFilled aria-hidden className="size-[45%] translate-x-[6%]" />}
       </button>
     );
   if (pin)
