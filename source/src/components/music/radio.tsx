@@ -24,7 +24,6 @@ import {
   useLiveQueue,
 } from "@/components/music/live-api";
 import { cn } from "@/lib/format";
-import { CLEAR_GLASS } from "@/components/music/glass";
 
 /*
  * Kinsmusic radio: anyone can tap Play and hear the music on their own phone.
@@ -499,8 +498,8 @@ export function LiveStatus({ live = true, paused = false }: { live?: boolean; pa
 }
 
 /**
- * The mode toggle, top left of the player card, in place of the Live pill. The track is the clear liquid glass
- * (the same as the top row); the part that slides to the picked side is the Kinsppl secondary button (the lit pill, unchanged).
+ * The mode toggle, top left of the player card, in place of the Live pill. The track is the design system's liquid glass
+ * for things on top of a dark card (the glass pill, no light fill); the part that slides to the picked side is the Kinsppl secondary button (the lit pill, unchanged).
  * On Mine, the Live half goes quiet: grey dot with no glow (this phone is not following the show), still readable and still one tap away.
  * 30px tall (each half 26px, the size of the old Live pill; WCAG 2.2 asks for at least 24px). Both halves are the same width, so the thumb moves a fixed distance. The Live half keeps the status dot and word.
  */
@@ -511,7 +510,7 @@ export function ModeToggle({ live = true, paused = false }: { live?: boolean; pa
   const mine = mode === "mine";
   const seg = "relative z-10 flex h-[26px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] leading-[18px] font-semibold transition-colors duration-300";
   return (
-    <div role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className={cn("relative grid h-[30px] w-max shrink-0 grid-cols-2 items-center rounded-full p-[2px]", CLEAR_GLASS)}>
+    <div role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className="glass-pill small relative grid! h-[30px]! w-max shrink-0 cursor-default! grid-cols-2 gap-0! p-[2px]!">
       {/* The thumb: the secondary button itself, slides under the picked half. */}
       <span aria-hidden className={cn("lit-pill absolute! inset-y-[1px] start-[1px] h-auto! w-[calc(50%-1px)] p-0! transition-transform! duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none", mine && "translate-x-full rtl:-translate-x-full")} />
       <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, mine ? "text-white" : "text-[#1a1a1a]")}>
