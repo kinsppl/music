@@ -1,7 +1,7 @@
 "use client";
 import { T, tr, useLang } from "@/lib/i18n";
 
-import { HeroControl, useHostPin } from "@/components/music/admin-menu";
+import { HeroControl, UpdateLocation, useHostPin } from "@/components/music/admin-menu";
 import { MapPin, Navigation } from "lucide-react"; // no design-system pin or arrow icon yet
 import { BottomSheetTile, SheetClose, SheetFooter, SheetTitle } from "@/components/music/bottom-sheet";
 import { useMode } from "@/lib/mode";
@@ -107,7 +107,7 @@ function Card({
   // The place name opens a map sheet (the page stays open); Directions in the sheet hands off to the Maps app.
   // How fresh the shared place is, on its own line under the name. Guests and the host see it the same way.
   // While the host has Live paused, guests on Live see why it is quiet and what they can do; when it is live again, the place's own line is back.
-  const age = mode === "mine" ? null : queue?.playback?.paused_at && !admin ? <PausedNote /> : <PlaceAge at={live?.place ? live.place_updated_at : null} />;
+  const age = mode === "mine" ? null : admin ? <UpdateLocation /> : queue?.playback?.paused_at ? <PausedNote /> : <PlaceAge at={live?.place ? live.place_updated_at : null} />;
   const name = (tone: string) => (
     <BottomSheetTile
       label={tr("map.label", { place })}

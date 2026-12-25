@@ -615,8 +615,9 @@ export function LiveButton({ live = true }: { live?: boolean }) {useLang();
 /**
  * Play and pause: hear the live show on this phone (guests). Icon only, so the venue name keeps its room; the label is for screen readers.
  * It sticks out while off and stays pressed in while on (neu-key). Holding it for 0.7 s calls onHold (the host's way in).
+ * onPlay runs before the sound starts; when it returns true it has handled the tap (the paused sheet) and nothing plays.
  */
-export function ListenButton({ className, onHold }: { className?: string; onHold?: () => void }) {useLang();
+export function ListenButton({ className, onHold, onPlay }: { className?: string; onHold?: () => void; onPlay?: () => boolean }) {useLang();
   const { available, listening, toggle } = useRadio();
   const timer = useRef<number | null>(null);
   const held = useRef(false);
@@ -640,6 +641,7 @@ export function ListenButton({ className, onHold }: { className?: string; onHold
       onContextMenu={(e) => e.preventDefault()}
       onClick={() => {
         if (held.current) return;
+        if (!listening && onPlay?.()) return;
         toggle();
       }}
       data-on={listening || undefined}
