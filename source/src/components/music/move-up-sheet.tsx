@@ -1,5 +1,6 @@
 "use client";
 
+import { SheetTitle } from "@/components/music/bottom-sheet";
 import { T, tr , useLang } from "@/lib/i18n";
 import { useRef, useState } from "react";
 import { Verification } from "@/components/music/live-api";
@@ -41,7 +42,7 @@ export function MoveUpSheet({ title, signedIn, freeLeft, onMove, onPay, onSignUp
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <p className="text-[20px] leading-[26px] font-semibold text-ink"><T k="move.title" /></p>
+        <SheetTitle><T k="move.title" /></SheetTitle>
         <p className="mt-1 truncate text-[14px] leading-5 text-muted">{title}</p>
       </div>
       <div className="kp-card flex flex-col gap-2">

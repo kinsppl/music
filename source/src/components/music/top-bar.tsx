@@ -6,7 +6,7 @@ import { guestId, liveConfigured, musicApi, useGuestAccount } from "@/components
 import { HeartOutline } from "@/components/icons";
 import { cn } from "@/lib/format";
 import { useState, type ReactNode } from "react";
-import { BottomSheetTile } from "@/components/music/bottom-sheet";
+import { BottomSheetTile, SheetClose, SheetFooter, SheetTitle } from "@/components/music/bottom-sheet";
 import { QrButton } from "@/components/music/qr-sheet";
 import { LangButton } from "@/components/music/lang-sheet";
 import { RingButton } from "@/components/music/ring-button";
@@ -56,7 +56,7 @@ function Account() {
       className={TOP_CIRCLE}
       sheet={
         <div className="flex flex-col gap-3">
-          <p className="text-[20px] leading-[26px] font-semibold"><T k="top.menu" /></p>
+          <SheetTitle><T k="top.menu" /></SheetTitle>
           {/* This site first: Support us opens the about-and-donation sheet; the tabs switch the page. Plain rows, no tile: they are the main actions. */}
           <div className="flex flex-col gap-1">
             <button type="button" onClick={(e) => { close(e.currentTarget); window.dispatchEvent(new Event("kinsmusic:open-founder")); }} className={row}>
@@ -96,16 +96,14 @@ function Account() {
             </div>
           )}
           {/* Stays at the bottom of the sheet: Get started (guests) and Close, 12px apart, the same gap as the rest of the sheet. Close shuts it, like the X at the top. */}
-          <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 bg-gradient-to-t from-app via-app to-transparent px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+          <SheetFooter>
             {!signedIn && (
                 <RingButton onClick={() => { document.querySelector<HTMLDialogElement>("dialog[open]")?.close(); if (liveConfigured) signIn(); }} className="h-[54px]! w-full shrink-0 cursor-pointer text-[17px] font-semibold text-ink">
                   <T k="top.getStarted" />
                 </RingButton>
             )}
-            <button type="button" onClick={(e) => close(e.currentTarget)} className="b primary big w-full cursor-pointer gap-3">
-              <T k="common.close" />
-            </button>
-          </div>
+            <SheetClose />
+          </SheetFooter>
         </div>
       }
     >

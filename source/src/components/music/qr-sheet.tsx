@@ -1,10 +1,10 @@
 "use client";
 
-import { T, tr, useLang } from "@/lib/i18n";
+import { tr, useLang } from "@/lib/i18n";
 // The QR button beside the profile circle: opens a sheet with the site's QR code, so a friend can scan it.
 import { QrCode } from "lucide-react"; // no design-system icon for a QR code yet
-import { BottomSheetTile } from "@/components/music/bottom-sheet";
-import { GLASS, TOP_CIRCLE } from "@/components/music/glass";
+import { BottomSheetTile, SheetClose } from "@/components/music/bottom-sheet";
+import { TOP_CIRCLE } from "@/components/music/glass";
 import { useState } from "react";
 import { cn } from "@/lib/format";
 
@@ -151,9 +151,7 @@ function Codes() {useLang();
       </div>
       <p className="sr-only" aria-live="polite">{tr("qr.codeFor", { site: POSTERS[at].label })}</p>
       <div className="absolute inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-30">
-        <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} data-guide="close" className={cn(GLASS, "flex h-[54px] w-full cursor-pointer items-center justify-center rounded-full text-[17px] font-semibold active:scale-[0.98]")}>
-          <T k="common.close" />
-        </button>
+        <SheetClose />
       </div>
     </div>
   );

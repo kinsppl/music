@@ -10,13 +10,12 @@ import Image from "next/image";
 import { InstagramIcon } from "@/components/icons";
 import { ScrollChevron } from "@/components/music/scroll-chevron";
 import { Card } from "@/components/dashboard/ui";
-import { useSheetBack } from "@/components/music/bottom-sheet";
+import { useSheetBack, SheetTitle } from "@/components/music/bottom-sheet";
 import { DonateSheetContent } from "@/components/music/donate-sheet";
 import { RingButton } from "@/components/music/ring-button";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 // The same classes as page.tsx.
-const H2 = "text-[22px] leading-7 font-semibold tracking-[-0.02em] md:text-[26px] md:leading-8";
 const PHOTO_CARD = "@container relative overflow-hidden rounded-[26px] border-[3px] border-white bg-portrait shadow-[0_2px_12px_rgb(0_0_0/0.1)]";
 const PILL = "filter-pill lit-pill h-12 px-6 text-[16px] font-semibold w-full cursor-pointer gap-3";
 
@@ -69,7 +68,7 @@ function AboutStep({ onDonate }: { onDonate: () => void }) {
           <Image src="/music/founder-jaywhy.webp" alt={tr("founder.alt")} fill sizes="(min-width: 768px) 400px, 100vw" className="object-cover object-[50%_32%]" />
         </div>
         <Card>
-          <h2 className={H2}><T k="founder.hi" /></h2>
+          <SheetTitle><T k="founder.hi" /></SheetTitle>
           <p className="mt-3 text-[15px] leading-[22px] text-body">
             <T k="founder.dokkaebi" />
           </p>

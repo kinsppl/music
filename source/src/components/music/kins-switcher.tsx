@@ -9,7 +9,7 @@
 import { ChevronDown } from "lucide-react"; // no design-system chevron-down yet
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BottomSheetTile } from "@/components/music/bottom-sheet";
+import { BottomSheetTile, SheetClose, SheetTitle } from "@/components/music/bottom-sheet";
 import { CLEAR_GLASS } from "@/components/music/glass";
 import { cn } from "@/lib/format";
 import { T, tr, useLang } from "@/lib/i18n";
@@ -170,11 +170,10 @@ export function KinsSwitcher() {useLang();
 function SheetBody() {
   return (
     <div className="flex flex-col gap-4">
+      <SheetTitle><T k="kins.title" /></SheetTitle>
       <Grid />
       <div className="sticky bottom-0 z-10 -mx-4 px-4 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <button type="button" onClick={(e) => e.currentTarget.closest("dialog")?.close()} className="b primary big w-full cursor-pointer">
-          <T k="common.close" />
-        </button>
+        <SheetClose />
       </div>
     </div>
   );
