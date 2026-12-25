@@ -505,8 +505,9 @@ export function ModeToggle(props: { live?: boolean; paused?: boolean }) {
 }
 
 /**
- * Built like a real switch: a thin outline in the moving silver (the ring colours, as on the search bar), a dark inside, and a smaller button
- * that slides to the picked side. The outline says "this is a toggle"; the fill says which side is picked: white for Live, silver for Mine.
+ * Built like a real switch: a see-through glass track with the design system's lit glass edge (glass-pill), and a smaller button
+ * that slides to the picked side. The glass edge says "this is a toggle"; the fill says which side is picked: white for Live, the moving
+ * silver (the ring colours) for Mine, and back to white on Live.
  * Each half is as wide as its own word, so the toggle always fits beside the bunny; the button is measured from the picked half.
  */
 function ModeSwitch({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {useLang();
@@ -534,10 +535,9 @@ function ModeSwitch({ live = true, paused = false }: { live?: boolean; paused?: 
   const fill = "saturate-[2.2] [background:radial-gradient(ellipse_50%_90%_at_50%_50%,rgb(255_255_255/0.65)_45%,rgb(255_255_255/0)_100%),var(--ring)]";
   const slide = "transition-[left,width]! duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none!";
   return (
-    <div ref={track} role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className="relative flex h-8 w-max shrink-0 rounded-full px-[5px] [background:var(--ring)]">
-      <span aria-hidden data-inside className="absolute inset-[1.5px] rounded-full bg-[#0b1a45]" />
+    <div ref={track} role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className="glass-pill h-8! w-max gap-0! px-1! cursor-default! bg-white/[0.08]!">
       {thumb && (
-          <span aria-hidden data-thumb style={{ left: thumb.left, width: thumb.width }} className={cn("lit-pill shadow-none! absolute! inset-y-[5px] h-auto! p-0!", slide)}>
+          <span aria-hidden data-thumb style={{ left: thumb.left, width: thumb.width }} className={cn("lit-pill shadow-none! absolute! inset-y-1 h-auto! p-0!", slide)}>
             <span className={cn("absolute inset-0 rounded-full transition-opacity duration-300", fill, mine ? "opacity-100" : "opacity-0")} />
           </span>
       )}
