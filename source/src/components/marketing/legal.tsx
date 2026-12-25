@@ -44,7 +44,7 @@ export function LegalPage({
 export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-[20px] leading-7 font-semibold tracking-[-0.01em] text-black">{title}</h2>
+      <h2 className="text-[20px] leading-7 font-semibold tracking-[-0.01em] text-ink">{title}</h2>
       <div className="flex flex-col gap-3 text-[16px] leading-7 text-ink/80 [&_a]:font-medium [&_a]:text-accent [&_a:hover]:underline [&>ul]:flex [&>ul]:flex-col [&>ul]:gap-1.5 [&>ul>li]:ml-5 [&>ul>li]:list-disc">
         {children}
       </div>

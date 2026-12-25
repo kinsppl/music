@@ -77,7 +77,7 @@ export function SectionTabs({
         const selected = s.key === active;
         const cls = cn(
           "relative z-20 inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-2.5 text-[14px] leading-5 tracking-[-0.02em] sm:px-4 sm:text-[15px] whitespace-nowrap md:h-12 md:gap-2.5 md:px-5 md:text-[18px] md:leading-6",
-          "font-semibold text-black",
+          "font-semibold text-ink",
         );
         const content = (
           <>
@@ -87,7 +87,7 @@ export function SectionTabs({
           </>
         );
         return s.soon ? (
-          <span key={s.key} data-section={s.key} aria-disabled className={cn(cls, "cursor-default text-black/40 max-sm:hidden")}>
+          <span key={s.key} data-section={s.key} aria-disabled className={cn(cls, "cursor-default text-ink/40 max-sm:hidden")}>
             {content}
             <span className="sr-only">(coming soon)</span>
           </span>

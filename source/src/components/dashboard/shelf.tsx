@@ -28,7 +28,7 @@ export function Shelf({
             type="button"
             aria-label={`Show only ${title}`}
             onClick={onSeeAll}
-            className="grid size-8 shrink-0 place-items-center rounded-full bg-black/[0.06] text-black active:scale-95 md:size-9"
+            className="grid size-8 shrink-0 place-items-center rounded-full bg-black/[0.06] text-ink active:scale-95 md:size-9"
           >
             <ArrowRight className="size-6" aria-hidden />
           </button>
@@ -62,7 +62,7 @@ export function Tile({
       <div className="relative aspect-square overflow-hidden rounded-[24px] bg-portrait">
         <Image src={image} alt="" fill unoptimized sizes="270px" className="object-cover" />
         {badge ? (
-          <span className="absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1.5 text-[13px] leading-4 font-semibold text-black shadow-[0_1px_4px_rgb(0_0_0/0.12)] backdrop-blur-md">
+          <span className="absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1.5 text-[13px] leading-4 font-semibold text-ink shadow-[0_1px_4px_rgb(0_0_0/0.12)] backdrop-blur-md">
             {badge}
           </span>
         ) : null}

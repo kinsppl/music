@@ -11,7 +11,7 @@ import { cn } from "@/lib/format";
 const INITIAL: ContactState = { status: "idle" };
 
 const FIELD =
-  "w-full rounded-[16px] border border-black/[0.1] bg-white px-4 text-[16px] text-black outline-none placeholder:text-ink/40 focus:border-accent/60 md:text-[15px]";
+  "w-full rounded-[16px] border border-black/[0.1] bg-white px-4 text-[16px] text-ink outline-none placeholder:text-ink/40 focus:border-accent/60 md:text-[15px]";
 
 /** The /contact form. Messages go to CONTACT_WEBHOOK_URL (src/lib/contact.ts). */
 export function ContactForm() {
@@ -37,13 +37,13 @@ export function ContactForm() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-name`} className="text-[14px] font-semibold text-black">
+          <label htmlFor={`${id}-name`} className="text-[14px] font-semibold text-ink">
             Name <span className="font-normal text-ink/55">(optional)</span>
           </label>
           <input id={`${id}-name`} name="name" autoComplete="name" className={cn(FIELD, "h-12")} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-email`} className="text-[14px] font-semibold text-black">
+          <label htmlFor={`${id}-email`} className="text-[14px] font-semibold text-ink">
             Email
           </label>
           <input id={`${id}-email`} name="email" type="email" required autoComplete="email" className={cn(FIELD, "h-12")} />
@@ -51,7 +51,7 @@ export function ContactForm() {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-topic`} className="text-[14px] font-semibold text-black">
+        <label htmlFor={`${id}-topic`} className="text-[14px] font-semibold text-ink">
           Topic
         </label>
         <div className="relative">
@@ -65,7 +65,7 @@ export function ContactForm() {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-message`} className="text-[14px] font-semibold text-black">
+        <label htmlFor={`${id}-message`} className="text-[14px] font-semibold text-ink">
           Message
         </label>
         <textarea id={`${id}-message`} name="message" required rows={6} maxLength={4000} className={cn(FIELD, "resize-y py-3")} />

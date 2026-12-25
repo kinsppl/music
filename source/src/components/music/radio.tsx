@@ -9,6 +9,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -24,7 +25,7 @@ import {
   useLiveQueue,
 } from "@/components/music/live-api";
 import { cn } from "@/lib/format";
-import { CLEAR_GLASS } from "@/components/music/glass";
+import { useRing } from "@/components/music/ring-button";
 
 /*
  * Kinsmusic radio: anyone can tap Play and hear the music on their own phone.
@@ -498,27 +499,63 @@ export function LiveStatus({ live = true, paused = false }: { live?: boolean; pa
   );
 }
 
+/** The mode toggle, top left of the player card, in place of the Live pill. Hidden until the guest agrees. */
+export function ModeToggle(props: { live?: boolean; paused?: boolean }) {
+  return useConsent() === true ? <ModeSwitch {...props} /> : null;
+}
+
+/** How far (px) the Mine side's fill reaches under the end of the Live button. It fades in over that stretch, so there is no hard cut. */
+const TUCK = 20;
+
 /**
- * The mode toggle, top left of the player card, in place of the Live pill. The track is the clear liquid glass
- * (the same as the top row); the part that slides to the picked side is the Kinsppl secondary button (the lit pill, unchanged).
- * On Mine, the Live half goes quiet: grey dot with no glow (this phone is not following the show), still readable and still one tap away.
- * 30px tall (each half 26px, the size of the old Live pill; WCAG 2.2 asks for at least 24px). Both halves are the same width, so the thumb moves a fixed distance. The Live half keeps the status dot and word.
+ * Built like a real switch: a see-through glass track (the design system's glass-pill) and a smaller white button that slides to the picked side.
+ * - Live picked: the whole Mine side of the track is filled with the moving silver (the ring colours), edge to edge.
+ * - Mine picked: the white button covers Mine, the silver fades out, and Live is plain dark glass with a white word and a quiet dot.
+ * Each half is as wide as its own word, so the toggle always fits beside the bunny; the button is measured from the picked half.
  */
-export function ModeToggle({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {useLang();
-  const mode = useMode();
-  const agreed = useConsent();
-  if (agreed !== true) return null;
-  const mine = mode === "mine";
-  const seg = "relative z-10 flex h-[26px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] leading-[18px] font-semibold transition-colors duration-300";
+function ModeSwitch({ live = true, paused = false }: { live?: boolean; paused?: boolean }) {useLang();
+  const mine = useMode() === "mine";
+  const track = useRef<HTMLDivElement>(null);
+  useRing(track);
+  const [thumb, setThumb] = useState<{ left: number; width: number; sideLeft: number; sideWidth: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const measure = () => {
+      const on = el.querySelector<HTMLElement>('[aria-checked="true"]');
+      const first = el.querySelector<HTMLElement>("button");
+      if (!on || !first) return;
+      // The Mine side: from under the round end of the Live button to the end of the track.
+      const rtl = getComputedStyle(el).direction === "rtl";
+      const sideLeft = rtl ? 0 : first.offsetLeft + first.offsetWidth - TUCK;
+      const sideWidth = rtl ? first.offsetLeft + TUCK : el.clientWidth - sideLeft;
+      const next = { left: on.offsetLeft, width: on.offsetWidth, sideLeft, sideWidth };
+      setThumb((t) => (t && t.left === next.left && t.width === next.width && t.sideLeft === sideLeft && t.sideWidth === sideWidth ? t : next));
+    };
+    measure();
+    const sizes = new ResizeObserver(measure);
+    el.querySelectorAll("button").forEach((b) => sizes.observe(b));
+    return () => sizes.disconnect();
+  }, [mine]);
+  // The tap area is the full height of the track, though the button is smaller.
+  const seg = "relative z-10 flex h-8 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap px-2.5 text-[13px] leading-[18px] font-semibold transition-colors duration-300";
+  // The ring colours, a little stronger because the pill is small, with a soft light patch behind the word so it stays easy to read
+  // (navy on it measures 9 to 1 or better almost everywhere, while the colours move).
+  const fill = "saturate-[2.2] [background:radial-gradient(ellipse_50%_90%_at_50%_50%,rgb(255_255_255/0.65)_45%,rgb(255_255_255/0)_100%),var(--ring)]";
+  const slide = "transition-[left,width]! duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none!";
   return (
-    <div role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className={cn("relative grid h-[30px] w-max shrink-0 grid-cols-2 items-center rounded-full p-[2px]", CLEAR_GLASS)}>
-      {/* The thumb: the secondary button itself, slides under the picked half. */}
-      <span aria-hidden className={cn("lit-pill absolute! inset-y-[1px] start-[1px] h-auto! w-[calc(50%-1px)] p-0! transition-transform! duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none", mine && "translate-x-full rtl:-translate-x-full")} />
-      <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, mine ? "text-white" : "text-[#1a1a1a]")}>
+    <div ref={track} role="radiogroup" data-mode-toggle aria-label={tr("mode.label")} className="glass-pill h-8! w-max gap-0! px-1! cursor-default! bg-white/[0.08]!">
+      {thumb && (
+        <>
+          <span aria-hidden data-side style={{ left: thumb.sideLeft, width: thumb.sideWidth }} className={cn("absolute inset-y-0 rounded-e-full transition-opacity duration-300 [mask-image:linear-gradient(to_right,transparent,#000_20px)] rtl:[mask-image:linear-gradient(to_left,transparent,#000_20px)]", fill, mine ? "opacity-0" : "opacity-100")} />
+          <span aria-hidden data-thumb style={{ left: thumb.left, width: thumb.width }} className={cn("lit-pill shadow-none! absolute! inset-y-1 h-auto! p-0!", slide)} />
+        </>
+      )}
+      <button type="button" role="radio" aria-checked={!mine} onClick={() => setMode("live")} className={cn(seg, paused && "rtl:px-[4px]", mine ? "text-white" : "text-ink")}>
         <span aria-hidden className={cn("block size-[7px] rounded-full", mine ? "bg-white/50" : paused ? "bg-[#ffb020]" : live ? "bg-[#3d6fff] shadow-[0_0_6px_rgb(91_140_255/0.8)]" : "bg-current opacity-40")} />
         {paused ? tr("hero.paused") : live ? tr("hero.live") : tr("hero.offline")}
       </button>
-      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, mine ? "text-[#1a1a1a]" : "text-white")}>
+      <button type="button" role="radio" aria-checked={mine} onClick={() => setMode("mine")} className={cn(seg, paused && "rtl:px-[4px]", "text-ink")}>
         {tr("mode.mine")}
       </button>
     </div>

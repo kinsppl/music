@@ -10,7 +10,7 @@ export default function NotFound() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-app px-8 text-center">
       <span className="splash-logo mb-6 !size-24 !animate-none">
-        <LogoMark className="h-9 w-auto text-black" />
+        <LogoMark className="h-9 w-auto text-ink" />
       </span>
       <h1 className="text-section font-bold"><T k="nf.title" /></h1>
       <p className="mt-1 text-label text-ink/60">This page or Kinsperson may have moved.</p>
@@ -23,7 +23,7 @@ export default function NotFound() {
         </Link>
         <Link
           href="/"
-          className="button-light pressable flex h-[54px] items-center justify-center text-label font-medium text-black"
+          className="button-light pressable flex h-[54px] items-center justify-center text-label font-medium text-ink"
         >
           <T k="nf.home" />
         </Link>
