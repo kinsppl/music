@@ -145,7 +145,7 @@ function Face() {
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- a small static logo */}
       <img src="/preview/brand/kinsmusic-wordmark-pill.png" alt="Kinsmusic" width={111} height={27} className="h-[27px] w-auto max-[349px]:h-[22px] md:h-[30px]" />
-      <ChevronDown aria-hidden className="size-[18px] text-[#000d33]/70" strokeWidth={2.4} />
+      <ChevronDown aria-hidden className="size-[18px] text-logo" strokeWidth={2.4} />
     </>
   );
 }
