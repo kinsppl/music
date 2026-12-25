@@ -122,7 +122,7 @@ function safeReturn(env, value) {
   return u.href;
 }
 
-const PATHS = new Set(['/api/priority/checkout', '/api/extras/allowance', '/api/extras/notices', '/api/extras/notices/seen', '/api/ads/ticket']);
+const PATHS = new Set(['/api/priority/checkout', '/api/extras/allowance', '/api/extras/notices', '/api/extras/notices/seen', '/api/extras/receipts', '/api/ads/ticket']);
 
 export async function extrasRoute(request, env, fetcher, respond) {
   const path = new URL(request.url).pathname;
@@ -143,6 +143,8 @@ export async function extrasRoute(request, env, fetcher, respond) {
       return respond(await rpc(env, fetcher, 'extras_allowance', { p_user: user }));
     }
     if (path === '/api/extras/notices') return respond({ notices: await rpc(env, fetcher, 'extras_notices', { p_device: device, p_user: user }) });
+    // Receipts: this phone's (or account's) songs, and what each extra cost.
+    if (path === '/api/extras/receipts') return respond({ receipts: await rpc(env, fetcher, 'guest_receipts', { p_device: device, p_user: user }) });
     if (path === '/api/extras/notices/seen') {
       const ids = Array.isArray(b.ids) ? b.ids.filter(x => UUID.test(x)).slice(0, 20) : [];
       await rpc(env, fetcher, 'extras_seen', { p_device: device, p_user: user, p_ids: ids });

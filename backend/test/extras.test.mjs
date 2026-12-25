@@ -121,3 +121,12 @@ test('a late voice message for a song that is not yours (or not waiting) is refu
   const r=await createWorker(fetcher).fetch(post('/api/sessions/test-open/requests/'+REQ+'/note',{token:'t',guest_id:GUEST,note:'Hi'}),env);
   assert.equal(r.status,409);
 });
+
+test('receipts are read for this phone, and for the account when signed in',async()=>{
+  const seen=[];const list=[{id:REQ,title:'Song',created_at:'2026-12-24T20:00:00Z',voice:true,extras:[{kind:'move_up',method:'paid',status:'captured'}]}];
+  const {fetcher}=fake({rpc:{guest_receipts:b=>{seen.push(b);return list;}}});const w=createWorker(fetcher);
+  const a=await w.fetch(post('/api/extras/receipts',{guest_id:GUEST}),env);assert.equal(a.status,200);assert.deepEqual((await a.json()).receipts,list);
+  await w.fetch(post('/api/extras/receipts',{guest_id:GUEST},{authorization:'Bearer x'}),env);
+  assert.equal(seen[0].p_user,null);assert.match(seen[0].p_device,/^[0-9a-f]{64}$/);assert.equal(seen[1].p_user,'99999999-8888-4777-8666-555555555555');
+  assert.equal((await w.fetch(post('/api/extras/receipts',{guest_id:'nope'}),env)).status,400);
+});

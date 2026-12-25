@@ -12,6 +12,7 @@ import { LangButton } from "@/components/music/lang-sheet";
 import { RingButton } from "@/components/music/ring-button";
 import { useTabs } from "@/components/music/tabs-context";
 import { TOP_CIRCLE } from "@/components/music/glass";
+import { ReceiptsRow } from "@/components/music/receipts";
 import { KinsSwitcher } from "@/components/music/kins-switcher";
 
 /*
@@ -72,6 +73,7 @@ function Account() {
                 </button>
               );
             })}
+            {liveConfigured && <ReceiptsRow className={row} />}
           </div>
           {signedIn ? (
             <>
