@@ -100,7 +100,9 @@ export function LiveSearchSheet() {
   }, []);
   // A frosted bar behind the buttons: a full-width blurred rectangle, so the queue shows softly through it.
   return (
-    <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-white/60 bg-[rgb(242_242_247/0.72)] pt-2 pb-[max(8px,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgb(0_13_51/0.08)] backdrop-blur-md">
+    <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-white/60 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgb(0_13_51/0.08)]">
+      {/* The frosted fill is its own layer: a blur on the bar itself would stop the floating glass circle above it from blurring the page. */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[rgb(242_242_247/0.72)] backdrop-blur-md" />
       {/* The page's scroll button, floating above this bar on the right. */}
       <div className="pointer-events-none absolute end-0 bottom-full start-0 mx-auto flex w-full max-w-[430px] justify-end pr-[max(1rem,env(safe-area-inset-right))] pb-3 ps-4 md:max-w-[1080px] land:max-w-[calc(1080px+2rem)]">
         <ScrollChevron scope="page" className="pointer-events-auto" />
