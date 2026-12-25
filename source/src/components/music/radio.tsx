@@ -142,6 +142,12 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
   const player = useRef<YTPlayer | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
   const loaded = useRef<string | null>(null);
+  /** What is still to come for the song that is on (its start after a voice message, the "tap the video" tip). It belongs to that song: news in the queue must not cancel it. */
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const clearTimers = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  }, []);
 
   const current =
     queue?.songs.find((s) => s.status === "playing" && s.started_at) ?? null;
@@ -169,7 +175,9 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
   useEffect(() => {
     const req = queue?.songs.find((s) => s.status === "queued");
     const next = req ?? queue?.defaults?.[0];
-    upNext.current = next && next.video_id && !next.public_note?.trim() ? next.video_id : null;
+    // After every 2 songs the voice ad comes first: wait for the server then, so the next song never starts just to be cut off.
+    const adNext = (queue?.songs_since_ad ?? 0) >= 2;
+    upNext.current = !adNext && next && next.video_id && !next.public_note?.trim() ? next.video_id : null;
   }, [queue]);
 
   // While listening: get the next voice messages ready ahead of time (the server makes the voice, this phone keeps a copy).
@@ -215,6 +223,7 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
 
   const stop = useCallback(() => {
     loaded.current = null;
+    clearTimers();
     try {
       player.current?.stopVideo();
     } catch {}
@@ -222,7 +231,7 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
     window.speechSynthesis?.cancel();
     setHint("");
     setListening(false);
-  }, []);
+  }, [clearTimers]);
 
   const start = useCallback(() => {
     // Phones only allow sound that starts from a tap, so the voice and the audio player are
@@ -286,8 +295,8 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
   useEffect(() => {
     if (!listening || !ready || !player.current) return;
     const p = player.current;
-    const timers: ReturnType<typeof setTimeout>[] = [];
     if (paused) {
+      clearTimers();
       try {
         p.pauseVideo();
       } catch {}
@@ -299,6 +308,7 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
     }
     if (!current) {
       if (loaded.current) {
+        clearTimers();
         loaded.current = null;
         try {
           p.stopVideo();
@@ -310,6 +320,7 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
     const key = current.id + current.started_at;
     if (loaded.current === key) return;
     loaded.current = key;
+    clearTimers();
     // Already started this song the moment the last one ended: keep it going, no restart.
     // The stay-in-step check below fixes any small difference with everyone else.
     if (early.current && early.current === current.video_id && !current.public_note?.trim()) {
@@ -349,8 +360,8 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
         void bed.play().catch(() => {});
       }
       void voice.play().catch(() => setHint(tr("radio.tapAgain")));
-      timers.push(setTimeout(fadeOut, Math.max(0, (15 - offset) * 1000)));
-      timers.push(setTimeout(() => bed.pause(), Math.max(0, (17 - offset) * 1000)));
+      timers.current.push(setTimeout(fadeOut, Math.max(0, (15 - offset) * 1000)));
+      timers.current.push(setTimeout(() => bed.pause(), Math.max(0, (17 - offset) * 1000)));
       return;
     }
 
@@ -395,7 +406,7 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
       said.onended = () => notePlayed(id);
       said.onerror = fallback;
       void said.play().catch(fallback);
-      timers.push(
+      timers.current.push(
         setTimeout(
           () => p.loadVideoById({ videoId: video }),
           Math.max(0, (pad - offset) * 1000),
@@ -408,7 +419,7 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
       });
     }
     // If the sound hasn't started a few seconds in, the phone is waiting for one tap on the video.
-    timers.push(
+    timers.current.push(
       setTimeout(
         () => {
           try {
@@ -419,8 +430,7 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
         Math.max(0, (pad - offset) * 1000) + 3500,
       ),
     );
-    return () => timers.forEach(clearTimeout);
-  }, [listening, ready, current, paused]);
+  }, [listening, ready, current, paused, clearTimers]);
 
   // Stay in step: every 10 seconds, if this phone has drifted more than 4 seconds, jump back in line.
   useEffect(() => {
@@ -459,12 +469,13 @@ function LiveRadio({ children }: { children: ReactNode }) {useLang();
 
   useEffect(
     () => () => {
+      clearTimers();
       try {
         player.current?.destroy();
       } catch {}
       player.current = null;
     },
-    [],
+    [clearTimers],
   );
 
   const toggle = useCallback(
