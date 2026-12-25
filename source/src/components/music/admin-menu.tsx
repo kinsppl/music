@@ -175,7 +175,7 @@ function PausedSheet({ opener, paused }: { opener: Ref<HTMLButtonElement>; pause
           {/* eslint-disable-next-line @next/next/no-img-element -- animated bunny */}
           <img src="/music/dj-bunny-cut.webp" alt="" className="-mt-1 h-auto w-[150px] [@media(max-height:500px)]:w-[84px]" />
           <SheetTitle className="text-white">{tr("paused.title")}</SheetTitle>
-          {!token && <p className="-mt-2 text-[15px] leading-[22px] text-white/70">{tr("paused.free")}</p>}
+          <p className="-mt-2 text-[15px] leading-[22px] text-white/70">{tr(token ? "paused.own" : "paused.free")}</p>
           {/* One under the other; side by side on a phone held sideways, so the words above stay in view. */}
           <div className="grid w-full gap-3 [@media(max-height:500px)]:grid-cols-2">
             {/* Mine first, so a guest is already in their own queue when they come back from signing up. */}
@@ -187,7 +187,7 @@ function PausedSheet({ opener, paused }: { opener: Ref<HTMLButtonElement>; pause
               }}
               className="h-[53px]! w-full min-w-0 cursor-pointer text-[16px] font-semibold text-ink"
             >
-              {tr("paused.start")}
+              {tr(token ? "paused.open" : "paused.start")}
             </RingButton>
             <SheetClose navy />
           </div>

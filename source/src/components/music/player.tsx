@@ -88,7 +88,7 @@ const ALL_SONGS = [...QUEUE, ...MORE_SONGS];
 /** The words each tag shows (the tags themselves stay English: they are names in the code). */
 const TAG_TEXT = { Playing: "tag.playing", "Your Request": "tag.yourSong", "New request": "tag.newRequest", Requested: "tag.added", Auto: "tag.auto", Played: "st.played" } as const;
 
-/** Songs the public added: the bunny's pink (a white card with a pink edge while waiting, filled while playing; the edge is 4.4:1 on the page and 4.9:1 on the card). Our auto songs and the ad spot stay blue. White on it: 4.9:1. */
+/** Songs the public added: the bunny's pink (soft while waiting, filled while playing: 3.2:1 between the two; the small gray text on the soft pink is #4a4a4a, 5.7:1). Our auto songs and the ad spot stay blue. White on it: 4.9:1. */
 const PUBLIC = "#c2416e";
 
 const PILL_STYLE: Record<Song["tag"], string> = {
@@ -1034,20 +1034,20 @@ function SongTile({ song, order, current = false, playsAt = null, history = fals
       <span data-step data-tone={pub ? "public" : undefined} className={cn("relative z-10 mt-7 grid size-6 shrink-0 place-items-center rounded-full border-2 text-[11px] leading-none font-semibold tabular-nums", pub ? "border-[#c2416e]" : "border-accent", history || current ? (pub ? "bg-[#c2416e] text-white" : "bg-accent text-white") : pub ? "bg-white text-[#c2416e]" : "bg-white text-accent")}>
         {order + 1}
       </span>
-      <div className={cn("card relative flex min-w-0 flex-1 flex-col gap-3 p-3", current && (pub ? "bg-[#c2416e]! text-white" : "bg-accent! text-white"), !current && pub && "outline-2 -outline-offset-2 outline-[#c2416e]", auto && "bg-accent-soft!")}>
+      <div className={cn("card relative flex min-w-0 flex-1 flex-col gap-3 p-3", current && (pub ? "bg-[#c2416e]! text-white" : "bg-accent! text-white"), !current && pub && "bg-[#f7c1d3]!", auto && "bg-accent-soft!")}>
       {song.admin && <SongMenu kind={song.admin.kind} id={song.admin.id} title={song.title} onDark={current} />}
       {/* YouTube's own "Up next" layout: the wide video picture on the left, the title (up to 2 lines) and channel beside it. Tapping it opens the song's details. */}
       <BottomSheetTile photo label={`${song.title}. Opens the song details`} className="flex w-full cursor-pointer items-start gap-3 text-start" sheet={<SongDetails song={song} playsAt={playsAt} label={label} status={status} actions={showExtras} />}>
         <VideoThumb cover={song.cover} seconds={song.seconds} progress={current ? song.progress : undefined} dim={auto} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <MarqueeTitle className={cn("text-[15px] leading-5 font-semibold", host && "mr-7 rtl:mr-0 rtl:ml-7", current && "text-white")}>{song.title}</MarqueeTitle>
-          <span className={cn("block truncate text-[13px] leading-4", current ? (pub ? "text-white" : "text-white/75") : "text-muted")}>{song.artist}</span>
+          <span className={cn("block truncate text-[13px] leading-4", current ? (pub ? "text-white" : "text-white/75") : pub ? "text-[#4a4a4a]" : "text-muted")}>{song.artist}</span>
           <span className="mt-0.5 flex items-center justify-between gap-2">
             {/* The status as a pill: Playing and a new request stand out, the rest are quieter. */}
-            <span className={cn("flex min-w-0 items-center gap-1.5 truncate rounded-full px-2 py-0.5 text-[11px] leading-4 font-semibold tracking-[0.04em] uppercase", PILL_STYLE[status], current && pub && "text-[#993556]!")}>
+            <span className={cn("flex min-w-0 items-center gap-1.5 truncate rounded-full px-2 py-0.5 text-[11px] leading-4 font-semibold tracking-[0.04em] uppercase", PILL_STYLE[status], current && pub && "text-[#993556]!", !current && pub && "bg-white!")}>
               {label}
             </span>
-            {time !== null && <span className={cn("shrink-0 text-[13px] leading-4 tabular-nums", current ? "text-white/75" : "text-muted")}>{time}</span>}
+            {time !== null && <span className={cn("shrink-0 text-[13px] leading-4 tabular-nums", current ? "text-white/75" : pub ? "text-[#4a4a4a]" : "text-muted")}>{time}</span>}
             {/* The song playing now: the moving bars at the bottom right, where waiting songs show their time (they stop while the room is paused). */}
             {current && !song.paused && <span className="shrink-0 text-white"><MiniBars /></span>}
           </span>
