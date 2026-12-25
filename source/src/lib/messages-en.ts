@@ -28,7 +28,7 @@ export const EN = {
  "lang.title": "Language",
  "hero.live": "Live",
  "hero.admin": "Admin",
- "hero.pausedNote": "Host paused. Press {mine}.",
+ "hero.pausedNote": "Host paused. Tap {mine}.",
  "mode.label": "Player mode",
  "listen.start": "Listen on this phone",
  "kins.title": "Kinsppl products",
