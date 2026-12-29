@@ -47,9 +47,9 @@ jobs:
           # three settings are set here for both addresses instead of copied from the old version.
           site={"ALLOWED_ORIGINS":"https://music.kinsppl.com,https://kinsppl.github.io","TURNSTILE_HOSTNAME":"music.kinsppl.com,kinsppl.github.io","PUBLIC_SITE_URL":"https://music.kinsppl.com/"}
           bindings=[{"name":n,"type":"inherit","version_id":source} for n in sorted(required) if n not in site]+[{"name":n,"type":"plain_text","text":v} for n,v in site.items()]+[{"name":"AI","type":"ai"}]
-          # Secrets added later in the Cloudflare dashboard (ADMIN_PASSWORD): carry each one over from the
+          # Secrets added later in the Cloudflare dashboard (ADMIN_PASSWORD, CAPE_BOT_TOKEN): carry each one over from the
           # newest version that has it, so a new upload never drops it.
-          optional=["ADMIN_PASSWORD"]
+          optional=["ADMIN_PASSWORD","CAPE_BOT_TOKEN"]
           listing=call(base+"?per_page=30")
           items=listing.get("items",listing) if isinstance(listing,dict) else listing
           for name in optional:
