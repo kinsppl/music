@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PrivacyChoices } from "@/components/music/consent";
-import { ADDRESS, EFFECTIVE, EMAIL, LegalPage, OPERATOR } from "@/components/music/legal-page";
+import { ADDRESS, EMAIL, LegalPage, OPERATOR } from "@/components/music/legal-page";
 
 export const metadata: Metadata = { title: "Privacy Policy · Kinsmusic" };
 
@@ -11,10 +11,11 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      effective={EFFECTIVE}
+      effective="December 29, 2026"
       summary={[
         "We use YouTube to find and play songs, so YouTube and Google get some information when music plays.",
         "We keep your song requests and messages only to run the queue and stop abuse.",
+        "After you agree, we count visits and what people use, to see how Kinsmusic is doing. You can turn this off.",
         "We never sell your information.",
         "Payments go through Stripe. We never see your card number.",
         "You can withdraw your agreement or ask us to delete your information at any time.",
@@ -28,7 +29,8 @@ export default function PrivacyPage() {
           body: [
             "Depending on the features you use, we may process information you provide, such as song requests, messages, contact details and account details; and technical information such as IP address, browser, device, timestamps, browser storage and security logs. We collect only information reasonably needed for the stated purposes.",
             "If you sign in with Google, we receive your name, email address and profile picture from Google to create your account. When you pay for an optional feature, our payment provider, Stripe, sends us the transaction identifier, amount, status and refunds. Payment card and bank details are entered directly with Stripe; we never ask for them in song requests or messages.",
-            "Your browser keeps a few small records on this site only: a random guest number, which requests are yours, and whether you agreed to this policy. They are not used to track you on other sites.",
+            "Your browser keeps a few small records on this site only: a random guest number, which requests are yours, whether you agreed to this policy, and a random visit number. They are not used to track you on other sites.",
+            "Counting visits: after you agree to this policy, we count your visit to see how many people come, where they found us and which features they use. For each visit we keep the time, your city, province or state, and country, the website you came from, the random visit number, and whether you pressed Play, searched, requested a song, added a voice message or opened the payment page. We also see your type of device. These records do not contain your name, your IP address, your songs or your messages, and we do not use them for ads. We do not count visits that appear to come from Quebec, the European Union, the European Economic Area, the United Kingdom or Switzerland.",
             "If host registration is introduced, we may collect identity and contact details, municipal permit information, agreement acceptance, operating session details and location information.",
           ],
         },
@@ -51,20 +53,20 @@ export default function PrivacyPage() {
         {
           heading: "4. Sharing and service providers",
           body: [
-            "Access is limited to authorized personnel and service providers who need information for their assigned functions: GitHub Pages (website hosting), Cloudflare (server, spam checks and the voice that reads messages aloud), Supabase (database and sign-in), Stripe (payments), Google and YouTube (sign-in, music search and playback), and a team messaging app used to review requests. We may disclose information where required by law or to address fraud, safety or legal claims.",
+            "Access is limited to authorized personnel and service providers who need information for their assigned functions: GitHub Pages (website hosting), Cloudflare (server, spam checks, visit records and the voice that reads messages aloud), Supabase (database and sign-in), Stripe (payments), Google and YouTube (sign-in, music search and playback), and Telegram, a messaging app used to review requests and to receive visit counts. We may disclose information where required by law or to address fraud, safety or legal claims.",
             "We do not sell personal information. Third-party services operate under their own privacy terms. Information may be processed outside Canada and subject to local laws.",
           ],
         },
         {
           heading: "5. Consent, cookies and location",
           body: [
-            "We ask you to agree to this policy before you use Kinsmusic features, such as requesting a song or starting playback. Optional data collection, including precise location and nonessential tracking, requires separate notice and consent. You may decline optional permissions or withdraw consent, subject to legal and contractual limits; some features may then be unavailable. Browser settings may limit cookies, but embedded playback may be affected.",
+            "We ask you to agree to this policy before you use Kinsmusic features, such as requesting a song or starting playback. Optional data collection, including precise location and nonessential tracking, requires separate notice and consent. Counting visits, described in section 1, starts only after you agree to this policy. You can stop it at any time under Your privacy choices below and keep using every feature. You may decline optional permissions or withdraw consent, subject to legal and contractual limits; some features may then be unavailable. Browser settings may limit cookies, but embedded playback may be affected.",
           ],
         },
         {
           heading: "6. Retention and deletion",
           body: [
-            "We retain personal information only as needed for the purposes described, legal obligations and dispute resolution. YouTube API data is refreshed or deleted as YouTube's policies require. If authorized access is revoked or deletion is requested, applicable data is deleted within the required period. Requests to delete other personal information are handled subject to lawful retention requirements. Backup copies are restricted and removed through the backup lifecycle.",
+            "We retain personal information only as needed for the purposes described, legal obligations and dispute resolution. YouTube API data is refreshed or deleted as YouTube's policies require. If authorized access is revoked or deletion is requested, applicable data is deleted within the required period. Requests to delete other personal information are handled subject to lawful retention requirements. Visit records are deleted after 90 days, and the random visit number one year after your last visit. Visit messages in our Telegram chat stay until we delete them. Backup copies are restricted and removed through the backup lifecycle.",
           ],
         },
         {

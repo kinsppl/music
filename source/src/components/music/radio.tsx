@@ -3,6 +3,7 @@ import { setMode, useMode } from "@/lib/mode";
 import { tr , useLang } from "@/lib/i18n";
 
 import { askForConsent, hasConsent, useConsent } from "@/components/music/consent";
+import { countStep } from "@/lib/visits";
 import {
   createContext,
   useCallback,
@@ -653,6 +654,7 @@ export function ListenButton({ className, onHold, onPlay }: { className?: string
       onClick={() => {
         if (held.current) return;
         if (!listening && onPlay?.()) return;
+        if (!listening && hasConsent()) countStep("play");
         toggle();
       }}
       data-on={listening || undefined}
