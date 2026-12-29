@@ -3,13 +3,16 @@ import { tr , useLang } from "@/lib/i18n";
 import {useEffect,useRef,useState} from "react";
 import { hasConsent } from "@/components/music/consent";
 import { cleanTitle } from "@/lib/format";
+import { countStep } from "@/lib/visits";
 const API=process.env.NEXT_PUBLIC_MUSIC_API_URL||"";
 const SUPABASE=process.env.NEXT_PUBLIC_SUPABASE_URL||"";
 const ANON=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"";
 const SITE=process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY||"";
 export const liveConfigured=Boolean(API);
 export function sessionSlug(){return new URLSearchParams(location.search).get("session")||process.env.NEXT_PUBLIC_MUSIC_SESSION||"mel-lastman-square";}
-export async function musicApi(path:string,body?:unknown,token?:string){if(!API)throw new Error("Music service not configured");const r=await fetch(API+path,body?{method:"POST",headers:{"content-type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:JSON.stringify(body)}:/* Never wait forever for an answer: a phone that lost its signal for a moment would stop asking. */{signal:AbortSignal.timeout?.(8000)});const d=await r.json();if(!r.ok)throw new Error(d.error||"Service unavailable");return cleanTitles(d);}
+export async function musicApi(path:string,body?:unknown,token?:string){if(!API)throw new Error("Music service not configured");const r=await fetch(API+path,body?{method:"POST",headers:{"content-type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:JSON.stringify(body)}:/* Never wait forever for an answer: a phone that lost its signal for a moment would stop asking. */{signal:AbortSignal.timeout?.(8000)});const d=await r.json();if(!r.ok)throw new Error(d.error||"Service unavailable");if(body)countApi(path,body as Record<string,unknown>);return cleanTitles(d);}
+/** Which of the counted steps a successful call was (for the Telegram summaries). A move up uses the requests address too, but is not a new request. */
+function countApi(path:string,body:Record<string,unknown>){if(path==="/api/music/search")countStep("search");else if(path==="/api/donations/checkout")countStep("support");else if(/\/requests$/.test(path)&&!body.priority_id){countStep("request");if(body.note)countStep("voice");}else if(/\/requests\/[^/]+\/note$/.test(path))countStep("voice");}
 /** Song titles from YouTube, shown without "(Official Music Video)", "[Lyrics]", @handles and the like. */
 function cleanTitles<T>(v:T):T{if(Array.isArray(v))return v.map(cleanTitles) as T;if(v&&typeof v==="object"){const src=v as Record<string,unknown>;const o:Record<string,unknown>={};for(const k in src){const x=src[k];o[k]=k==="title"&&typeof x==="string"&&("video_id" in src||"channel_title" in src)?cleanTitle(x):cleanTitles(x);}return o as T;}return v;}
 type Turnstile={render:(el:HTMLElement,options:Record<string,unknown>)=>string;remove:(id:string)=>void;reset:(id:string)=>void};

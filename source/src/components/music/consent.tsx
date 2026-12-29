@@ -13,9 +13,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BottomSheetTile, SheetTitle } from "@/components/music/bottom-sheet";
 import { RingButton } from "@/components/music/ring-button";
+import { setVisitsOff, startVisits, visitsOff } from "@/lib/visits";
 
 /** Change a version (to the new effective date) when a policy changes in a way that needs a new yes. */
-export const PRIVACY_VERSION = "2026-12-21";
+export const PRIVACY_VERSION = "2026-12-29";
 export const TERMS_VERSION = "2026-12-21";
 const KEY = "kinsmusic_consent";
 const EVENT = "kinsmusic:consent";
@@ -53,6 +54,7 @@ export function acceptConsent() {
 export function withdrawConsent() {
   try {
     localStorage.removeItem(KEY);
+    localStorage.removeItem("visit_music");
     sessionStorage.removeItem(VISIT);
   } catch {}
   window.dispatchEvent(new Event(EVENT));
@@ -124,12 +126,18 @@ export function ConsentLine({ className }: { className?: string }) {useLang();
 
 /** For the privacy page: shows whether this browser has agreed, and lets the guest withdraw. */
 export function PrivacyChoices() {useLang();
+  const [off, setOff] = useState(false);
+  useEffect(() => setOff(visitsOff()), []);
   return (
     <div className="flex flex-col gap-3">
       <p className="text-[15px] leading-[22px] text-body"><T k="consent.withdraw" /></p>
       <a href="mailto:jaywhyk@gmail.com?subject=Kinsmusic%20privacy%20request" className="filter-pill lit-pill h-12 px-6 text-[16px] font-semibold w-full cursor-pointer gap-3">
         <T k="consent.ask" />
       </a>
+      <button type="button" onClick={() => { setVisitsOff(!off); setOff(!off); }} className="filter-pill lit-pill h-12 px-6 text-[16px] font-semibold w-full cursor-pointer gap-3">
+        {off ? "Count my visits" : "Stop counting my visits"}
+      </button>
+      <p role="status" className="text-[14px] leading-5 text-muted">{off ? "Your visits are not counted in this browser." : ""}</p>
     </div>
   );
 }
@@ -154,6 +162,7 @@ export function ConsentGate() {
   };
   useEffect(() => {
     if (agreed === false) show();
+    if (agreed) startVisits();
   }, [agreed]);
   useEffect(() => {
     const onAsk = () => {
