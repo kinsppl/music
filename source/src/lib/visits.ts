@@ -1,6 +1,6 @@
-// Counts visits for the Telegram summaries (the kinsppl/data service). Nothing is loaded, saved or sent before the
+// Counts visits for the Telegram summaries (kinsppl-server, repo kinsppl/data). Nothing is loaded, saved or sent before the
 // guest agrees to the Privacy Policy. Never sends names, song titles or messages: only which kind of step was done.
-const DATA = process.env.NEXT_PUBLIC_VISITS_URL || "https://data.kinsppl.workers.dev";
+const DATA = process.env.NEXT_PUBLIC_VISITS_URL || "https://kinsppl-server.kinsppl.workers.dev";
 const KEY = "visit_music"; // written by v.js
 const OFF = "visit_off";
 
