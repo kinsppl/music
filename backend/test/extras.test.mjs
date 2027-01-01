@@ -121,3 +121,20 @@ test('a late voice message for a song that is not yours (or not waiting) is refu
   const r=await createWorker(fetcher).fetch(post('/api/sessions/test-open/requests/'+REQ+'/note',{token:'t',guest_id:GUEST,note:'Hi'}),env);
   assert.equal(r.status,409);
 });
+
+test('a robot cannot open the $1 page, a person can',async()=>{
+  const body={guest_id:GUEST,priority_id:REQ,return_url:'https://example.com/'};
+  const site={...env,ALLOWED_ORIGINS:'https://example.com'};
+  let opened=0,good=false;
+  const fetcher=async(u)=>{const s=String(u);
+    if(s.includes('siteverify'))return Response.json({success:good});
+    if(s.includes('checkout/sessions')){opened++;return Response.json({id:'cs_test_abcdefgh',url:'https://stripe.example/'});}
+    return Response.json(null);};
+  const ask=b=>createWorker(fetcher).fetch(post('/api/priority/checkout',b,{origin:'https://example.com'}),site);
+  assert.equal((await ask(body)).status,403);
+  assert.equal((await ask({...body,token:'bad'})).status,403);
+  assert.equal(opened,0);
+  good=true;
+  assert.equal((await ask({...body,token:'good'})).status,200);
+  assert.equal(opened,1);
+});

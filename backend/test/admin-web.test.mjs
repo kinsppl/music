@@ -127,3 +127,12 @@ test('a hidden auto song can be deleted for good', async () => {
   assert.equal(r.status, 200);
   assert.deepEqual(calls.find(([n]) => n === 'admin_delete_default')[1], {p_id: 7});
 });
+test('each try is counted first, and only the right password is taken off the count', async () => {
+  const names = c => c.map(([n]) => n).filter(n => n?.startsWith('admin_password'));
+  const wrong = fake(), right = fake();
+  await adminWebRoute(req({password: 'nope', action: 'remove', id: RID, slug: 'mel-lastman-square'}), env, wrong.f, respond);
+  await adminWebRoute(req({password: 'secret-pass', action: 'remove', id: RID, slug: 'mel-lastman-square'}), env, right.f, respond);
+  assert.deepEqual(names(wrong.calls), ['admin_password_check']);
+  assert.deepEqual(names(right.calls), ['admin_password_check', 'admin_password_ok']);
+  assert.equal(right.calls[0][1].p_failed, true);
+});
