@@ -136,3 +136,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/song-checks.sql
           psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/test-song-checks.sql | tee /tmp/songs.txt
           grep -q "SONG CHECK TESTS RAN" /tmp/songs.txt
+          psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/stop-robots.sql
+          psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/stop-robots.sql
+          psql -v ON_ERROR_STOP=1 -d extras_test -f supabase/test-stop-robots.sql | tee /tmp/robots.txt
+          grep -q "STOP ROBOTS TESTS RAN" /tmp/robots.txt

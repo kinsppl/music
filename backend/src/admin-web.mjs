@@ -1,6 +1,6 @@
 // Owner controls on the website, behind a password only the owner knows.
 // The password lives only in the Worker secret ADMIN_PASSWORD; phones never see it. Wrong tries are
-// limited to 5 in 15 minutes per connection (kinsmusic.admin_password_check).
+// limited to 5 in 15 minutes per connection, and 20 in an hour from everyone (supabase/stop-robots.sql).
 //   POST /api/admin/action {password, slug, action:'remove'|'archive'|'restore', id}
 //     remove  — a guest's waiting request (id = request uuid)
 //     archive — take an auto song out of the auto playlist (id = 'default-N')
@@ -94,11 +94,10 @@ export async function adminWebRoute(request, env, fetcher, respond) {
   if (!['remove', 'archive', 'restore', 'skip', 'pause', 'resume', 'erase', 'location', 'requeue', 'add_default', 'purge'].includes(action)) return respond({error: 'Invalid action'}, 400);
   const key = hex(await sha('admin:' + (request.headers.get('cf-connecting-ip') || 'unknown'))).slice(0, 32);
   try {
-    if (!(await d.rpc('admin_password_check', {p_key: key, p_failed: false}))) return respond({error: 'Too many wrong tries. Wait 15 minutes, then try again.'}, 429);
-    if (!password || !(await same(password, env.ADMIN_PASSWORD))) {
-      const allowed = await d.rpc('admin_password_check', {p_key: key, p_failed: true});
-      return respond({error: allowed ? 'Wrong password' : 'Too many wrong tries. Wait 15 minutes, then try again.'}, allowed ? 401 : 429);
-    }
+    // Counted before it is checked, so many guesses at the same moment can't slip through together.
+    if (!(await d.rpc('admin_password_check', {p_key: key, p_failed: true}))) return respond({error: 'Too many wrong tries. Please try again later.'}, 429);
+    if (!password || !(await same(password, env.ADMIN_PASSWORD))) return respond({error: 'Wrong password'}, 401);
+    await d.rpc('admin_password_ok', {p_key: key});   // the right password: not a wrong try after all
     if (action === 'pause' || action === 'resume') {
       if (!slugPattern.test(slug)) return respond({error: 'Invalid room'}, 400);
       const r = await d.rpc('room_pause', {p_actor: 'website', p_slug: slug, p_pause: action === 'pause'});

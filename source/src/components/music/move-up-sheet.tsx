@@ -14,9 +14,9 @@ export const MOVE_UP_PRICE = 1;
  * Signed in with today's free move up left: tr("move.free"). Otherwise: pay $1 through Stripe.
  * Not signed in: a card that offers 1 free move up a day with a free account.
  */
-export function MoveUpSheet({ title, signedIn, freeLeft, onMove, onPay, onSignUp }: { title: string; signedIn: boolean; freeLeft: number | null; onMove: (check?: string) => Promise<void>; onPay: () => Promise<void>; onSignUp: () => void }) {useLang();
+export function MoveUpSheet({ title, signedIn, freeLeft, onMove, onPay, onSignUp }: { title: string; signedIn: boolean; freeLeft: number | null; onMove: (check?: string) => Promise<void>; onPay: (check?: string) => Promise<void>; onSignUp: () => void }) {useLang();
   const [busy, setBusy] = useState(false);
-  // The free move up needs Cloudflare's check. It starts only when the guest taps, and shows a box only if Cloudflare wants a tap.
+  // Both the free and the $1 move up need Cloudflare's check. It starts only when the guest taps, and shows a box only if Cloudflare wants a tap.
   const [checking, setChecking] = useState(false);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [status, setStatus] = useState("");
@@ -27,14 +27,9 @@ export function MoveUpSheet({ title, signedIn, freeLeft, onMove, onPay, onSignUp
     setBusy(true);
     setStatus("");
     try {
-      if (free) {
-        dialogRef.current = dialog;
-        setChecking(true);
-        setStatus(tr("move.checking"));
-        return;
-      } else await onPay();
-    } catch (e) {
-      setStatus(e instanceof Error ? e.message : tr("common.tryAgain"));
+      dialogRef.current = dialog;
+      setChecking(true);
+      setStatus(tr("move.checking"));
     } finally {
       setBusy(false);
     }
@@ -66,8 +61,7 @@ export function MoveUpSheet({ title, signedIn, freeLeft, onMove, onPay, onSignUp
             setChecking(false);
             setStatus("");
             setBusy(true);
-            onMove(t)
-              .then(() => dialogRef.current?.close())
+            (free ? onMove(t).then(() => dialogRef.current?.close()) : onPay(t))
               .catch((e) => setStatus(e instanceof Error ? e.message : tr("common.tryAgain")))
               .finally(() => setBusy(false));
           }}

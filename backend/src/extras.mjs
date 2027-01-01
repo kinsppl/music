@@ -113,6 +113,15 @@ async function signedInUser(env, fetcher, request) {
 }
 export { signedInUser };
 
+/** Cloudflare's check that a person is asking, not a robot. Each pass works once. */
+async function checkPerson(env, fetcher, pass) {
+  if (!env.TURNSTILE_SECRET) throw new ExtraError(503, 'Not configured');
+  if (typeof pass !== 'string' || !pass || pass.length > 2048) throw new ExtraError(403, 'Verification failed');
+  const r = await fetcher('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: pass }), signal: AbortSignal.timeout(8000) });
+  const proof = await r.json();
+  if (!r.ok || !proof.success || (env.TURNSTILE_HOSTNAME && !String(env.TURNSTILE_HOSTNAME).split(',').map(h => h.trim()).includes(proof.hostname))) throw new ExtraError(403, 'Verification failed');
+}
+
 function safeReturn(env, value) {
   let u; try { u = new URL(value); } catch { throw new ExtraError(400, 'Invalid return page'); }
   const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -153,6 +162,7 @@ export async function extrasRoute(request, env, fetcher, respond) {
     const returnUrl = safeReturn(env, b.return_url);
     // Move up: only for the guest's own song, and only once per song (checked again when it is applied).
     if (!UUID.test(b.priority_id || '')) throw new ExtraError(400, 'Invalid request');
+    await checkPerson(env, fetcher, b.token);
     const s = await openCheckout(env, fetcher, { kind: 'move_up', returnUrl, metadata: { request_id: b.priority_id } });
     await rpc(env, fetcher, 'extras_open_checkout', { p_kind: 'move_up', p_checkout: s.id, p_user: user, p_device: device, p_note: null, p_request: b.priority_id });
     return respond({ url: s.url });
